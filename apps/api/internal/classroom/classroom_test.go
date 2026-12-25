@@ -68,7 +68,7 @@ func (f *fixture) column(kind string) string {
 }
 
 func column(id, kind, day string) map[string]any {
-	return map[string]any{"id": id, "kind": kind, "title": kind, "objective": "membaca peta", "maxScore": 100, "day": day}
+	return map[string]any{"id": id, "kind": kind, "title": kind, "objective": "membaca peta", "maxScore": 100, "day": day, "documentId": nil}
 }
 
 func score(student string, value, remedial any) map[string]any {
@@ -312,7 +312,7 @@ func TestSessionAndJournal(t *testing.T) {
 	slot := f.guru.Post("/schedule/slots", f.slot(nil)).OK().Str("id")
 	path, month := "/schedule/slots/"+slot+"/sessions/", f.day()[:7]
 	log := func(version int, status, reason string) map[string]any {
-		return map[string]any{"version": version, "status": status, "reason": reason, "topic": "Peta", "implementation": "", "reflection": "Lancar", "shareReflection": false}
+		return map[string]any{"version": version, "status": status, "reason": reason, "topic": "Peta", "implementation": "", "reflection": "Lancar", "shareReflection": false, "materialId": nil, "worksheetId": nil, "examId": nil}
 	}
 	save := func(day string, log map[string]any, sheet any) *apitest.Response {
 		body := map[string]any{"log": log}

@@ -58,6 +58,9 @@ type Assessment struct {
 	MaxScore  int    `json:"maxScore"`
 	Day       string `json:"day" format:"date"`
 	Version   int    `json:"version"`
+	// The kind is empty while there is no link, and also after the document was deleted.
+	DocumentID   *string `json:"documentId" format:"uuid"`
+	DocumentKind string  `json:"documentKind" enum:",exam,worksheet"`
 }
 
 // cell holds one stored score in hundredths. A nil score means nothing was entered.

@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { useNotify } from "../notify";
 import { Skeleton } from "../skeleton";
 import { allPresent, MarkDifference, MarkList, marksBody, marksOf, useMarkText, type Marks } from "./marks";
+import { LessonLinks } from "./source-document";
 import { classYear, loadClassrooms, Problem, useToday } from "./shell";
 import { draftOf, LogDifference, LogFields, logBody, reasonMissing, type LogDraft } from "./teaching-log";
 
@@ -256,7 +257,12 @@ function SessionForm({ session, onBusy, onSaved }: { session: Session; onBusy: (
       )}
       <section className="session-part">
         <h3>{t("class.lessonJournal")}</h3>
-        <LogFields draft={draft.log} disabled={busy} onChange={(log) => change({ log })}>
+        <LogFields
+          draft={draft.log}
+          disabled={busy}
+          onChange={(log) => change({ log })}
+          links={<LessonLinks draft={draft.log} subject={slot.subject} subjectId={slot.subjectId} disabled={busy} onChange={(log) => change({ log })} />}
+        >
           <Prompts disabled={busy} onPick={(line) => change({ log: { ...draft.log, reflection: withLine(draft.log.reflection, line) } })} />
         </LogFields>
       </section>

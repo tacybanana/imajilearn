@@ -7,6 +7,7 @@ import { useState } from "react";
 import type { BookPath } from "../../classwork/book-choice";
 import { kinds, maxScoreLimit, type Assessment, type Book, type Kind } from "../../classwork/cells";
 import { useToday } from "../../classwork/shell";
+import { SourcePicker, type SourceKind } from "../../classwork/source-document";
 import { AskDelete } from "../../notify";
 import { useAchievement, useSuggestion } from "../../classwork/achievement";
 
@@ -22,9 +23,14 @@ export function AssessmentDialog({ path, book, assessment, onClose, onSaved }: C
   // The same ID goes out again after a failed request, so a retry never adds a second column.
   const [newId] = useState(() => crypto.randomUUID());
   const [kind, setKind] = useState<Kind>(assessment?.kind ?? "SUMATIF_LM");
+  const [title, setTitle] = useState(assessment?.title ?? "");
+  const [objective, setObjective] = useState(assessment?.objective ?? "");
+  const [maxScore, setMaxScore] = useState(String(assessment?.maxScore ?? 100));
+  // A link to a deleted document has no kind. It stays until the teacher picks something else.
+  const [source, setSource] = useState<{ kind?: SourceKind; id?: string }>({ kind: assessment?.documentKind || undefined, id: assessment?.documentId ?? undefined });
   const taken = (item: Kind) => (item === "PTS" || item === "PAS") && book.assessments.some((other) => other.kind === item);
   const save = async (data: FormData) => {
-    const body = { kind, title: text(data, "title"), objective: text(data, "objective"), maxScore: Number(text(data, "maxScore")), day: text(data, "day") };
+    const body = { kind, title: title.trim(), objective: objective.trim(), maxScore: Number(maxScore), day: text(data, "day"), documentId: source.id ?? null };
     const next = await call(
       assessment
         ? api.PUT(`${columnsUrl}/{assessmentId}`, { params: { path: { ...path, assessmentId: assessment.id } }, body: { ...body, version: assessment.version } })
@@ -49,36 +55,47 @@ export function AssessmentDialog({ path, book, assessment, onClose, onSaved }: C
             )}
             <TextField
               label={t("class.assessmentTitle")}
-              name="title"
               required
               maxLength={120}
               placeholder={t("class.eGSimpleFractionsSummativeAssessment")}
-              defaultValue={assessment?.title}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
               error={field("title")}
               data-autofocus
             />
             <TextField
               label={`${t("class.learningObjectiveTopic")} ${t(kind === "SUMATIF_LM" ? "class.required" : "class.optional")}`}
-              name="objective"
               required={kind === "SUMATIF_LM"}
               maxLength={200}
               placeholder={t("class.eGCompareAndOrderFractions")}
-              defaultValue={assessment?.objective}
+              value={objective}
+              onChange={(event) => setObjective(event.target.value)}
               error={field("objective")}
             />
             <div className="form-pair">
               <TextField
                 label={`${t("class.maximumScore1")}${maxScoreLimit})`}
-                name="maxScore"
                 type="number"
                 min={1}
                 max={maxScoreLimit}
                 required
-                defaultValue={assessment?.maxScore ?? 100}
+                value={maxScore}
+                onChange={(event) => setMaxScore(event.target.value)}
                 error={field("maxScore")}
               />
               <TextField label={t("class.assessmentDate")} name="day" type="date" required defaultValue={assessment?.day ?? today} error={field("day")} />
             </div>
+            <SourcePicker
+              kind={source.kind}
+              id={source.id}
+              onChange={(kind, id) => setSource({ kind, id })}
+              onPropose={(proposal) => {
+                // What the teacher typed stays.
+                setTitle((typed) => typed || proposal.title);
+                setObjective((typed) => typed || proposal.objective?.slice(0, 200) || "");
+                if (proposal.maxScore && proposal.maxScore <= maxScoreLimit) setMaxScore(String(Math.max(1, Math.round(proposal.maxScore))));
+              }}
+            />
             <footer>
               <Dismiss disabled={busy} />
               <button className="btn btn-primary" disabled={busy}>

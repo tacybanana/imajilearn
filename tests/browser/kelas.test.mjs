@@ -22,6 +22,17 @@ before(async () => {
 after(() => stack?.stop());
 
 // Every step builds on the records of the ones before it.
+let exam;
+const emptyExam = {
+  type: "daily",
+  semester: 1,
+  minutes: 60,
+  difficulty: "mixed",
+  summary: "Pecahan senilai punya nilai yang sama.",
+  questions: [],
+  counts: { multipleChoice: 4, shortAnswer: 1, essay: 0 },
+  header: { school: "", district: "", subject: "", grade: "", semester: "", minutes: "" },
+};
 let broken = false;
 const step = (name, run) =>
   test(name, async (t) => {
@@ -105,6 +116,9 @@ step("a lesson is recorded from the schedule, and shows up at home and in the jo
   await button("Mulai kelas").click();
   await button("Tautkan & lanjut").click();
   await page.getByLabel("Topik / tujuan pembelajaran").fill("Pecahan senilai");
+  exam = await guru.request("POST", "/exams", { id: crypto.randomUUID(), title: "Ulangan Pecahan", subject: "Matematika", grade: 4, sources: [], body: emptyExam });
+  await button("Tautkan materi, LKPD, atau ujian", false).click();
+  await page.getByLabel("Naskah ujian").selectOption({ label: "Ulangan Pecahan" });
   await button("Diganti").click();
   assert.ok(await button("Simpan").isDisabled(), "a replaced lesson needs a reason");
   await button("Terlaksana").click();
@@ -117,6 +131,7 @@ step("a lesson is recorded from the schedule, and shows up at home and in the jo
   assert.equal(await page.getByLabel("Topik / tujuan pembelajaran").inputValue(), "Pecahan senilai");
   await button("Simpan").click();
   await toast("Catatan kelas disimpan");
+  assert.equal((await guru.request("GET", `/journal?month=${day.slice(0, 7)}`)).logs[0].examId, exam.id);
 
   await page.goto(`${base}/jurnal?bulan=${day.slice(0, 7)}`);
   await page.getByText("Pecahan senilai").waitFor();
@@ -130,10 +145,14 @@ step("a lesson is recorded from the schedule, and shows up at home and in the jo
 step("the gradebook previews typed scores, keeps them over a reload and saves them", async () => {
   await page.goto(`${base}/nilai`);
   await button("Tambah kolom penilaian").click();
+  await page.getByLabel("Tautan naskah (opsional)").selectOption("exam");
+  await page.getByLabel("Pilih naskah ujian").selectOption({ label: "Ulangan Pecahan" });
+  await page.waitForFunction(() => [...document.querySelectorAll("dialog input")].some(({ value }) => value === "Ulangan Pecahan"));
   await page.getByLabel("Judul penilaian").fill("Sumatif 1");
   await page.getByLabel("Tujuan Pembelajaran").fill("membandingkan pecahan");
   await button("Simpan kolom").click();
   await toast('Kolom "Sumatif 1" ditambahkan');
+  assert.match(await page.getByRole("link", { name: "Lihat Ujian" }).getAttribute("href"), new RegExp(exam.id));
 
   const score = page.getByLabel("Nilai Sumatif 1 Ayu Lestari");
   const row = page.getByRole("row", { name: /Ayu Lestari/ });
@@ -149,6 +168,8 @@ step("the gradebook previews typed scores, keeps them over a reload and saves th
   await button("Simpan kolom").click();
   await toast('Nilai "Sumatif 1" disimpan');
   await button("Pesan wali untuk Bima Pratama").waitFor();
+  assert.match(await page.getByRole("link", { name: "Ke Studio Ujian" }).getAttribute("href"), new RegExp(exam.id));
+  assert.match(await page.getByRole("link", { name: "Buat soal remedial baru" }).getAttribute("href"), /type=remedial&subject=Matematika&grade=4&semester=[12]$/);
   await translated();
   await inspect(page, "nilai");
 

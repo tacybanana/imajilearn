@@ -66,6 +66,7 @@ Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pa
 - LKPD punya lima jenis dalam satu bentuk: pengaturan bersama ditambah satu bagian isi milik jenisnya. Batas teks mengikuti kotak cetak dan ditolak server bila terlewati.
 - Kisi teka-teki silang hanya dihitung server, juga untuk pratinjau saat guru mengetik (`POST /worksheets/crossword`). Dengan begitu portal siswa kelak dapat menerima kisi tanpa jawabannya.
 - Gambar LKPD disimpan terpisah dari teksnya. Bila layanan gambar gagal tiga kali, LKPD tetap selesai dengan bingkai kosong.
+- Kolom nilai menunjuk ujian atau LKPD asalnya, dan jurnal menunjuk materi, LKPD, serta ujian yang dipakai. Tautan baru harus milik guru itu sendiri. Bila dokumennya dihapus, tautan tetap ada dan ditampilkan sebagai naskah yang sudah dihapus.
 - `AI=off` menolak pembuatan. `AI=fixture` menjawab tanpa jaringan dan ditolak di produksi. `AI=live` memakai penyedia dari konfigurasi.
 - `ai_calls` mencatat penyedia, model, token yang dilaporkan, dan hasil panggilan, tanpa isi materi.
 

@@ -2186,3 +2186,35 @@
 .schedule-slot > a:hover {
   text-decoration: underline;
 }
+.lesson-links {
+  display: grid;
+  gap: 10px;
+}
+.col-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #a4402b;
+}
+.col-source.is-worksheet {
+  color: #215950;
+}
+.col-meta.is-lost {
+  color: #a83127;
+}
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.analysis .card-head h3 {
+  margin: 0;
+}
+.remedial-item.is-final > div {
+  flex: 0 1 auto;
+}

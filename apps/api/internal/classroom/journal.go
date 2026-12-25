@@ -42,6 +42,7 @@ type LogBody struct {
 	Implementation  string `json:"implementation" maxLength:"1000"`
 	Reflection      string `json:"reflection" maxLength:"1000"`
 	ShareReflection bool   `json:"shareReflection" doc:"Refleksi hanya dibagikan bila guru memilihnya"`
+	Links
 }
 
 func (b *LogBody) clean() error {
@@ -80,12 +81,14 @@ type TeachingLog struct {
 	ShareReflection bool      `json:"shareReflection"`
 	Version         int       `json:"version"`
 	Presence        *Presence `json:"presence"`
+	Links
 }
 
 const logSQL = `select l.id, l.slot_id, l.classroom_id, to_char(l.day, 'YYYY-MM-DD'), l.class_name, l.subject, l.weekday, l.start_minute, l.end_minute,
 		l.status, l.reason, l.topic, l.implementation, l.reflection, l.share_reflection, l.version,
 		(select jsonb_build_object('H', count(*) filter (where m.status = 'H'), 'S', count(*) filter (where m.status = 'S'), 'I', count(*) filter (where m.status = 'I'), 'A', count(*) filter (where m.status = 'A'))
-			from attendance_marks m where m.classroom_id = l.classroom_id and m.day = l.day having count(*) > 0)
+			from attendance_marks m where m.classroom_id = l.classroom_id and m.day = l.day having count(*) > 0),
+		l.material_id, l.worksheet_id, l.exam_id
 	from teaching_logs l join schedule_slots s on s.id = l.slot_id where l.account_id = $1 `
 
 func oneLog(ctx context.Context, q db.Q, where string, args ...any) (*TeachingLog, error) {
@@ -284,11 +287,18 @@ func (s *Service) registerJournal() {
 				if err := checkWeekday(b.Status, in.Day, weekday); err != nil {
 					return err
 				}
+				var before Links
+				if old.Log != nil {
+					before = old.Log.Links
+				}
+				if err := b.Links.check(ctx, tx, me.ID, before); err != nil {
+					return err
+				}
 				if b.Version == 0 {
 					l := old.Slot
-					err = updated(ctx, tx, `insert into teaching_logs (account_id, slot_id, classroom_id, day, class_name, subject, weekday, start_minute, end_minute, status, reason, topic, implementation, reflection, share_reflection)
-						values ($1, $2, $3, $4::date, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) on conflict (slot_id, day) do nothing`,
-						me.ID, l.ID, l.ClassroomID, in.Day, l.ClassName, l.Subject, l.Weekday, l.Start, l.End, b.Status, b.Reason, b.Topic, b.Implementation, b.Reflection, b.ShareReflection)
+					err = updated(ctx, tx, `insert into teaching_logs (account_id, slot_id, classroom_id, day, class_name, subject, weekday, start_minute, end_minute, status, reason, topic, implementation, reflection, share_reflection, material_id, worksheet_id, exam_id)
+						values ($1, $2, $3, $4::date, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) on conflict (slot_id, day) do nothing`,
+						me.ID, l.ID, l.ClassroomID, in.Day, l.ClassName, l.Subject, l.Weekday, l.Start, l.End, b.Status, b.Reason, b.Topic, b.Implementation, b.Reflection, b.ShareReflection, b.MaterialID, b.WorksheetID, b.ExamID)
 				} else if old.Log == nil {
 					err = httpx.ErrVersion
 				} else {
@@ -359,6 +369,9 @@ func (s *Service) registerJournal() {
 				if err := checkWeekday(b.Status, v.Day, v.Weekday); err != nil {
 					return err
 				}
+				if err := b.Links.check(ctx, tx, me.ID, v.Links); err != nil {
+					return err
+				}
 				if err := updateLog(ctx, tx, in.ID, b); err != nil {
 					return err
 				}
@@ -391,6 +404,7 @@ func (s *Service) registerJournal() {
 }
 
 func updateLog(ctx context.Context, tx pgx.Tx, id string, b LogBody) error {
-	return updated(ctx, tx, `update teaching_logs set version = version + 1, status = $3, reason = $4, topic = $5, implementation = $6, reflection = $7, share_reflection = $8
-		where id = $1 and version = $2`, id, b.Version, b.Status, b.Reason, b.Topic, b.Implementation, b.Reflection, b.ShareReflection)
+	return updated(ctx, tx, `update teaching_logs set version = version + 1, status = $3, reason = $4, topic = $5, implementation = $6, reflection = $7, share_reflection = $8,
+		material_id = $9, worksheet_id = $10, exam_id = $11
+		where id = $1 and version = $2`, id, b.Version, b.Status, b.Reason, b.Topic, b.Implementation, b.Reflection, b.ShareReflection, b.MaterialID, b.WorksheetID, b.ExamID)
 }

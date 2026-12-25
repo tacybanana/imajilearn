@@ -93,7 +93,7 @@ step("matching refuses what would not fit, and another device is not overwritten
   await button("Simpan").click();
   await page.getByRole("alert").getByText("Sama dengan nomor 1.").waitFor();
   await left.nth(1).fill("Trakea");
-  const { version, title, subject, grade, body } = await guru.request("GET", `/worksheets/${id}`);
+  const { version, subject, grade, body } = await guru.request("GET", `/worksheets/${id}`);
   await guru.request("PUT", `/worksheets/${id}`, { version, title: "Dari ponsel", subject, grade, body });
   await button("Simpan").click();
   await button("Muat ulang LKPD").click();

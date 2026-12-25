@@ -2,9 +2,11 @@
 
 import type { Schemas } from "@imajilearn/api-client";
 import { dayText, useI18n } from "@imajilearn/ui";
-import { CalculatorIcon, CheckIcon, PencilLineIcon, Trash2Icon } from "lucide-react";
+import { CalculatorIcon, CheckIcon, ExternalLinkIcon, PencilLineIcon, Trash2Icon } from "lucide-react";
 import { cellProblem, kinds, remediable, savedCell, type Assessment, type Book, type Cell, type Drafts } from "../../classwork/cells";
+import Link from "next/link";
 import { useAchievement } from "../../classwork/achievement";
+import { sourceHref } from "../../classwork/source-document";
 import type { OpenDialog } from "./open-book";
 
 type Student = Schemas["Student"];
@@ -133,6 +135,13 @@ function ColumnHead({ item, dirty, saving, onSave, onOpen }: HeadProps) {
         <span className="col-meta">
           {t("class.objective")} {item.objective}
         </span>
+      )}
+      {item.documentKind && item.documentId ? (
+        <Link href={sourceHref(item.documentKind, item.documentId)} className={`col-source is-${item.documentKind}`}>
+          {t(item.documentKind === "exam" ? "class.viewExam" : "class.viewStudentWorksheetLkpd")} <ExternalLinkIcon size={12} aria-hidden />
+        </Link>
+      ) : (
+        item.documentId && <span className="col-meta is-lost">{t("class.sourceDocumentDeleted")}</span>
       )}
       {dirty && (
         <button type="button" className="col-save-btn" disabled={Boolean(saving)} onClick={() => onSave(item)}>

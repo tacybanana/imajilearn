@@ -36,6 +36,7 @@
 - Dialog native baru lepas dari halaman setelah animasi tutup selesai. Uji browser harus menunggu elemen `dialog` hilang, bukan atribut `open`.
 - Uji lama mencatat 855 lulus, 1 gagal karena harapan menu usang, dan 14 dilewati karena tanpa PostgreSQL.
 
+- Di mesin dengan RAM terbatas, jalankan `go test -p 2 ./...`. Paralelisme penuh pernah membuat koneksi ke database uji kehabisan waktu.
 - PDFium butuh sekitar lima detik untuk dikompilasi. Server memanaskannya saat mulai supaya unggahan pertama tidak menunggu.
 
 ## Handoff
@@ -49,7 +50,7 @@
 - `useDocument(..., { manual: true })` dipakai layar yang punya tombol Simpan, seperti LKPD dan Modul Ajar.
 - Media yang pernah selesai dikenali dari `generated_at`, bukan `status`. Status kembali `queued` selama satu gambarnya dibuat ulang.
 - Penyedia AI sungguhan belum pernah dipanggil. Uji memakai server tiruan dan `AI=fixture`.
-- Belum dikembalikan: tombol soal remedial, tautan naskah pada kolom nilai, materi pada lembar sesi (T-07g), "Bagikan ke kelas" (T-06b), "Ajukan ke sekolah" (T-08).
+- Belum dikembalikan: "Bagikan ke kelas" (T-06b), "Ajukan ke sekolah" (T-08).
 
 ### Kelas pribadi (T-06, 26 Desember 2026)
 
@@ -60,4 +61,4 @@
 
 ### Akun
 
-T-01 sampai T-07b, T-07d, T-07e, dan T-07f menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-07g. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.
+T-01 sampai T-07b dan T-07d sampai T-07g menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-07c. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.

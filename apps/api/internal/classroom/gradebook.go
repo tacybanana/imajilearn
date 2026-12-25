@@ -68,7 +68,8 @@ func loadBook(ctx context.Context, q db.Q, c Classroom, students []Student, subj
 	if err != nil {
 		return nil, err
 	}
-	rows, err := q.Query(ctx, `select id, kind, title, objective, max_score, to_char(day, 'YYYY-MM-DD'), version from assessments where gradebook_id = $1 order by day, id`, b.id)
+	rows, err := q.Query(ctx, `select a.id, a.kind, a.title, a.objective, a.max_score, to_char(a.day, 'YYYY-MM-DD'), a.version, a.document_id, coalesce(d.kind, '')
+		from assessments a left join documents d on d.id = a.document_id where a.gradebook_id = $1 order by a.day, a.id`, b.id)
 	if err != nil {
 		return nil, err
 	}
@@ -261,6 +262,8 @@ type AssessmentBody struct {
 	Objective string `json:"objective" maxLength:"200"`
 	MaxScore  int    `json:"maxScore" minimum:"1" maximum:"1000"`
 	Day       string `json:"day" format:"date"`
+	// DocumentID is the exam or worksheet the scores come from.
+	DocumentID *string `json:"documentId" format:"uuid"`
 }
 
 func (a *AssessmentBody) clean() (err error) {
@@ -426,8 +429,11 @@ func (s *Service) registerGradebooks() {
 				if len(b.Assessments) >= assessmentLimit {
 					return errAssessmentLimit
 				}
-				_, err := tx.Exec(ctx, `insert into assessments (id, gradebook_id, kind, title, objective, max_score, day) values ($1, $2, $3, $4, $5, $6, $7::date)`,
-					in.Body.ID, b.id, a.Kind, a.Title, a.Objective, a.MaxScore, a.Day)
+				if err := ownDocument(ctx, tx, accounts.From(ctx).ID, a.DocumentID, nil, "exam", "worksheet"); err != nil {
+					return err
+				}
+				_, err := tx.Exec(ctx, `insert into assessments (id, gradebook_id, kind, title, objective, max_score, day, document_id) values ($1, $2, $3, $4, $5, $6, $7::date, $8)`,
+					in.Body.ID, b.id, a.Kind, a.Title, a.Objective, a.MaxScore, a.Day, a.DocumentID)
 				if db.IsUnique(err, "assessments_pkey") {
 					return errAssessment
 				}
@@ -467,8 +473,11 @@ func (s *Service) registerGradebooks() {
 				if above {
 					return errAboveMax
 				}
-				return updated(ctx, tx, `update assessments set version = version + 1, title = $3, objective = $4, max_score = $5, day = $6::date where id = $1 and version = $2`,
-					old.ID, in.Body.Version, a.Title, a.Objective, a.MaxScore, a.Day)
+				if err := ownDocument(ctx, tx, accounts.From(ctx).ID, a.DocumentID, old.DocumentID, "exam", "worksheet"); err != nil {
+					return err
+				}
+				return updated(ctx, tx, `update assessments set version = version + 1, title = $3, objective = $4, max_score = $5, day = $6::date, document_id = $7 where id = $1 and version = $2`,
+					old.ID, in.Body.Version, a.Title, a.Objective, a.MaxScore, a.Day, a.DocumentID)
 			})
 		})
 

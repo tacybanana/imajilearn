@@ -1726,6 +1726,10 @@ export interface components {
             /** Format: date */
             day: string;
             /** Format: uuid */
+            documentId: string | null;
+            /** @enum {string} */
+            documentKind: "" | "exam" | "worksheet";
+            /** Format: uuid */
             id: string;
             /** @enum {string} */
             kind: "FORMATIF" | "TUGAS_LKPD" | "SUMATIF_LM" | "PTS" | "PAS";
@@ -1745,6 +1749,8 @@ export interface components {
         AssessmentCreateInputBody: {
             /** Format: date */
             day: string;
+            /** Format: uuid */
+            documentId: string | null;
             /**
              * Format: uuid
              * @description Dibuat klien, sehingga kiriman ulang tidak menambah kolom kedua
@@ -1796,6 +1802,8 @@ export interface components {
         AssessmentUpdateInputBody1: {
             /** Format: date */
             day: string;
+            /** Format: uuid */
+            documentId: string | null;
             /** @enum {string} */
             kind: "FORMATIF" | "TUGAS_LKPD" | "SUMATIF_LM" | "PTS" | "PAS";
             /** Format: int64 */
@@ -2501,7 +2509,11 @@ export interface components {
             subject: string;
         };
         LogBody: {
+            /** Format: uuid */
+            examId: string | null;
             implementation: string;
+            /** Format: uuid */
+            materialId: string | null;
             reason: string;
             reflection: string;
             /** @description Refleksi hanya dibagikan bila guru memilihnya */
@@ -2514,6 +2526,8 @@ export interface components {
              * @description 0 bila jurnal belum ada
              */
             version: number;
+            /** Format: uuid */
+            worksheetId: string | null;
         };
         LoginInputBody: {
             /** Format: email */
@@ -3430,8 +3444,12 @@ export interface components {
             /** Format: int64 */
             end: number;
             /** Format: uuid */
+            examId: string | null;
+            /** Format: uuid */
             id: string;
             implementation: string;
+            /** Format: uuid */
+            materialId: string | null;
             presence: components["schemas"]["Presence"];
             reason: string;
             reflection: string;
@@ -3448,6 +3466,8 @@ export interface components {
             version: number;
             /** Format: int64 */
             weekday: number;
+            /** Format: uuid */
+            worksheetId: string | null;
         };
         Timetable: {
             /** Format: int64 */

@@ -6,6 +6,17 @@ components:
         day:
           format: date
           type: string
+        documentId:
+          format: uuid
+          type:
+            - string
+            - "null"
+        documentKind:
+          enum:
+            - ""
+            - exam
+            - worksheet
+          type: string
         id:
           format: uuid
           type: string
@@ -35,6 +46,8 @@ components:
         - maxScore
         - day
         - version
+        - documentId
+        - documentKind
       type: object
     AssessmentBody:
       additionalProperties: false
@@ -63,6 +76,11 @@ components:
         day:
           format: date
           type: string
+        documentId:
+          format: uuid
+          type:
+            - string
+            - "null"
         id:
           description: Dibuat klien, sehingga kiriman ulang tidak menambah kolom kedua
           format: uuid
@@ -94,6 +112,7 @@ components:
         - objective
         - maxScore
         - day
+        - documentId
       type: object
     AssessmentList:
       additionalProperties: false
@@ -192,6 +211,11 @@ components:
         day:
           format: date
           type: string
+        documentId:
+          format: uuid
+          type:
+            - string
+            - "null"
         kind:
           enum:
             - FORMATIF
@@ -222,6 +246,7 @@ components:
         - objective
         - maxScore
         - day
+        - documentId
       type: object
     AttendanceCard:
       additionalProperties: false
@@ -2025,9 +2050,19 @@ components:
     LogBody:
       additionalProperties: false
       properties:
+        examId:
+          format: uuid
+          type:
+            - string
+            - "null"
         implementation:
           maxLength: 1000
           type: string
+        materialId:
+          format: uuid
+          type:
+            - string
+            - "null"
         reason:
           maxLength: 200
           type: string
@@ -2050,6 +2085,11 @@ components:
           description: 0 bila jurnal belum ada
           format: int64
           type: integer
+        worksheetId:
+          format: uuid
+          type:
+            - string
+            - "null"
       required:
         - version
         - status
@@ -2058,6 +2098,9 @@ components:
         - implementation
         - reflection
         - shareReflection
+        - materialId
+        - worksheetId
+        - examId
       type: object
     LoginInputBody:
       additionalProperties: false
@@ -4380,11 +4423,21 @@ components:
         end:
           format: int64
           type: integer
+        examId:
+          format: uuid
+          type:
+            - string
+            - "null"
         id:
           format: uuid
           type: string
         implementation:
           type: string
+        materialId:
+          format: uuid
+          type:
+            - string
+            - "null"
         presence:
           $ref: "#/components/schemas/Presence"
         reason:
@@ -4415,6 +4468,11 @@ components:
         weekday:
           format: int64
           type: integer
+        worksheetId:
+          format: uuid
+          type:
+            - string
+            - "null"
       required:
         - id
         - slotId
@@ -4433,6 +4491,9 @@ components:
         - shareReflection
         - version
         - presence
+        - materialId
+        - worksheetId
+        - examId
       type: object
     Timetable:
       additionalProperties: false

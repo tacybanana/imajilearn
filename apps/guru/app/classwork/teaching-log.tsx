@@ -16,6 +16,9 @@ export const draftOf = (log: TeachingLog | null): LogDraft => ({
   implementation: log?.implementation ?? "",
   reflection: log?.reflection ?? "",
   shareReflection: log?.shareReflection ?? false,
+  materialId: log?.materialId ?? null,
+  worksheetId: log?.worksheetId ?? null,
+  examId: log?.examId ?? null,
 });
 
 /** A lesson that did not go ahead as planned needs a reason. */
@@ -23,10 +26,16 @@ export const reasonMissing = ({ status, reason }: LogDraft) => status !== "TAUGH
 
 export const logBody = (draft: LogDraft, version: number): Schemas["LogBody"] => ({ ...draft, reason: draft.status === "TAUGHT" ? "" : draft.reason, version });
 
-type FieldsProps = { draft: LogDraft; disabled: boolean; onChange: (draft: LogDraft) => void; /** Sits between the reflection and the sharing choice. */ children?: ReactNode };
+type FieldsProps = {
+  draft: LogDraft;
+  disabled: boolean;
+  onChange: (draft: LogDraft) => void;
+  /** Sits below the topic. */ links?: ReactNode;
+  /** Sits between the reflection and the sharing choice. */ children?: ReactNode;
+};
 
 /** What happened in a lesson. Shared by the session sheet and the journal. */
-export function LogFields({ draft, disabled, onChange, children }: FieldsProps) {
+export function LogFields({ draft, disabled, onChange, links, children }: FieldsProps) {
   const { t } = useI18n();
   const replaced = draft.status === "REPLACED";
   return (
@@ -63,6 +72,7 @@ export function LogFields({ draft, disabled, onChange, children }: FieldsProps) 
         disabled={disabled}
         onChange={(event) => onChange({ ...draft, topic: event.target.value })}
       />
+      {links}
       <TextArea
         label={t("class.sessionNotes")}
         maxLength={1000}
