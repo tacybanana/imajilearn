@@ -1,6 +1,6 @@
 import type { Role } from "@imajilearn/ui/school";
 import {
-  ActivityIcon,
+  BookOpenTextIcon,
   BuildingsIcon,
   CalendarDotsIcon,
   EnvelopeSimpleOpenIcon,
@@ -8,6 +8,9 @@ import {
   FolderIcon,
   GearSixIcon,
   GraduationCapIcon,
+  ListChecksIcon,
+  PulseIcon,
+  SealCheckIcon,
   SquaresFourIcon,
   UserCircleIcon,
   UserPlusIcon,
@@ -36,8 +39,14 @@ const groups: NavGroup[] = [
   },
   {
     title: "Pemantauan ImajiLearn",
-    icon: ActivityIcon,
-    links: [{ href: "/kelas-resmi", label: "Kelas Resmi", icon: GraduationCapIcon, roles: staff, keywords: "penugasan murid nilai presensi jurnal cadangan" }],
+    icon: PulseIcon,
+    links: [
+      { href: "/supervisi", label: "Adopsi & Supervisi Guru", icon: ListChecksIcon, roles: staff, keywords: "catatan guru perangkat pengajuan akreditasi" },
+      { href: "/kelas-resmi", label: "Kelas Resmi", icon: GraduationCapIcon, roles: staff, keywords: "penugasan murid nilai presensi jurnal cadangan" },
+      { href: "/pemantauan", label: "Aktivitas Kelas & Murid", icon: PulseIcon, roles: staff, keywords: "kelas pemantauan kehadiran nilai jurnal" },
+      { href: "/laporan", label: "Laporan & Paket Bukti", icon: SealCheckIcon, roles: staff, keywords: "paket bukti terkunci xlsx csv semester" },
+      { href: "/pustaka", label: "Pustaka Bersama", icon: BookOpenTextIcon, roles: staff, keywords: "berbagi perangkat materi lkpd ujian salin" },
+    ],
   },
   {
     title: "Administrasi Sekolah",

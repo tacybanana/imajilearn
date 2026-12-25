@@ -151,8 +151,8 @@ function Gate({ school, reload, children }: Session & { children: ReactNode }) {
       </Page>
     );
   }
-  // During the grace period admins can still download the archive there.
-  const archive = school.plan.phase === "grace" && school.role === "ADMIN" && pathname === "/kelas-resmi";
+  // During the grace period admins can still download the archive and the locked reports there.
+  const archive = school.plan.phase === "grace" && school.role === "ADMIN" && ["/kelas-resmi", "/laporan"].includes(pathname);
   if (school.plan.phase === "active" || archive || withoutPlan.includes(pathname)) return children;
   return (
     <Page title="Ringkasan">

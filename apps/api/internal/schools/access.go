@@ -52,7 +52,7 @@ func (m Member) Is(roles ...string) bool { return slices.Contains(roles, m.Role)
 // Rule describes who may call an operation. The zero value admits every consenting member of an active school.
 type Rule struct {
 	Roles     []string
-	Grace     bool // Also during the seven days after the plan ends.
+	Grace     bool // Also during the seven days after the plan ends, for admins alone.
 	AnyPhase  bool
 	NoConsent bool
 }
@@ -62,6 +62,7 @@ var (
 	Staff      = Rule{Roles: []string{Admin, Operator}}
 	Admins     = Rule{Roles: []string{Admin}}
 	Archive    = Rule{Roles: []string{Admin}, Grace: true}
+	Evidence   = Rule{Roles: []string{Admin, Operator}, Grace: true}
 	AdminsPaid = Rule{Roles: []string{Admin}, AnyPhase: true}
 )
 
@@ -69,7 +70,7 @@ func (r Rule) check(m Member) error {
 	if r.Roles != nil && !m.Is(r.Roles...) {
 		return httpx.ErrForbidden
 	}
-	if !r.AnyPhase && m.Phase != billing.Active && (!r.Grace || m.Phase != billing.Grace) {
+	if !r.AnyPhase && m.Phase != billing.Active && (!r.Grace || m.Phase != billing.Grace || !m.Is(Admin)) {
 		return errPlanRequired
 	}
 	if !r.NoConsent && m.consent != ConsentVersion {

@@ -17,6 +17,7 @@ import (
 	"github.com/tacybanana/imajilearn/apps/api/internal/mail"
 	"github.com/tacybanana/imajilearn/apps/api/internal/official"
 	"github.com/tacybanana/imajilearn/apps/api/internal/portal"
+	"github.com/tacybanana/imajilearn/apps/api/internal/review"
 	"github.com/tacybanana/imajilearn/apps/api/internal/schools"
 	"github.com/tacybanana/imajilearn/apps/api/internal/studio"
 )
@@ -60,6 +61,7 @@ func New(cfg config.Config, d Deps) (*Server, error) {
 	sch := schools.New(cfg, d.Pool, d.Mail, api, acc, bill)
 	sch.Register()
 	official.New(d.Pool, api, sch).Register()
+	review.New(d.Pool, api, sch).Register()
 	classroom.New(d.Pool, api, acc, bill).Register()
 	portal.New(cfg, d.Pool, api, acc, bill).Register()
 	stu := studio.New(d.Pool, api, acc, bill, d.AI)

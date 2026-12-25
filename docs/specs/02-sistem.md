@@ -13,7 +13,7 @@ Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pa
 | `classroom`   | Kelas pribadi dan buku nilai                         |
 | `portal`      | Ruang Kelas: kode, PIN, sesi siswa, tugas, penilaian |
 | `studio`      | Modul ajar, media, LKPD, ujian                       |
-| `supervision` | Pengajuan, catatan, laporan, pustaka                 |
+| `review`      | Pengajuan, catatan, ringkasan, laporan, pustaka      |
 | `ops`         | Pengaturan platform, kuota AI, pemakaian, audit      |
 
 ## Kontrak
@@ -59,6 +59,17 @@ Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pa
 - Isi untuk siswa disalin per kolom yang diizinkan. Kunci, pembahasan, rubrik, dan catatan guru tidak pernah ikut sebelum waktunya, dan rubrik tidak pernah ikut sama sekali.
 - Nomor percobaan menjadi kunci pengiriman (`PUT /student/assignments/{id}/attempts/{n}`). Kiriman ulang dengan jawaban yang sama menemukan percobaan yang sudah ada, sedangkan jawaban lain ditolak.
 - Nilai masuk Buku Nilai hanya setelah guru menyetujui. Sel yang sudah diubah dengan tangan, dikecualikan, atau punya remedial tidak ditimpa; guru memilih nilai mana yang dipakai.
+
+## Pengajuan, supervisi, dan laporan
+
+- Sekolah tidak pernah membaca perangkat asli guru. Pengajuan dan pustaka menyimpan salinan beku di `frozen_copies`, sehingga perubahan guru setelahnya tidak mengubah yang dilihat sekolah.
+- Salinan tidak memuat teks sumber di balik ujian dan LKPD. Pengajuan membawa gambar dan rekaman hingga 25 MB; materi di pustaka hanya membawa teks dan isi media.
+- Pengajuan yang ditarik hanya terlihat pemiliknya. Guru yang keluar dari sekolah otomatis menarik semua pengajuannya, sedangkan catatan supervisi dan laporan terkunci tetap milik sekolah.
+- Angka kesiapan guru dihitung dari perangkat yang diajukan saja. Jumlah perangkat pribadi tidak dikirim ke sekolah.
+- Nilai dan kehadiran berasal dari Kelas Resmi. Kelompok di bawah lima siswa dikirim tanpa angka dan tidak ikut total, sehingga totalnya tidak bisa dipakai menghitung balik.
+- Operator melihat rincian per guru hanya bila sekolah membukanya. Laporan memakai pengaturan yang sama untuk semua pembaca.
+- Laporan draf dihitung langsung. Penguncian menyimpan hasil hitungnya di baris laporan, dan sejak itu laporan hanya dibaca dari sana. Selama masa unduh, admin hanya melihat laporan terkunci.
+- Kop, logo, dan nama kepala sekolah untuk cetakan disimpan di browser per sekolah, tidak di server.
 
 ## Studio dan AI
 

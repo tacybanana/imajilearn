@@ -1,11 +1,23 @@
 "use client";
 
 import { signOut, useAccount, useAction, useI18n } from "@imajilearn/ui";
-import { CalendarDaysIcon, CreditCardIcon, GraduationCapIcon, HouseIcon, LogOutIcon, MenuIcon, SparklesIcon, UserRoundIcon } from "lucide-react";
+import {
+  BookOpenTextIcon,
+  CalendarDaysIcon,
+  ClipboardCheckIcon,
+  CreditCardIcon,
+  GraduationCapIcon,
+  HouseIcon,
+  LogOutIcon,
+  MenuIcon,
+  SparklesIcon,
+  UserRoundIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { BrandLink, LanguageSwitcher } from "../brand";
+import { useMySchool } from "../classwork/my-school";
 import { useSidebar } from "./sidebar";
 
 const links = [
@@ -75,6 +87,7 @@ function AccountMenu() {
   const { me } = useAccount();
   const router = useRouter();
   const { run, busy } = useAction();
+  const { data: school } = useMySchool();
   const menu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
     const close = (event: Event) => {
@@ -117,6 +130,18 @@ function AccountMenu() {
           <CreditCardIcon size={20} aria-hidden />
           {t("nav.plan")}
         </Link>
+        {school && (
+          <>
+            <Link href="/supervisi">
+              <ClipboardCheckIcon size={20} aria-hidden />
+              {t("nav.supervision")}
+            </Link>
+            <Link href="/pustaka">
+              <BookOpenTextIcon size={20} aria-hidden />
+              {t("nav.library")}
+            </Link>
+          </>
+        )}
         <button type="button" disabled={busy} onClick={() => run(signOut).then((ok) => ok && router.replace("/masuk"))}>
           <LogOutIcon size={20} aria-hidden />
           {t(busy ? "logoutPending" : "logout")}

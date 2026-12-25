@@ -9,6 +9,7 @@ import { Mascot } from "../../../mascot";
 import { progressText, studioOf, type Kind, type Media } from "../../../studio/kinds";
 import { Progress } from "../../../studio/media-jobs";
 import { ShareLink } from "../../../classwork/share-link";
+import { SubmitToSchool } from "../../../classwork/submit-to-school";
 import { MediaList } from "../../../studio/media-list";
 import { Result, SearchBox } from "../../../studio/media-studio";
 import { pageText } from "../../../studio/pages";
@@ -40,6 +41,7 @@ export function MaterialMedia({ material, kind }: { material: Detail; kind: Kind
             {t("studio.mediaHistory", { name })}
           </button>
           <ShareLink source="MATERIAL" id={material.id} kind={kind} mediaId={resultId} size={16} />
+          <SubmitToSchool kind="MATERIAL" id={material.id} mediaId={resultId} title={`${material.title} · ${name}`} />
         </div>
         <Result key={resultId} id={resultId} name={name} />
       </div>

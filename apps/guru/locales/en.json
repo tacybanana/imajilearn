@@ -298,6 +298,8 @@
   "grade.PENGAYAAN": "Enrichment",
   "schedule.startClass": "Start class",
   "nav.plan": "Subscription",
+  "nav.supervision": "Supervision",
+  "nav.library": "School library",
   "attendance.counts": "{present} present · {sick} sick · {excused} excused · {unexcused} unexcused",
   "attendance.noRecords": "No records yet",
   "noteCategory.POSITIF": "Positive",

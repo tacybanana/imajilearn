@@ -57,8 +57,9 @@ Guru menyiapkan perangkat ajar dan menjalankan kelas dengan lebih sedikit pekerj
 - **REQ-ATT-02** Kedua cara menulis Hadir ke catatan yang sama. Pemindaian ulang tidak menggandakan dan tidak menimpa Sakit, Izin, atau Alpa.
 - **REQ-ATT-03** Guru berhak dapat mengisi manual di luar jam. Guru yang hanya punya jadwal tidak dapat membuka nilai atau jurnal.
 - **REQ-EXP-01** Admin mengunduh arsip XLSX dan JSON, termasuk dalam masa unduh. Arsip tidak memuat kode kartu atau kredensial.
-- **REQ-SPV-01** Guru mengajukan salinan ringkasan kelas dan dapat menariknya. Catatan supervisi terikat pada versi yang diajukan.
+- **REQ-SPV-01** Guru mengajukan salinan ujian, LKPD, atau media ke sekolah dan dapat menariknya. Catatan supervisi dapat menunjuk salinan yang diajukan. Draf catatan hanya terlihat penulisnya, dan isinya terkunci setelah dibagikan ke guru.
 - **REQ-RPT-01** Laporan dapat dikunci. Setelah dikunci isinya tetap. Agregat menyembunyikan kelompok kurang dari lima siswa.
+- **REQ-RPT-02** Anggota sekolah berbagi perangkat lewat pustaka. Yang disalin menjadi milik penyalin, dan pencabutan tidak menghapus salinan itu.
 
 ### Kelas pribadi, portal siswa, dan Studio
 

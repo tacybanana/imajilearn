@@ -1,19 +1,15 @@
 "use client";
 
-import { ApiError, api, call } from "@imajilearn/api-client";
+import { api, call } from "@imajilearn/api-client";
 import { Ready, useLoad } from "@imajilearn/ui";
 import { lessonTime, termLabel } from "@imajilearn/ui/official";
 import Link from "next/link";
 import { useEffect } from "react";
+import { loadMySchool } from "../../classwork/my-school";
 
 /** Resolves to null for anyone who does not teach at a school. */
 async function loadTimetable() {
-  try {
-    if ((await call(api.GET("/api/v1/school"))).role !== "TEACHER") return null;
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return null;
-    throw error;
-  }
+  if ((await loadMySchool())?.role !== "TEACHER") return null;
   return call(api.GET("/api/v1/school/timetable"));
 }
 

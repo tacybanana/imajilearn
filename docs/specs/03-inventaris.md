@@ -19,7 +19,9 @@ Dibaca dari source lama tanpa mengubahnya. **Nyata** berarti ada penyimpanan ser
 | Ruang Kelas dan portal siswa | Guru, siswa | Nyata | Bangun ulang | Sesi siswa terpisah | T-06b |
 | Tugas berstatus draf, waktu mulai tampil, jawaban isian alternatif, ubah judul dan pemetaan setelah dibagikan, kedaluwarsa portal | Guru | API ada, tidak ada layar yang memakainya | Tinggalkan | Tidak pernah dapat dijangkau guru | - |
 | Modul Ajar, media, LKPD, ujian | Guru | Nyata | Bangun ulang | Satu tabel media menggantikan tabel per jenis | T-07a sampai T-07e |
-| Supervisi, laporan, pustaka | Staf | Nyata | Bangun ulang | Salinan beku dan batas agregat | T-08 |
+| Supervisi, laporan, pustaka, pemantauan | Staf, guru | Nyata | Bangun ulang | Salinan beku dan batas agregat. Guru membukanya di app Guru (ADR-16) | T-08 |
+| Pengajuan jadwal, revisi catatan yang sudah dibagikan | Guru, admin | API ada, tidak ada layar yang memakainya | Tinggalkan | Jadwal resmi sudah dikelola sekolah; catatan baru menggantikan revisi | - |
+| Pratinjau data contoh pada halaman pemantauan | Staf | Contoh | Tinggalkan | Tampil saat server gagal, sehingga angka karangan terlihat seperti data sekolah | - |
 | Operasional Super Admin | Super Admin | Nyata | Bangun ulang | Batas numerik dan pendapatan nyata | T-09 |
 | Halaman Super Admin lain | Super Admin | Contoh | Tinggalkan | Hanya tersimpan di browser | - |
 | PWA Guru | Guru | Nyata | Bangun ulang | Scope terpasang dipertahankan | T-10 |
@@ -36,6 +38,7 @@ Dibaca dari source lama tanpa mengubahnya. **Nyata** berarti ada penyimpanan ser
 | Kirim ulang undangan memaksa cabut dan buat ulang | Perbaikan internal | Langkah admin berlebih | Kirim ulang mengganti rahasia dan masa berlaku | Tautan lama gagal |
 | Nilai, presensi, dan jurnal resmi tersimpan sebagai JSON gabungan | Perbaikan internal | Rawan menimpa data | Tabel per catatan dengan constraint | Uji tulis bersamaan |
 | Hari berjalan dihitung dengan zona berbeda | Perbaikan internal | Presensi masuk tanggal salah | Zona sekolah untuk data resmi, zona akun untuk kelas pribadi | Uji pergantian hari |
+| Kesiapan guru dihitung dari semua perangkat pribadi | Perbaikan internal | Sekolah mengetahui kegiatan yang tidak diajukan guru | Hanya pengajuan yang dihitung | Uji ringkasan dan laporan |
 | Panggilan AI gagal tetap menghabiskan kuota | Perbaikan internal | Kuota hilang tanpa hasil | Reservasi dilepas saat provider gagal | Uji kegagalan provider |
 | Dialog koreksi jawaban selalu galat (`QUESTION_FORMS is not defined`) | Wajib | Soal uraian tidak bisa dinilai, sehingga nilainya tidak pernah masuk Buku Nilai | Dialog ditulis ulang | Uji browser menilai sampai Buku Nilai |
 | Nomor soal pada pembahasan mengikuti acakan percobaan berikutnya | Perbaikan internal | Siswa melihat nomor yang berbeda dari saat mengerjakan | Pembahasan memakai urutan percobaannya sendiri | Uji nomor pembahasan |

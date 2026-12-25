@@ -471,6 +471,7 @@ a.card svg,
 
 .kpis > div {
   display: grid;
+  align-content: start;
   gap: 4px;
   min-width: 0;
   padding: 16px 20px;

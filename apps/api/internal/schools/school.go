@@ -345,5 +345,9 @@ func end(ctx context.Context, tx pgx.Tx, m Member, target MemberView, action str
 	if _, err := tx.Exec(ctx, `update memberships set ended_at = now(), version = version + 1 where id = $1`, target.ID); err != nil {
 		return err
 	}
+	// What a teacher handed in goes with them. Notes, reports and official classes stay with the school.
+	if _, err := tx.Exec(ctx, `update submissions x set withdrawn_at = now() from frozen_copies f where f.id = x.id and f.owner_id = $1 and x.withdrawn_at is null`, target.ID); err != nil {
+		return err
+	}
 	return Log(ctx, tx, m, action, &target.ID)
 }

@@ -981,6 +981,61 @@ components:
       required:
         - name
       type: object
+    ClassGroup:
+      additionalProperties: false
+      properties:
+        class:
+          type: string
+        classId:
+          format: uuid
+          type: string
+        day:
+          description: Tanggal penilaian
+          type: string
+        days:
+          description: Hari presensi yang tercatat
+          format: int64
+          type:
+            - integer
+            - "null"
+        grade:
+          description: 0 bila nama kelas tidak menyebutkannya
+          format: int64
+          type: integer
+        students:
+          format: int64
+          type:
+            - integer
+            - "null"
+        teacher:
+          type: string
+        teacherId:
+          description: Guru kelas, bila pembaca boleh melihatnya
+          format: uuid
+          type:
+            - string
+            - "null"
+        title:
+          description: Nama penilaian
+          type: string
+        value:
+          description: Rata-rata nilai, atau persen kehadiran
+          format: double
+          type:
+            - number
+            - "null"
+      required:
+        - classId
+        - class
+        - grade
+        - teacherId
+        - teacher
+        - title
+        - day
+        - students
+        - days
+        - value
+      type: object
     ClassUpdateInputBody:
       additionalProperties: false
       properties:
@@ -1189,6 +1244,78 @@ components:
       required:
         - consentVersion
       type: object
+    CopiedMedia:
+      additionalProperties: false
+      properties:
+        kind:
+          enum:
+            - reading
+            - slides
+            - visual
+            - song
+          type: string
+        pages:
+          items:
+            format: int64
+            type: integer
+          type: array
+        pictures:
+          description: Urutan sama dengan bagian. Benar bila bagian itu punya gambar
+          items:
+            type: boolean
+          type: array
+        reading:
+          $ref: "#/components/schemas/Reading"
+        slides:
+          $ref: "#/components/schemas/Slides"
+        song:
+          $ref: "#/components/schemas/Song"
+        title:
+          type: string
+        visual:
+          $ref: "#/components/schemas/Visual"
+      required:
+        - kind
+        - title
+        - pages
+        - pictures
+      type: object
+    Copy:
+      additionalProperties: false
+      properties:
+        exam:
+          $ref: "#/components/schemas/Exam"
+        grade:
+          description: 0 bila tidak dicantumkan
+          format: int64
+          type: integer
+        kind:
+          enum:
+            - MATERIAL
+            - LKPD
+            - EXAM
+          type: string
+        media:
+          items:
+            $ref: "#/components/schemas/CopiedMedia"
+          type: array
+        subject:
+          type: string
+        text:
+          description: Teks materi
+          type: string
+        title:
+          type: string
+        worksheet:
+          $ref: "#/components/schemas/Worksheet"
+      required:
+        - kind
+        - title
+        - subject
+        - grade
+        - text
+        - media
+      type: object
     CreateInputBody:
       additionalProperties: false
       properties:
@@ -1229,6 +1356,70 @@ components:
         - timezone
         - academicYear
         - semester
+      type: object
+    CreateInputBody1:
+      additionalProperties: false
+      properties:
+        findings:
+          maxLength: 4000
+          minLength: 1
+          type: string
+        focus:
+          enum:
+            - PLANNING
+            - DELIVERY
+            - ASSESSMENT
+          type: string
+        followUp:
+          maxLength: 2000
+          type: string
+        id:
+          format: uuid
+          type: string
+        submissionId:
+          format: uuid
+          type: string
+        teacherId:
+          description: Keanggotaan guru
+          format: uuid
+          type: string
+      required:
+        - id
+        - teacherId
+        - focus
+        - findings
+        - followUp
+      type: object
+    CreateInputBody2:
+      additionalProperties: false
+      properties:
+        academicYear:
+          format: int64
+          maximum: 2100
+          minimum: 2000
+          type: integer
+        id:
+          format: uuid
+          type: string
+        note:
+          maxLength: 4000
+          type: string
+        semester:
+          enum:
+            - 1
+            - 2
+          format: int64
+          type: integer
+        title:
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - id
+        - academicYear
+        - semester
+        - title
+        - note
       type: object
     Crossword:
       additionalProperties: false
@@ -2159,6 +2350,33 @@ components:
         - level
         - score
       type: object
+    Figures:
+      additionalProperties: false
+      properties:
+        groups:
+          items:
+            $ref: "#/components/schemas/ClassGroup"
+          type: array
+        hidden:
+          description: Kelompok kecil yang tidak dirinci dan tidak dihitung
+          format: int64
+          type: integer
+        records:
+          description: Nilai atau siswa di balik angka sekolah
+          format: int64
+          type: integer
+        value:
+          description: Seluruh sekolah, dari kelompok yang tampil saja
+          format: double
+          type:
+            - number
+            - "null"
+      required:
+        - groups
+        - hidden
+        - value
+        - records
+      type: object
     Foldable:
       additionalProperties: false
       properties:
@@ -2696,6 +2914,202 @@ components:
         - year
         - school
         - teacher
+      type: object
+    LessonRecord:
+      additionalProperties: false
+      properties:
+        class:
+          type: string
+        day:
+          format: date
+          type: string
+        end:
+          format: int64
+          type:
+            - integer
+            - "null"
+        grade:
+          format: int64
+          type: integer
+        id:
+          format: uuid
+          type: string
+        note:
+          type: string
+        reflection:
+          type: string
+        start:
+          description: Menit sejak tengah malam
+          format: int64
+          type:
+            - integer
+            - "null"
+        status:
+          enum:
+            - TAUGHT
+            - NOT_TAUGHT
+            - REPLACED
+          type: string
+        subject:
+          type: string
+        teacher:
+          type: string
+        topic:
+          type: string
+      required:
+        - id
+        - day
+        - start
+        - end
+        - teacher
+        - class
+        - grade
+        - subject
+        - status
+        - topic
+        - note
+        - reflection
+      type: object
+    LessonRecords:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/LessonRecord"
+          type: array
+      required:
+        - items
+      type: object
+    Library:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/LibraryItem"
+          type: array
+      required:
+        - items
+      type: object
+    LibraryCopy:
+      additionalProperties: false
+      properties:
+        id:
+          description: Perangkat baru di akun sendiri
+          format: uuid
+          type: string
+        kind:
+          enum:
+            - MATERIAL
+            - LKPD
+            - EXAM
+          type: string
+      required:
+        - kind
+        - id
+      type: object
+    LibraryDetail:
+      additionalProperties: false
+      properties:
+        content:
+          $ref: "#/components/schemas/Copy"
+        copies:
+          description: Berapa kali disalin
+          format: int64
+          type: integer
+        description:
+          type: string
+        files:
+          items:
+            type: string
+          type: array
+        grade:
+          description: 0 bila tidak dicantumkan
+          format: int64
+          type: integer
+        id:
+          format: uuid
+          type: string
+        kind:
+          enum:
+            - MATERIAL
+            - LKPD
+            - EXAM
+          type: string
+        mine:
+          type: boolean
+        publishedAt:
+          format: date-time
+          type: string
+        publisher:
+          type: string
+        revocable:
+          type: boolean
+        subject:
+          type: string
+        title:
+          type: string
+      required:
+        - content
+        - files
+        - id
+        - kind
+        - title
+        - description
+        - subject
+        - grade
+        - publisher
+        - mine
+        - revocable
+        - copies
+        - publishedAt
+      type: object
+    LibraryItem:
+      additionalProperties: false
+      properties:
+        copies:
+          description: Berapa kali disalin
+          format: int64
+          type: integer
+        description:
+          type: string
+        grade:
+          description: 0 bila tidak dicantumkan
+          format: int64
+          type: integer
+        id:
+          format: uuid
+          type: string
+        kind:
+          enum:
+            - MATERIAL
+            - LKPD
+            - EXAM
+          type: string
+        mine:
+          type: boolean
+        publishedAt:
+          format: date-time
+          type: string
+        publisher:
+          type: string
+        revocable:
+          type: boolean
+        subject:
+          type: string
+        title:
+          type: string
+      required:
+        - id
+        - kind
+        - title
+        - description
+        - subject
+        - grade
+        - publisher
+        - mine
+        - revocable
+        - copies
+        - publishedAt
       type: object
     LiveLesson:
       additionalProperties: false
@@ -3416,6 +3830,44 @@ components:
         - name
         - rollNumber
       type: object
+    NewSubmission:
+      additionalProperties: false
+      properties:
+        academicYear:
+          format: int64
+          maximum: 2100
+          minimum: 2000
+          type: integer
+        id:
+          description: Dibuat klien, sehingga kiriman ulang tidak mengajukan dua kali
+          format: uuid
+          type: string
+        kind:
+          enum:
+            - MATERIAL
+            - LKPD
+            - EXAM
+          type: string
+        mediaId:
+          description: "Untuk materi: hanya media ini beserta teks sumbernya"
+          format: uuid
+          type: string
+        semester:
+          enum:
+            - 1
+            - 2
+          format: int64
+          type: integer
+        sourceId:
+          format: uuid
+          type: string
+      required:
+        - id
+        - kind
+        - sourceId
+        - academicYear
+        - semester
+      type: object
     Note:
       additionalProperties: false
       properties:
@@ -3838,6 +4290,45 @@ components:
         - rollNumber
         - active
       type: object
+    Overview:
+      additionalProperties: false
+      properties:
+        academicYear:
+          format: int64
+          type: integer
+        grades:
+          $ref: "#/components/schemas/Figures"
+        members:
+          description: Staf aktif
+          format: int64
+          type: integer
+        presence:
+          $ref: "#/components/schemas/Figures"
+        readiness:
+          $ref: "#/components/schemas/Readiness"
+        semester:
+          enum:
+            - 1
+            - 2
+          format: int64
+          type: integer
+        teachers:
+          items:
+            $ref: "#/components/schemas/TeacherReadiness"
+          type: array
+        teachersHidden:
+          description: Rincian per guru tidak dibuka untuk operator
+          type: boolean
+      required:
+        - members
+        - readiness
+        - teachers
+        - teachersHidden
+        - grades
+        - presence
+        - academicYear
+        - semester
+      type: object
     P5Progress:
       additionalProperties: false
       properties:
@@ -4194,6 +4685,39 @@ components:
       required:
         - version
       type: object
+    PublishInputBody1:
+      additionalProperties: false
+      properties:
+        description:
+          maxLength: 2000
+          type: string
+        id:
+          format: uuid
+          type: string
+        kind:
+          enum:
+            - MATERIAL
+            - LKPD
+            - EXAM
+          type: string
+        rights:
+          description: Pembagi menyatakan berhak membagikannya
+          type: boolean
+        sourceId:
+          format: uuid
+          type: string
+        title:
+          maxLength: 200
+          minLength: 1
+          type: string
+      required:
+        - id
+        - kind
+        - sourceId
+        - title
+        - description
+        - rights
+      type: object
     Question:
       additionalProperties: false
       properties:
@@ -4310,6 +4834,32 @@ components:
         - value
         - text
       type: object
+    Readiness:
+      additionalProperties: false
+      properties:
+        blueprints:
+          description: Naskah ujian dengan kisi-kisi lengkap
+          format: int64
+          type: integer
+        exams:
+          format: int64
+          type: integer
+        materials:
+          format: int64
+          type: integer
+        media:
+          format: int64
+          type: integer
+        worksheets:
+          format: int64
+          type: integer
+      required:
+        - materials
+        - media
+        - worksheets
+        - exams
+        - blueprints
+      type: object
     Reading:
       additionalProperties: false
       properties:
@@ -4398,6 +4948,240 @@ components:
       required:
         - version
         - order
+      type: object
+    ReplyInputBody:
+      additionalProperties: false
+      properties:
+        reply:
+          maxLength: 2000
+          type: string
+      required:
+        - reply
+      type: object
+    Report:
+      additionalProperties: false
+      properties:
+        academicYear:
+          format: int64
+          type: integer
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          type: string
+        id:
+          format: uuid
+          type: string
+        lockedAt:
+          description: Null selama masih draf
+          format: date-time
+          type:
+            - string
+            - "null"
+        lockedBy:
+          type: string
+        note:
+          description: Catatan metodologi sekolah
+          type: string
+        semester:
+          enum:
+            - 1
+            - 2
+          format: int64
+          type: integer
+        title:
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - id
+        - academicYear
+        - semester
+        - title
+        - note
+        - createdBy
+        - createdAt
+        - lockedBy
+        - lockedAt
+        - version
+      type: object
+    ReportDetail:
+      additionalProperties: false
+      properties:
+        academicYear:
+          format: int64
+          type: integer
+        createdAt:
+          format: date-time
+          type: string
+        createdBy:
+          type: string
+        figures:
+          $ref: "#/components/schemas/ReportFigures"
+          description: Dihitung langsung selama draf, tetap setelah dikunci
+        id:
+          format: uuid
+          type: string
+        lockedAt:
+          description: Null selama masih draf
+          format: date-time
+          type:
+            - string
+            - "null"
+        lockedBy:
+          type: string
+        note:
+          description: Catatan metodologi sekolah
+          type: string
+        semester:
+          enum:
+            - 1
+            - 2
+          format: int64
+          type: integer
+        title:
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - figures
+        - id
+        - academicYear
+        - semester
+        - title
+        - note
+        - createdBy
+        - createdAt
+        - lockedBy
+        - lockedAt
+        - version
+      type: object
+    ReportEdit:
+      additionalProperties: false
+      properties:
+        note:
+          maxLength: 4000
+          type: string
+        title:
+          maxLength: 200
+          minLength: 1
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - version
+        - title
+        - note
+      type: object
+    ReportFigures:
+      additionalProperties: false
+      properties:
+        methodology:
+          items:
+            type: string
+          type: array
+        notes:
+          items:
+            $ref: "#/components/schemas/ReportNote"
+          type: array
+        overview:
+          $ref: "#/components/schemas/Overview"
+        school:
+          $ref: "#/components/schemas/ReportSchool"
+        submissions:
+          items:
+            $ref: "#/components/schemas/ReportWork"
+          type: array
+      required:
+        - school
+        - overview
+        - methodology
+        - submissions
+        - notes
+      type: object
+    ReportList:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/Report"
+          type: array
+      required:
+        - items
+      type: object
+    ReportNote:
+      additionalProperties: false
+      properties:
+        acknowledgedAt:
+          format: date-time
+          type:
+            - string
+            - "null"
+        focus:
+          enum:
+            - PLANNING
+            - DELIVERY
+            - ASSESSMENT
+          type: string
+        followUp:
+          type: boolean
+        sharedAt:
+          format: date-time
+          type: string
+        teacher:
+          type: string
+      required:
+        - teacher
+        - focus
+        - followUp
+        - sharedAt
+        - acknowledgedAt
+      type: object
+    ReportSchool:
+      additionalProperties: false
+      properties:
+        district:
+          type: string
+        name:
+          type: string
+        npsn:
+          type: string
+      required:
+        - name
+        - npsn
+        - district
+      type: object
+    ReportWork:
+      additionalProperties: false
+      properties:
+        at:
+          format: date-time
+          type: string
+        grade:
+          format: int64
+          type: integer
+        kind:
+          enum:
+            - MATERIAL
+            - LKPD
+            - EXAM
+          type: string
+        subject:
+          type: string
+        teacher:
+          type: string
+        title:
+          type: string
+      required:
+        - title
+        - kind
+        - teacher
+        - subject
+        - grade
+        - at
       type: object
     ResetInputBody:
       additionalProperties: false
@@ -4672,6 +5456,137 @@ components:
           type: string
       required:
         - phase
+      type: object
+    SchoolSubmission:
+      additionalProperties: false
+      properties:
+        academicYear:
+          format: int64
+          type: integer
+        grade:
+          description: 0 bila tidak dicantumkan
+          format: int64
+          type: integer
+        id:
+          format: uuid
+          type: string
+        kind:
+          enum:
+            - MATERIAL
+            - LKPD
+            - EXAM
+          type: string
+        semester:
+          enum:
+            - 1
+            - 2
+          format: int64
+          type: integer
+        subject:
+          type: string
+        submittedAt:
+          format: date-time
+          type: string
+        teacher:
+          type: string
+        teacherId:
+          description: Keanggotaan guru
+          format: uuid
+          type: string
+        title:
+          type: string
+        withdrawnAt:
+          format: date-time
+          type:
+            - string
+            - "null"
+      required:
+        - id
+        - teacherId
+        - teacher
+        - kind
+        - title
+        - subject
+        - grade
+        - academicYear
+        - semester
+        - submittedAt
+        - withdrawnAt
+      type: object
+    SchoolSubmissionDetail:
+      additionalProperties: false
+      properties:
+        academicYear:
+          format: int64
+          type: integer
+        content:
+          $ref: "#/components/schemas/Copy"
+        files:
+          description: Nama gambar dan rekaman yang ikut disimpan
+          items:
+            type: string
+          type: array
+        grade:
+          description: 0 bila tidak dicantumkan
+          format: int64
+          type: integer
+        id:
+          format: uuid
+          type: string
+        kind:
+          enum:
+            - MATERIAL
+            - LKPD
+            - EXAM
+          type: string
+        semester:
+          enum:
+            - 1
+            - 2
+          format: int64
+          type: integer
+        subject:
+          type: string
+        submittedAt:
+          format: date-time
+          type: string
+        teacher:
+          type: string
+        teacherId:
+          description: Keanggotaan guru
+          format: uuid
+          type: string
+        title:
+          type: string
+        withdrawnAt:
+          format: date-time
+          type:
+            - string
+            - "null"
+      required:
+        - content
+        - files
+        - id
+        - teacherId
+        - teacher
+        - kind
+        - title
+        - subject
+        - grade
+        - academicYear
+        - semester
+        - submittedAt
+        - withdrawnAt
+      type: object
+    SchoolSubmissions:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/SchoolSubmission"
+          type: array
+      required:
+        - items
       type: object
     ScoreEntry:
       additionalProperties: false
@@ -5956,6 +6871,125 @@ components:
         - sync
         - conflictScore
         - version
+      type: object
+    SupervisionNote:
+      additionalProperties: false
+      properties:
+        acknowledgedAt:
+          format: date-time
+          type:
+            - string
+            - "null"
+        author:
+          type: string
+        createdAt:
+          format: date-time
+          type: string
+        findings:
+          type: string
+        focus:
+          enum:
+            - PLANNING
+            - DELIVERY
+            - ASSESSMENT
+          type: string
+        followUp:
+          type: string
+        id:
+          format: uuid
+          type: string
+        reply:
+          type: string
+        sharedAt:
+          format: date-time
+          type:
+            - string
+            - "null"
+        status:
+          enum:
+            - DRAFT
+            - SHARED
+            - ACKNOWLEDGED
+          type: string
+        submission:
+          description: Judul perangkat yang dibahas, kosong bila tidak ada
+          type: string
+        submissionId:
+          format: uuid
+          type:
+            - string
+            - "null"
+        teacher:
+          type: string
+        teacherId:
+          format: uuid
+          type: string
+      required:
+        - id
+        - teacherId
+        - teacher
+        - author
+        - submissionId
+        - submission
+        - focus
+        - findings
+        - followUp
+        - reply
+        - status
+        - createdAt
+        - sharedAt
+        - acknowledgedAt
+      type: object
+    SupervisionNotes:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/SupervisionNote"
+          type: array
+      required:
+        - items
+      type: object
+    TeacherReadiness:
+      additionalProperties: false
+      properties:
+        blueprints:
+          description: Naskah ujian dengan kisi-kisi lengkap
+          format: int64
+          type: integer
+        exams:
+          format: int64
+          type: integer
+        id:
+          description: Keanggotaan
+          format: uuid
+          type: string
+        materials:
+          format: int64
+          type: integer
+        media:
+          format: int64
+          type: integer
+        name:
+          type: string
+        role:
+          enum:
+            - ADMIN
+            - OPERATOR
+            - TEACHER
+          type: string
+        worksheets:
+          format: int64
+          type: integer
+      required:
+        - id
+        - name
+        - role
+        - materials
+        - media
+        - worksheets
+        - exams
+        - blueprints
       type: object
     TeachingLog:
       additionalProperties: false
@@ -10559,6 +11593,181 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Ganti tautan undangan dan mulai lagi tujuh hari
+  /api/v1/school/lesson-records:
+    get:
+      operationId: listLessonRecords
+      parameters:
+        - explode: false
+          in: query
+          name: academicYear
+          required: true
+          schema:
+            format: int64
+            maximum: 2100
+            minimum: 2000
+            type: integer
+        - explode: false
+          in: query
+          name: semester
+          required: true
+          schema:
+            enum:
+              - 1
+              - 2
+            format: int64
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LessonRecords"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Jurnal kelas resmi dan refleksi yang dibuka gurunya
+  /api/v1/school/library:
+    get:
+      operationId: listLibrary
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Library"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Pustaka bersama sekolah, terbaru lebih dulu
+    post:
+      operationId: publishToLibrary
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublishInputBody1"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LibraryItem"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Bagikan salinan perangkat sendiri ke pustaka sekolah
+  /api/v1/school/library/{id}:
+    delete:
+      operationId: revokeLibraryItem
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Cabut dari pustaka. Salinan yang sudah diambil tetap ada
+    get:
+      operationId: getLibraryItem
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LibraryDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Isi satu perangkat di pustaka
+  /api/v1/school/library/{id}/copies:
+    post:
+      operationId: copyLibraryItem
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LibraryCopy"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Salin perangkat ke akun sendiri
+  /api/v1/school/library/{id}/files/{name}:
+    get:
+      operationId: getLibraryFile
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            pattern: ^[a-z0-9-]{1,40}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/octet-stream:
+              schema:
+                contentMediaType: application/octet-stream
+                format: binary
+                type: string
+          description: Gambar atau rekaman
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Gambar perangkat di pustaka
   /api/v1/school/members:
     get:
       operationId: listMembers
@@ -10638,6 +11847,136 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Keluar dari sekolah
+  /api/v1/school/notes:
+    get:
+      operationId: listNotes
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupervisionNotes"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Catatan supervisi. Draf hanya terlihat penulisnya
+    post:
+      operationId: draftNote
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInputBody1"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupervisionNote"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Simpan catatan supervisi sebagai draf
+  /api/v1/school/notes/{id}/acknowledgement:
+    post:
+      operationId: acknowledgeNote
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReplyInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupervisionNote"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Tandai catatan sudah dibaca, dengan tanggapan bila perlu
+  /api/v1/school/notes/{id}/share:
+    post:
+      operationId: shareNote
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SupervisionNote"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Bagikan draf ke gurunya. Setelah itu isinya terkunci
+  /api/v1/school/overview:
+    get:
+      operationId: getOverview
+      parameters:
+        - explode: false
+          in: query
+          name: academicYear
+          required: true
+          schema:
+            format: int64
+            maximum: 2100
+            minimum: 2000
+            type: integer
+        - explode: false
+          in: query
+          name: semester
+          required: true
+          schema:
+            enum:
+              - 1
+              - 2
+            format: int64
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Overview"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Angka sekolah dalam satu semester, tanpa nama siswa
   /api/v1/school/plan:
     get:
       operationId: getSchoolPlan
@@ -10672,6 +12011,291 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Buat tagihan paket sekolah
+  /api/v1/school/reports:
+    get:
+      operationId: listReports
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportList"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Laporan sekolah. Selama masa unduh hanya yang terkunci
+    post:
+      operationId: createReport
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInputBody2"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Buat draf laporan semester
+  /api/v1/school/reports/{id}:
+    get:
+      operationId: getReport
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Satu laporan beserta angkanya
+    put:
+      operationId: updateReport
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportEdit"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Ubah judul atau catatan draf
+  /api/v1/school/reports/{id}/export:
+    get:
+      operationId: exportReport
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Tabel untuk CSV. Tanpa ini seluruh laporan diunduh sebagai Excel
+          explode: false
+          in: query
+          name: table
+          schema:
+            description: Tabel untuk CSV. Tanpa ini seluruh laporan diunduh sebagai Excel
+            enum:
+              - summary
+              - teachers
+              - classes
+              - submissions
+              - notes
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                contentEncoding: base64
+                type: string
+          description: OK
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Content-Type:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Unduh laporan terkunci
+  /api/v1/school/reports/{id}/lock:
+    post:
+      operationId: lockReport
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportEdit"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Kunci laporan. Angkanya tidak berubah lagi
+  /api/v1/school/submissions:
+    get:
+      operationId: listSubmissions
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchoolSubmissions"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Perangkat yang diajukan. Guru hanya melihat miliknya
+    post:
+      operationId: submitWork
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewSubmission"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchoolSubmission"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Ajukan salinan perangkat milik sendiri ke sekolah
+  /api/v1/school/submissions/{id}:
+    delete:
+      operationId: withdrawSubmission
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchoolSubmission"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Tarik pengajuan sendiri. Sekolah tidak dapat membukanya lagi
+    get:
+      operationId: getSubmission
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SchoolSubmissionDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Isi satu pengajuan
+  /api/v1/school/submissions/{id}/files/{name}:
+    get:
+      operationId: getSubmissionFile
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: name
+          required: true
+          schema:
+            pattern: ^[a-z0-9-]{1,40}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/octet-stream:
+              schema:
+                contentMediaType: application/octet-stream
+                format: binary
+                type: string
+          description: Gambar atau rekaman
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Gambar atau rekaman dalam pengajuan
   /api/v1/school/timetable:
     get:
       operationId: getTimetable

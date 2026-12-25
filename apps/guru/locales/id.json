@@ -298,6 +298,8 @@
   "grade.PENGAYAAN": "Pengayaan",
   "schedule.startClass": "Mulai kelas",
   "nav.plan": "Langganan",
+  "nav.supervision": "Supervisi",
+  "nav.library": "Pustaka sekolah",
   "attendance.counts": "{present} hadir · {sick} sakit · {excused} izin · {unexcused} alpa",
   "attendance.noRecords": "Belum ada catatan",
   "noteCategory.POSITIF": "Positif",

@@ -23,6 +23,7 @@
 | ADR-17 | Paket Guru yang berakhir hanya menutup perubahan. Membaca, mencetak, dan mengunduh kelas pribadi tetap terbuka | Data kelas milik guru, sehingga guru harus bisa mengambilnya |
 | ADR-18 | Nilai yang belum disimpan dihitung server lewat endpoint preview | Satu rumus untuk layar, Excel, dan cetakan. Pecahan eksak tidak perlu ditulis dua kali |
 | ADR-19 | Media Studio dibuat worker di server. Baris media sekaligus baris antrean | Produk lama membuat media lewat permintaan browser yang berulang, sehingga berhenti saat halaman ditutup |
+| ADR-25 | Pengajuan dan pustaka memakai satu tabel salinan beku. Kesiapan guru hanya menghitung yang diajukan | Sekolah hanya boleh membaca yang sengaja dibagikan guru, termasuk jumlahnya. Produk lama menghitung semua perangkat pribadi |
 | ADR-24 | Nomor percobaan siswa menggantikan kunci idempotensi, dan mengakhiri sesi berarti menghapus barisnya | Tidak perlu tabel kunci, nomor epoch, atau versi PIN. Unik per siswa dan tugas sudah dijamin database |
 | ADR-23 | Kisi teka-teki silang hanya dihitung di Go | Produk lama menghitungnya di browser dan server dengan kode yang sama. Dua bahasa berarti dua salinan yang bisa berbeda |
 | ADR-22 | Ujian, LKPD, dan Modul Ajar memakai satu mesin dokumen generik | Pustaka, versi, salinan, antrean, dan batasnya sama. Ujian dikerjakan lebih dulu karena Modul Ajar melampirkan keduanya |
@@ -35,12 +36,20 @@
 - Data operasional terbaru produk lama hanya ada sebagai perubahan lokal, bukan di remote. Jangan menganggap skema produksi sama dengan source lokal.
 - Huma melewati struct tertanam yang namanya tidak diekspor, sehingga cookie di dalamnya selalu kosong.
 - Dialog native baru lepas dari halaman setelah animasi tutup selesai. Uji browser harus menunggu elemen `dialog` hilang, bukan atribut `open`.
+- Huma keliru menamai skema bila satu struct masukan dengan `Body` anonim dipakai dua operasi. Validasinya lalu memakai skema operasi lain. Beri nama tipe `Body` yang dipakai bersama.
 - Uji lama mencatat 855 lulus, 1 gagal karena harapan menu usang, dan 14 dilewati karena tanpa PostgreSQL.
 
 - Di mesin dengan RAM terbatas, jalankan `go test -p 2 ./...`. Paralelisme penuh pernah membuat koneksi ke database uji kehabisan waktu.
 - PDFium butuh sekitar lima detik untuk dikompilasi. Server memanaskannya saat mulai supaya unggahan pertama tidak menunggu.
 
 ## Handoff
+
+### Supervisi, laporan, dan pustaka (T-08, 26 Desember 2026)
+
+- Server ada di `apps/api/internal/review`. Pembekuan dan penyalinan isi ada di `internal/studio/copies.go`; jenis dokumen baru harus ditambahkan di sana supaya bisa diajukan.
+- Layar bersama ada di `packages/ui/src/review` dan dipakai app Sekolah serta app Guru. Guru membukanya dari menu akun: `/supervisi` dan `/pustaka`.
+- Tombol `SubmitToSchool` hanya muncul bila akun tergabung di sekolah dengan paket aktif.
+- `PrintActions` menambah tombol cetak serta dialog kop pada halaman Sekolah. Bungkus judul cetak dengan `Letterhead`.
 
 ### Ruang Kelas dan portal siswa (T-06b, 26 Desember 2026)
 
@@ -60,7 +69,6 @@
 - `useDocument(..., { manual: true })` dipakai layar yang punya tombol Simpan, seperti LKPD dan Modul Ajar.
 - Media yang pernah selesai dikenali dari `generated_at`, bukan `status`. Status kembali `queued` selama satu gambarnya dibuat ulang.
 - Penyedia AI sungguhan belum pernah dipanggil. Uji memakai server tiruan dan `AI=fixture`.
-- Belum dikembalikan: "Ajukan ke sekolah" (T-08).
 
 ### Kelas pribadi (T-06, 26 Desember 2026)
 
@@ -70,4 +78,4 @@
 
 ### Akun
 
-T-01 sampai T-07 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-08. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.
+T-01 sampai T-08 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-09. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.

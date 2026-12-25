@@ -5,6 +5,7 @@ import { ArrowLeftIcon, CopyIcon, FileTextIcon, KeyRoundIcon, PrinterIcon, Table
 import { startTransition, useState, ViewTransition, type KeyboardEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { ShareLink } from "../../classwork/share-link";
+import { SubmitToSchool } from "../../classwork/submit-to-school";
 import { useNotify } from "../../notify";
 import { difficultyNames, formNames, forms, gradeOf, isBlank, isPrintable, letter, levelNames, numbered, paperNames, type Exam, type Part, type Question } from "./exam";
 
@@ -56,6 +57,9 @@ export function ExamPaper({ exam, saved, generating, edit, generate, stop, onBac
   };
   return (
     <div className="exam-workspace">
+      <div className="submit-school-row">
+        {!body.questions.some(isBlank) && <SubmitToSchool key={exam.id} kind="EXAM" id={exam.id} title={exam.title} disabled={!saved || generating} />}
+      </div>
       <div className="exam-editor-heading">
         <button type="button" className="text-button" onClick={onBack}>
           <ArrowLeftIcon size={20} aria-hidden />

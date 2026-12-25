@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Mascot } from "../../mascot";
 import { ShareLink } from "../../classwork/share-link";
+import { SubmitToSchool } from "../../classwork/submit-to-school";
 import { useNotify } from "../../notify";
 import { Projector } from "../../projector";
 import type { useDocument } from "../documents/use-document";
@@ -89,6 +90,9 @@ export function WorksheetViewer({ editor, onBack, onDuplicate, onDelete }: Props
 
   return (
     <div className="lkpd-viewer">
+      <div className="submit-school-row">
+        {written && <SubmitToSchool key={worksheet.id} kind="LKPD" id={worksheet.id} title={worksheet.title} disabled={!saved || saving || generating} />}
+      </div>
       <div className="lkpd-viewer-toolbar lkpd-no-print">
         <div className="lkpd-viewer-toolbar-group">
           <button type="button" className="text-button" disabled={generating} onClick={() => ask("back", !saved)}>

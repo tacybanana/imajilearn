@@ -9,7 +9,8 @@
     "./next-config": "./src/next-config.ts",
     "./base.css": "./src/base.css",
     "./smooth-scroll": "./src/smooth-scroll.ts",
-    "./official": "./src/official/index.ts"
+    "./official": "./src/official/index.ts",
+    "./review": "./src/review/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p ."
