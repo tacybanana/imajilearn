@@ -1,0 +1,184 @@
+package ai
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"hash/fnv"
+	"image"
+	"image/color"
+	"image/png"
+	"regexp"
+	"slices"
+	"strings"
+)
+
+// Fixture answers without any service. Development and tests use it, so nobody pays for trying a button.
+func Fixture() *Kit {
+	return &Kit{Writer: fixtureWriter{}, Painters: []Painter{fixturePainter{}}, Musician: &fixtureMusician{}}
+}
+
+type fixtureWriter struct{}
+
+func (fixtureWriter) Write(_ context.Context, r Request) (json.RawMessage, []Usage, error) {
+	used := []Usage{{Provider: "fixture", Model: "fixture"}}
+	raw, err := json.Marshal(r.Data)
+	if err != nil {
+		return nil, used, err
+	}
+	var data struct{ Title, Text string }
+	if err := json.Unmarshal(raw, &data); err != nil {
+		return nil, used, err
+	}
+	if r.Feature == "exam" {
+		out, err := fixtureExam(raw)
+		return out, used, err
+	}
+	answer, ok := fixtures[r.Feature]
+	if !ok {
+		return nil, used, &Error{Code: Off}
+	}
+	out, err := json.Marshal(answer(data.Title, sentences(data.Text)))
+	return out, used, err
+}
+
+var fixtures = map[string]func(title string, facts []string) any{
+	"illustration": func(title string, _ []string) any {
+		return map[string]any{"figureId": nil, "generate": true, "subject": "one simple classroom object", "composition": "centered, seen from the front", "details": "clear outline and soft colors"}
+	},
+	"reading": func(title string, facts []string) any {
+		var sections []map[string]any
+		for i := 0; i < len(facts); i += 2 {
+			sections = append(sections, map[string]any{"heading": cut(facts[i], 60), "paragraphs": facts[i:min(i+2, len(facts))]})
+		}
+		return map[string]any{"title": title, "sections": sections, "quiz": []any{map[string]any{
+			"question": "Apa yang dibahas dalam bacaan ini?", "options": []string{title, "Resep masakan", "Aturan permainan"}, "answerIndex": 0,
+			"explanation": "Bacaan ini membahas " + title + ".", "sectionIndex": 0,
+		}}}
+	},
+}
+
+func init() {
+	fixtures["slides"] = func(title string, facts []string) any {
+		var slides []map[string]any
+		for i := 0; i < len(facts); i += 3 {
+			points := make([]string, 0, 3)
+			for _, f := range facts[i:min(i+3, len(facts))] {
+				if point := cut(f, 160); !slices.Contains(points, point) {
+					points = append(points, point)
+				}
+			}
+			slides = append(slides, map[string]any{"title": cut(facts[i], 60), "points": points})
+		}
+		return map[string]any{"title": title, "slides": slides}
+	}
+	fixtures["visual"] = func(title string, facts []string) any {
+		about := func(id, words string) map[string]any {
+			for _, f := range facts {
+				if strings.Contains(strings.ToLower(f), words) {
+					return map[string]any{"id": id, "detail": f, "evidence": f}
+				}
+			}
+			return nil
+		}
+		parts := []any{}
+		for _, p := range [][2]string{{"lungs", "paru-paru"}, {"alveoli", "alveol"}} {
+			if part := about(p[0], p[1]); part != nil {
+				parts = append(parts, part)
+			}
+		}
+		if len(parts) < 2 {
+			return map[string]any{"kind": "unsupported"}
+		}
+		return map[string]any{"kind": "respiratory", "title": title, "parts": parts}
+	}
+	fixtures["song"] = func(title string, facts []string) any {
+		first := cut(facts[0], 90)
+		chorus := map[string]any{"type": "chorus", "lines": []string{"Ayo belajar bersama", "Hari ini kita tahu"}}
+		return map[string]any{"title": title, "learningPoints": []string{first}, "sections": []any{
+			map[string]any{"type": "verse", "lines": []string{"Dengarkan cerita kita", first}}, chorus,
+			map[string]any{"type": "verse", "lines": []string{"Kita ulangi sekali lagi", first}}, chorus,
+		}}
+	}
+}
+
+var sentenceEnd = regexp.MustCompile(`[^.!?\n]+[.!?]?`)
+
+func sentences(text string) (out []string) {
+	for _, s := range sentenceEnd.FindAllString(text, -1) {
+		if s = strings.Join(strings.Fields(s), " "); len(s) > 12 {
+			out = append(out, cut(s, 500))
+		}
+	}
+	if len(out) == 0 {
+		out = []string{"Materi ini belum memiliki kalimat yang bisa dibaca."}
+	}
+	return out
+}
+
+func cut(s string, limit int) string {
+	r := []rune(s)
+	return strings.TrimSpace(string(r[:min(len(r), limit)]))
+}
+
+type fixturePainter struct{}
+
+// Paint draws a sun over a hill in colors that depend on the prompt.
+func (fixturePainter) Paint(_ context.Context, prompt, _ string, _ func(string) error) ([]byte, Usage, error) {
+	h := fnv.New32a()
+	h.Write([]byte(prompt))
+	seed := h.Sum32()
+	img := image.NewPaletted(image.Rect(0, 0, 640, 360), color.Palette{
+		color.RGBA{255, 246, 224, 255}, color.RGBA{uint8(200 + seed%50), 160, 90, 255}, color.RGBA{110, uint8(140 + seed>>8%60), 120, 255},
+	})
+	for y := range 360 {
+		for x := range 640 {
+			dx, dy := x-440, y-120
+			switch hill := 250 + (x-320)*(x-320)/900; {
+			case y > hill:
+				img.SetColorIndex(x, y, 2)
+			case dx*dx+dy*dy < 60*60:
+				img.SetColorIndex(x, y, 1)
+			}
+		}
+	}
+	var out bytes.Buffer
+	err := png.Encode(&out, img)
+	return out.Bytes(), Usage{Provider: "fixture", Model: "fixture"}, err
+}
+
+// fixtureExam answers every slot it was given.
+func fixtureExam(raw json.RawMessage) (json.RawMessage, error) {
+	var data struct {
+		Subject, Summary string
+		Sources          []struct{ Text string }
+		Slots            []struct {
+			Number, OptionCount int
+			Form                string
+		}
+	}
+	if err := json.Unmarshal(raw, &data); err != nil {
+		return nil, err
+	}
+	text := data.Summary
+	for _, s := range data.Sources {
+		text += "\n" + s.Text
+	}
+	facts := sentences(text)
+	questions := []any{}
+	for _, slot := range data.Slots {
+		fact := cut(facts[(slot.Number-1)%len(facts)], 300)
+		q := map[string]any{"number": slot.Number, "prompt": fmt.Sprintf("Soal %d. Apa yang benar menurut materi?", slot.Number), "options": []string{}, "answer": fact,
+			"explanation": "Materi menyebutkan: " + fact, "topic": cut(data.Subject, 100), "outcome": "Memahami isi materi.", "indicator": "Siswa menyebutkan fakta dari materi.", "level": "C2", "rubric": ""}
+		switch slot.Form {
+		case "multipleChoice":
+			options := []string{cut(fact, 180), "Pernyataan ini tidak ada di materi.", "Materi menyebutkan sebaliknya.", "Tidak satu pun benar."}
+			q["options"], q["answer"] = options[:slot.OptionCount], "A"
+		case "essay":
+			q["rubric"] = "Skor penuh jika lengkap; setengah jika sebagian; 0 jika salah."
+		}
+		questions = append(questions, q)
+	}
+	return json.Marshal(map[string]any{"questions": questions})
+}
