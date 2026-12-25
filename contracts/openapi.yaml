@@ -1,0 +1,1655 @@
+components:
+  schemas:
+    ClaimInputBody:
+      additionalProperties: false
+      properties:
+        consentVersion:
+          type: string
+        token:
+          maxLength: 100
+          minLength: 20
+          type: string
+      required:
+        - token
+        - consentVersion
+      type: object
+    ConfirmInputBody:
+      additionalProperties: false
+      properties:
+        password:
+          maxLength: 128
+          minLength: 1
+          type: string
+      required:
+        - password
+      type: object
+    ConsentInputBody:
+      additionalProperties: false
+      properties:
+        consentVersion:
+          type: string
+      required:
+        - consentVersion
+      type: object
+    CreateInputBody:
+      additionalProperties: false
+      properties:
+        academicYear:
+          description: Tahun awal tahun ajaran
+          format: int64
+          maximum: 2100
+          minimum: 2000
+          type: integer
+        consentVersion:
+          type: string
+        district:
+          maxLength: 100
+          type: string
+        name:
+          maxLength: 100
+          minLength: 1
+          type: string
+        npsn:
+          pattern: ^([0-9]{8})?$
+          patternDescription: 8 angka
+          type: string
+        semester:
+          enum:
+            - 1
+            - 2
+          format: int64
+          type: integer
+        timezone:
+          enum:
+            - Asia/Jakarta
+            - Asia/Makassar
+            - Asia/Jayapura
+          type: string
+      required:
+        - consentVersion
+        - name
+        - timezone
+        - academicYear
+        - semester
+      type: object
+    Error:
+      additionalProperties: false
+      properties:
+        error:
+          $ref: "#/components/schemas/ErrorDetail"
+      required:
+        - error
+      type: object
+    ErrorDetail:
+      additionalProperties: false
+      properties:
+        code:
+          description: Kode stabil untuk klien
+          type: string
+        fields:
+          additionalProperties:
+            type: string
+          description: Pesan per isian
+          type: object
+        message:
+          description: Pesan yang boleh ditampilkan
+          type: string
+        requestId:
+          type: string
+      required:
+        - code
+        - message
+      type: object
+    ForgotInputBody:
+      additionalProperties: false
+      properties:
+        email:
+          format: email
+          maxLength: 254
+          type: string
+      required:
+        - email
+      type: object
+    GuruPlan:
+      additionalProperties: false
+      properties:
+        allowed:
+          description: Paket pribadi atau sekolah sedang aktif
+          type: boolean
+        personal:
+          $ref: "#/components/schemas/Plan"
+        school:
+          $ref: "#/components/schemas/SchoolCover"
+      required:
+        - allowed
+        - personal
+      type: object
+    Health:
+      additionalProperties: false
+      properties:
+        status:
+          enum:
+            - ok
+          type: string
+      required:
+        - status
+      type: object
+    Invitation:
+      additionalProperties: false
+      properties:
+        createdAt:
+          format: date-time
+          type: string
+        email:
+          type: string
+        expiresAt:
+          format: date-time
+          type: string
+        id:
+          format: uuid
+          type: string
+        role:
+          enum:
+            - ADMIN
+            - OPERATOR
+            - TEACHER
+          type: string
+        status:
+          enum:
+            - open
+            - claimed
+            - revoked
+            - expired
+          type: string
+      required:
+        - id
+        - email
+        - role
+        - status
+        - expiresAt
+        - createdAt
+      type: object
+    InvitationList:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/Invitation"
+          type: array
+      required:
+        - items
+      type: object
+    InviteInputBody:
+      additionalProperties: false
+      properties:
+        email:
+          format: email
+          maxLength: 254
+          type: string
+        role:
+          enum:
+            - ADMIN
+            - OPERATOR
+            - TEACHER
+          type: string
+        sendEmail:
+          type: boolean
+      required:
+        - email
+        - role
+        - sendEmail
+      type: object
+    Invoice:
+      additionalProperties: false
+      properties:
+        amount:
+          description: Rupiah. Kosong selama harga belum ditetapkan
+          format: int64
+          type: integer
+        createdAt:
+          format: date-time
+          type: string
+        id:
+          format: uuid
+          type: string
+        paidAt:
+          format: date-time
+          type: string
+        periodDays:
+          format: int64
+          type: integer
+        simulated:
+          type: boolean
+        status:
+          enum:
+            - pending
+            - paid
+            - cancelled
+          type: string
+      required:
+        - id
+        - status
+        - simulated
+        - periodDays
+        - createdAt
+      type: object
+    LoginInputBody:
+      additionalProperties: false
+      properties:
+        email:
+          format: email
+          maxLength: 254
+          type: string
+        password:
+          maxLength: 128
+          minLength: 1
+          type: string
+        returnTo:
+          maxLength: 500
+          type: string
+      required:
+        - email
+        - password
+      type: object
+    Me:
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+        googleLinked:
+          type: boolean
+        hasPassword:
+          type: boolean
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        timezone:
+          enum:
+            - Asia/Jakarta
+            - Asia/Makassar
+            - Asia/Jayapura
+          type: string
+      required:
+        - hasPassword
+        - googleLinked
+        - id
+        - email
+        - name
+        - timezone
+      type: object
+    MemberList:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/MemberView"
+          type: array
+      required:
+        - items
+      type: object
+    MemberView:
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+        id:
+          format: uuid
+          type: string
+        joinedAt:
+          format: date-time
+          type: string
+        name:
+          type: string
+        role:
+          enum:
+            - ADMIN
+            - OPERATOR
+            - TEACHER
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - id
+        - name
+        - email
+        - role
+        - joinedAt
+        - version
+      type: object
+    Message:
+      additionalProperties: false
+      properties:
+        status:
+          enum:
+            - ok
+          type: string
+      required:
+        - status
+      type: object
+    PasswordInputBody:
+      additionalProperties: false
+      properties:
+        currentPassword:
+          maxLength: 128
+          minLength: 1
+          type: string
+        newPassword:
+          maxLength: 128
+          minLength: 8
+          type: string
+      required:
+        - currentPassword
+        - newPassword
+      type: object
+    PendingLink:
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+        hasPassword:
+          type: boolean
+      required:
+        - email
+        - hasPassword
+      type: object
+    Plan:
+      additionalProperties: false
+      properties:
+        activeUntil:
+          format: date-time
+          type: string
+        graceUntil:
+          description: Batas unduh arsip setelah masa aktif
+          format: date-time
+          type: string
+        invoices:
+          items:
+            $ref: "#/components/schemas/Invoice"
+          type: array
+        payments:
+          enum:
+            - simulation
+            - closed
+          type: string
+        phase:
+          enum:
+            - unpaid
+            - active
+            - grace
+            - ended
+          type: string
+      required:
+        - phase
+        - payments
+        - invoices
+      type: object
+    Preview:
+      additionalProperties: false
+      properties:
+        consentVersion:
+          type: string
+        email:
+          type: string
+        expiresAt:
+          format: date-time
+          type: string
+        role:
+          enum:
+            - ADMIN
+            - OPERATOR
+            - TEACHER
+          type: string
+        schoolName:
+          type: string
+      required:
+        - schoolName
+        - role
+        - email
+        - expiresAt
+        - consentVersion
+      type: object
+    PreviewInputBody:
+      additionalProperties: false
+      properties:
+        token:
+          maxLength: 100
+          minLength: 20
+          type: string
+      required:
+        - token
+      type: object
+    RegisterInputBody:
+      additionalProperties: false
+      properties:
+        email:
+          format: email
+          maxLength: 254
+          type: string
+        name:
+          maxLength: 100
+          minLength: 1
+          type: string
+        password:
+          maxLength: 128
+          minLength: 8
+          type: string
+        returnTo:
+          maxLength: 500
+          type: string
+      required:
+        - name
+        - email
+        - password
+      type: object
+    RenewInputBody:
+      additionalProperties: false
+      properties:
+        sendEmail:
+          type: boolean
+      required:
+        - sendEmail
+      type: object
+    ResetInputBody:
+      additionalProperties: false
+      properties:
+        password:
+          maxLength: 128
+          minLength: 8
+          type: string
+        token:
+          maxLength: 100
+          minLength: 20
+          type: string
+      required:
+        - token
+        - password
+      type: object
+    RoleInputBody:
+      additionalProperties: false
+      properties:
+        role:
+          enum:
+            - ADMIN
+            - OPERATOR
+            - TEACHER
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - role
+        - version
+      type: object
+    School:
+      additionalProperties: false
+      properties:
+        academicYear:
+          description: Tahun awal tahun ajaran
+          format: int64
+          maximum: 2100
+          minimum: 2000
+          type: integer
+        consentRequired:
+          type: boolean
+        consentVersion:
+          description: Versi kebijakan yang berlaku
+          type: string
+        district:
+          maxLength: 100
+          type: string
+        guruUrl:
+          type: string
+        id:
+          format: uuid
+          type: string
+        membershipId:
+          format: uuid
+          type: string
+        name:
+          maxLength: 100
+          minLength: 1
+          type: string
+        npsn:
+          pattern: ^([0-9]{8})?$
+          patternDescription: 8 angka
+          type: string
+        operatorSeesTeachers:
+          type: boolean
+        plan:
+          $ref: "#/components/schemas/SchoolPlanned"
+        role:
+          enum:
+            - ADMIN
+            - OPERATOR
+            - TEACHER
+          type: string
+        seats:
+          $ref: "#/components/schemas/Seats"
+        semester:
+          enum:
+            - 1
+            - 2
+          format: int64
+          type: integer
+        timezone:
+          enum:
+            - Asia/Jakarta
+            - Asia/Makassar
+            - Asia/Jayapura
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - id
+        - operatorSeesTeachers
+        - version
+        - membershipId
+        - role
+        - consentRequired
+        - consentVersion
+        - plan
+        - seats
+        - guruUrl
+        - name
+        - timezone
+        - academicYear
+        - semester
+      type: object
+    SchoolCover:
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        phase:
+          enum:
+            - unpaid
+            - active
+            - grace
+            - ended
+          type: string
+      required:
+        - name
+        - phase
+      type: object
+    SchoolPlanned:
+      additionalProperties: false
+      properties:
+        activeUntil:
+          format: date-time
+          type: string
+        phase:
+          enum:
+            - unpaid
+            - active
+            - grace
+            - ended
+          type: string
+      required:
+        - phase
+      type: object
+    Seats:
+      additionalProperties: false
+      properties:
+        limit:
+          format: int64
+          type: integer
+        reserved:
+          description: Undangan yang masih berlaku
+          format: int64
+          type: integer
+        used:
+          format: int64
+          type: integer
+      required:
+        - limit
+        - used
+        - reserved
+      type: object
+    SentInvitation:
+      additionalProperties: false
+      properties:
+        emailed:
+          type: boolean
+        invitation:
+          $ref: "#/components/schemas/Invitation"
+        link:
+          description: Hanya tampil sekali
+          type: string
+      required:
+        - invitation
+        - link
+        - emailed
+      type: object
+    SignedIn:
+      additionalProperties: false
+      properties:
+        returnTo:
+          description: Path tujuan setelah masuk
+          type: string
+      required:
+        - returnTo
+      type: object
+    UpdateInputBody:
+      additionalProperties: false
+      properties:
+        name:
+          maxLength: 100
+          minLength: 1
+          type: string
+        timezone:
+          enum:
+            - Asia/Jakarta
+            - Asia/Makassar
+            - Asia/Jayapura
+          type: string
+      required:
+        - name
+        - timezone
+      type: object
+    UpdateInputBody1:
+      additionalProperties: false
+      properties:
+        academicYear:
+          description: Tahun awal tahun ajaran
+          format: int64
+          maximum: 2100
+          minimum: 2000
+          type: integer
+        district:
+          maxLength: 100
+          type: string
+        name:
+          maxLength: 100
+          minLength: 1
+          type: string
+        npsn:
+          pattern: ^([0-9]{8})?$
+          patternDescription: 8 angka
+          type: string
+        operatorSeesTeachers:
+          type: boolean
+        semester:
+          enum:
+            - 1
+            - 2
+          format: int64
+          type: integer
+        timezone:
+          enum:
+            - Asia/Jakarta
+            - Asia/Makassar
+            - Asia/Jayapura
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - operatorSeesTeachers
+        - version
+        - name
+        - timezone
+        - academicYear
+        - semester
+      type: object
+    VerifyBody:
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+        returnTo:
+          type: string
+        signedIn:
+          description: Benar bila tautan dibuka di browser yang mendaftar
+          type: boolean
+      required:
+        - signedIn
+        - email
+        - returnTo
+      type: object
+    VerifyInputBody:
+      additionalProperties: false
+      properties:
+        token:
+          maxLength: 100
+          minLength: 20
+          type: string
+      required:
+        - token
+      type: object
+info:
+  title: ImajiLearn API
+  version: 1.0.0
+openapi: 3.1.0
+paths:
+  /api/v1/auth/google/callback:
+    get:
+      operationId: googleCallback
+      parameters:
+        - in: cookie
+          name: __Host-oauth
+          schema:
+            type: string
+        - in: cookie
+          name: oauth
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: state
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: code
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: error
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          headers:
+            Location:
+              schema:
+                type: string
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Kembali dari Google
+  /api/v1/auth/google/link:
+    get:
+      operationId: getGoogleLink
+      parameters:
+        - in: cookie
+          name: __Host-google-link
+          schema:
+            type: string
+        - in: cookie
+          name: google-link
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PendingLink"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Akun yang menunggu bukti kepemilikan
+    post:
+      operationId: confirmGoogleLink
+      parameters:
+        - in: cookie
+          name: __Host-google-link
+          schema:
+            type: string
+        - in: cookie
+          name: google-link
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignedIn"
+          description: OK
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Hubungkan Google setelah kata sandi benar
+  /api/v1/auth/google/pwa/callback:
+    get:
+      operationId: googlePwaCallback
+      parameters:
+        - in: cookie
+          name: __Host-oauth
+          schema:
+            type: string
+        - in: cookie
+          name: oauth
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: state
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: code
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: error
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          headers:
+            Location:
+              schema:
+                type: string
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Kembali dari Google
+  /api/v1/auth/google/school/callback:
+    get:
+      operationId: googleSchoolCallback
+      parameters:
+        - in: cookie
+          name: __Host-oauth
+          schema:
+            type: string
+        - in: cookie
+          name: oauth
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: state
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: code
+          schema:
+            type: string
+        - explode: false
+          in: query
+          name: error
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          headers:
+            Location:
+              schema:
+                type: string
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Kembali dari Google
+  /api/v1/auth/google/start:
+    get:
+      operationId: startGoogle
+      parameters:
+        - explode: false
+          in: query
+          name: surface
+          schema:
+            default: guru
+            enum:
+              - guru
+              - school
+              - pwa
+            type: string
+        - explode: false
+          in: query
+          name: returnTo
+          schema:
+            maxLength: 500
+            type: string
+        - description: Hubungkan ke akun yang sedang masuk
+          explode: false
+          in: query
+          name: connect
+          schema:
+            description: Hubungkan ke akun yang sedang masuk
+            type: boolean
+        - in: cookie
+          name: __Host-session
+          schema:
+            type: string
+        - in: cookie
+          name: session
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+          headers:
+            Location:
+              schema:
+                type: string
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Mulai masuk dengan Google
+  /api/v1/auth/login:
+    post:
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignedIn"
+          description: OK
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Masuk dengan email dan kata sandi
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      parameters:
+        - in: cookie
+          name: __Host-session
+          schema:
+            type: string
+        - in: cookie
+          name: session
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+          description: OK
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Keluar dari perangkat ini
+  /api/v1/auth/password/forgot:
+    post:
+      operationId: forgotPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ForgotInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Kirim tautan atur ulang kata sandi
+  /api/v1/auth/password/reset:
+    post:
+      operationId: resetPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignedIn"
+          description: OK
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Buat kata sandi baru dari tautan email
+  /api/v1/auth/register:
+    post:
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+          description: OK
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Daftar dengan email dan kirim tautan verifikasi
+  /api/v1/auth/verification:
+    post:
+      operationId: verifyEmail
+      parameters:
+        - in: cookie
+          name: __Host-registration
+          schema:
+            type: string
+        - in: cookie
+          name: registration
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VerifyBody"
+          description: OK
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Aktifkan akun dari tautan email
+  /api/v1/auth/verification/resend:
+    post:
+      operationId: resendVerification
+      parameters:
+        - in: cookie
+          name: __Host-registration
+          schema:
+            type: string
+        - in: cookie
+          name: registration
+          schema:
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Kirim ulang tautan verifikasi dari browser pendaftar
+  /api/v1/health:
+    get:
+      operationId: getHealth
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Kesiapan API dan database
+  /api/v1/invitations/claim:
+    post:
+      operationId: claimInvitation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Setujui kebijakan data dan bergabung
+  /api/v1/invitations/preview:
+    post:
+      operationId: previewInvitation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PreviewInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Preview"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Lihat sekolah dan peran sebelum menerima undangan
+  /api/v1/invoices/{id}/simulated-payment:
+    post:
+      operationId: simulatePayment
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Tandai tagihan simulasi sebagai dibayar
+  /api/v1/me:
+    get:
+      operationId: getMe
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Me"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Akun yang sedang masuk
+    patch:
+      operationId: updateMe
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Ubah nama dan zona waktu
+  /api/v1/me/google:
+    delete:
+      operationId: unlinkGoogle
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Lepas akun Google
+  /api/v1/me/password:
+    post:
+      operationId: changePassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SignedIn"
+          description: OK
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Ganti kata sandi dan akhiri sesi lain
+  /api/v1/plan:
+    get:
+      operationId: getPlan
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuruPlan"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Paket Guru dan akses dari sekolah
+  /api/v1/plan/invoices:
+    post:
+      operationId: checkoutPlan
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Buat tagihan Paket Guru
+  /api/v1/school:
+    get:
+      operationId: getSchool
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Sekolah tempat akun ini bergabung
+    put:
+      operationId: updateSchool
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateInputBody1"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Ubah profil sekolah
+  /api/v1/school/consent:
+    post:
+      operationId: consentToSchool
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsentInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Setujui kebijakan data sekolah yang berlaku
+  /api/v1/school/invitations:
+    get:
+      operationId: listInvitations
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InvitationList"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Undangan staf
+    post:
+      operationId: createInvitation
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InviteInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SentInvitation"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Undang staf lewat email atau tautan
+  /api/v1/school/invitations/{id}:
+    delete:
+      operationId: revokeInvitation
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Cabut undangan
+  /api/v1/school/invitations/{id}/renewal:
+    post:
+      operationId: renewInvitation
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RenewInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SentInvitation"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Ganti tautan undangan dan mulai lagi tujuh hari
+  /api/v1/school/members:
+    get:
+      operationId: listMembers
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemberList"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Staf aktif sekolah
+  /api/v1/school/members/{id}:
+    delete:
+      operationId: removeMember
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Keluarkan anggota
+    patch:
+      operationId: updateMember
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoleInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MemberView"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Ubah peran anggota
+  /api/v1/school/membership:
+    delete:
+      operationId: leaveSchool
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Keluar dari sekolah
+  /api/v1/school/plan:
+    get:
+      operationId: getSchoolPlan
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Plan"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Paket dan tagihan sekolah
+  /api/v1/school/plan/invoices:
+    post:
+      operationId: checkoutSchoolPlan
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Invoice"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Buat tagihan paket sekolah
+  /api/v1/schools:
+    post:
+      operationId: createSchool
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Daftarkan sekolah dan jadi admin pertama
