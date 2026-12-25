@@ -1,0 +1,15 @@
+:root {
+  --font: "IBM Plex Sans", Arial, sans-serif;
+}
+
+body {
+  font-variant-numeric: tabular-nums;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.0625rem;
+  white-space: nowrap;
+}
