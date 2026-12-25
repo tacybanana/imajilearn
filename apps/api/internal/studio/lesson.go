@@ -51,7 +51,7 @@ func lesson[T lessonContent](ctx context.Context, j *job, rules string, check fu
 	if err := illustrate(ctx, j, content.scenes()); err != nil {
 		return err
 	}
-	return j.put(ctx, `status = 'ready', done = total, generated_at = now(), updated_at = now(), work = null`)
+	return j.put(ctx, `status = 'ready', done = total, generated_at = coalesce(generated_at, now()), updated_at = now(), work = null`)
 }
 
 func lessonText[T lessonContent](ctx context.Context, j *job, rules string, check func(json.RawMessage) (T, string), join func(string, []T) T) (content T, err error) {

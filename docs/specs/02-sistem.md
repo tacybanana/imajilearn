@@ -55,6 +55,9 @@ Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pa
 - Materi berisi teks atau satu berkas PDF/TXT hingga 10 MB dan 100 halaman. PDF dibaca PDFium dalam sandbox WebAssembly tanpa akses berkas.
 - Satu baris `media` mewakili satu hasil untuk satu pasangan materi, jenis, dan pilihan halaman. Baris itu juga pekerjaan antrean, sehingga pembuatan berlanjut setelah halaman ditutup atau server dimulai ulang.
 - Bagian teks yang sudah jadi dan ID tugas gambar berbayar disimpan. Percobaan ulang tidak membelinya lagi.
+- Pesanan lagu ditandai sebelum dikirim. Bila jawabannya tidak jelas, pesanan tidak diulang karena mungkin sudah dibayar. Menunggu rekaman tidak menahan worker.
+- Sorotan lirik hanya tampil bila setiap kata yang dinyanyikan cocok dengan lirik.
+- Satu media memberi tiga kesempatan membuat ulang gambar. Gambar lama tetap tampil sampai gantinya selesai, dan kegagalan mengembalikan kesempatan serta kuotanya.
 - Satu pembuatan memakai satu unit kuota. Unit dicadangkan di bawah kunci baris, dihitung per hari WIB, dan dikembalikan bila penyedia gagal. Guru sekolah memakai batas per orang dan batas sekolah; Guru mandiri memakai batas platform. Nol menutup akses, kosong memakai angka bawaan.
 - `AI=off` menolak pembuatan. `AI=fixture` menjawab tanpa jaringan dan ditolak di produksi. `AI=live` memakai penyedia dari konfigurasi.
 - `ai_calls` mencatat penyedia, model, token yang dilaporkan, dan hasil panggilan, tanpa isi materi.

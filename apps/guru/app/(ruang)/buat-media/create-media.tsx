@@ -1,13 +1,17 @@
 "use client";
 
 import { useI18n } from "@imajilearn/ui";
-import { BookOpenTextIcon, ExternalLinkIcon, SparklesIcon } from "lucide-react";
+import { BookOpenTextIcon, ExternalLinkIcon, Music2Icon, PanelsTopLeftIcon, SparklesIcon } from "lucide-react";
 import Image from "next/image";
 import { Mascot } from "../../mascot";
 import "../../studio/studio.css";
 import { MaterialLibrary } from "./material-library";
 
-const tools = [{ href: "/bacaan?create=1", label: "studio.illustratedReading", Icon: BookOpenTextIcon, tone: "blue" }];
+const tools = [
+  { href: "/bacaan?create=1", label: "studio.illustratedReading", Icon: BookOpenTextIcon, tone: "blue" },
+  { href: "/slide?create=1", label: "studio.slides", Icon: PanelsTopLeftIcon, tone: "sage" },
+  { href: "/lagu?create=1", label: "studio.learningSong", Icon: Music2Icon, tone: "pink" },
+];
 
 export function CreateMedia() {
   const { t } = useI18n();

@@ -88,6 +88,9 @@ func (s *Service) Work(ctx context.Context) (bool, error) {
 	switch wait := ai.WaitOf(err); {
 	case err == nil, errors.Is(err, errLost):
 		return true, nil
+	case ai.CodeOf(err) == ai.Pending:
+		// Waiting for an order is not a failed try, and other jobs can use this worker meanwhile.
+		return true, j.put(ctx, `status = 'queued', tries = tries - 1, run_after = now() + $3::interval`, wait)
 	case ctx.Err() != nil:
 		// The process is stopping. The job goes back at once instead of waiting for its lease.
 		return true, j.put(context.WithoutCancel(ctx), `status = 'queued', tries = tries - 1, run_after = now()`)
@@ -100,8 +103,13 @@ func (s *Service) Work(ctx context.Context) (bool, error) {
 		code = interrupted
 	}
 	return true, pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		tag, err := tx.Exec(ctx, `update media set status = 'failed', error = $3, updated_at = now() where id = $1 and status = 'running' and tries = $2`, j.id, j.tries, code)
+		// What was finished before stays open, and only the new picture did not work out.
+		tag, err := tx.Exec(ctx, `update media set status = case when generated_at is null then 'failed' else 'ready' end, redraws = greatest(redraws - 1, 0), error = $3, updated_at = now()
+			where id = $1 and status = 'running' and tries = $2`, j.id, j.tries, code)
 		if err != nil || tag.RowsAffected() == 0 {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `update media_pictures set redraw = false where media_id = $1`, j.id); err != nil {
 			return err
 		}
 		return ai.Release(ctx, tx, j.unit)
@@ -162,6 +170,10 @@ func (j *job) run(ctx context.Context) error {
 	switch j.kind {
 	case "reading":
 		return lesson(ctx, j, readingRules, readingOf, joinReadings)
+	case "slides":
+		return lesson(ctx, j, slideRules, slidesOf, joinSlides)
+	case "song":
+		return j.song(ctx)
 	}
 	return &ai.Error{Code: ai.Off}
 }

@@ -9,12 +9,13 @@ import (
 	"image/color"
 	"image/png"
 	"regexp"
+	"slices"
 	"strings"
 )
 
 // Fixture answers without any service. Development and tests use it, so nobody pays for trying a button.
 func Fixture() *Kit {
-	return &Kit{Writer: fixtureWriter{}, Painters: []Painter{fixturePainter{}}}
+	return &Kit{Writer: fixtureWriter{}, Painters: []Painter{fixturePainter{}}, Musician: &fixtureMusician{}}
 }
 
 type fixtureWriter struct{}
@@ -51,6 +52,30 @@ var fixtures = map[string]func(title string, facts []string) any{
 			"explanation": "Bacaan ini membahas " + title + ".", "sectionIndex": 0,
 		}}}
 	},
+}
+
+func init() {
+	fixtures["slides"] = func(title string, facts []string) any {
+		var slides []map[string]any
+		for i := 0; i < len(facts); i += 3 {
+			points := make([]string, 0, 3)
+			for _, f := range facts[i:min(i+3, len(facts))] {
+				if point := cut(f, 160); !slices.Contains(points, point) {
+					points = append(points, point)
+				}
+			}
+			slides = append(slides, map[string]any{"title": cut(facts[i], 60), "points": points})
+		}
+		return map[string]any{"title": title, "slides": slides}
+	}
+	fixtures["song"] = func(title string, facts []string) any {
+		first := cut(facts[0], 90)
+		chorus := map[string]any{"type": "chorus", "lines": []string{"Ayo belajar bersama", "Hari ini kita tahu"}}
+		return map[string]any{"title": title, "learningPoints": []string{first}, "sections": []any{
+			map[string]any{"type": "verse", "lines": []string{"Dengarkan cerita kita", first}}, chorus,
+			map[string]any{"type": "verse", "lines": []string{"Kita ulangi sekali lagi", first}}, chorus,
+		}}
+	}
 }
 
 var sentenceEnd = regexp.MustCompile(`[^.!?\n]+[.!?]?`)

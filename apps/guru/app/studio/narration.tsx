@@ -4,8 +4,10 @@ import { useI18n } from "@imajilearn/ui";
 import { Volume2Icon, VolumeXIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+type Props = { title: string; paragraphs: string[]; label?: string; unsupported?: string };
+
 /** Reads text aloud with an Indonesian voice of the device. */
-export function Narration({ title, paragraphs }: { title: string; paragraphs: string[] }) {
+export function Narration({ title, paragraphs, label = "studio.readSectionAloud", unsupported = "studio.readingSpeechUnsupported" }: Props) {
   const { t } = useI18n();
   const current = useRef<SpeechSynthesisUtterance>(undefined);
   const [speaking, setSpeaking] = useState(false);
@@ -22,7 +24,7 @@ export function Narration({ title, paragraphs }: { title: string; paragraphs: st
       stop();
       return setSpeaking(false);
     }
-    if (!("speechSynthesis" in window)) return setProblem("studio.readingSpeechUnsupported");
+    if (!("speechSynthesis" in window)) return setProblem(unsupported);
     const utterance = new SpeechSynthesisUtterance([title, ...paragraphs].map((line) => (/[.!?…]$/.test(line) ? line : `${line}.`)).join("\n\n"));
     utterance.lang = "id-ID";
     utterance.voice = window.speechSynthesis.getVoices().find((voice) => /^id\b/i.test(voice.lang)) ?? null;
@@ -44,7 +46,7 @@ export function Narration({ title, paragraphs }: { title: string; paragraphs: st
     <div className="material-narration">
       <button type="button" className="btn" onClick={toggle}>
         <Icon size={18} aria-hidden />
-        {t(speaking ? "studio.stopNarration" : "studio.readSectionAloud")}
+        {t(speaking ? "studio.stopNarration" : label)}
       </button>
       {problem && (
         <p className="field-error" role="alert">

@@ -30,7 +30,11 @@ func upload(c *apitest.Client, n int, title, text string) *apitest.Response {
 }
 
 func draft(c *apitest.Client, material string, pages ...int) *apitest.Response {
-	return c.Post("/media", map[string]any{"materialId": material, "kind": "reading", "pages": append([]int{}, pages...)})
+	return draftOf(c, "reading", material, pages...)
+}
+
+func draftOf(c *apitest.Client, kind, material string, pages ...int) *apitest.Response {
+	return c.Post("/media", map[string]any{"materialId": material, "kind": kind, "pages": append([]int{}, pages...)})
 }
 
 func TestMaterials(t *testing.T) {
@@ -162,8 +166,13 @@ func (s *script) Write(ctx context.Context, r ai.Request) (json.RawMessage, []ai
 
 func generate(app *apitest.App, c *apitest.Client, n int, text string) string {
 	app.T.Helper()
+	return generateOf(app, c, "reading", n, text)
+}
+
+func generateOf(app *apitest.App, c *apitest.Client, kind string, n int, text string) string {
+	app.T.Helper()
 	upload(c, n, "Materi", text).OK()
-	path := "/media/" + draft(c, id(n)).OK().Str("id")
+	path := "/media/" + draftOf(c, kind, id(n)).OK().Str("id")
 	c.Post(path+"/generation", nil).OK()
 	return path
 }
@@ -422,4 +431,150 @@ func TestCaptionedFigureIsUsed(t *testing.T) {
 	if r := guru.Get(path + "/pictures/0").OK(); r.Header.Get("Content-Type") != "image/jpeg" {
 		t.Fatal(r.Header)
 	}
+}
+
+func TestSlidesAndNewPictures(t *testing.T) {
+	t.Parallel()
+	app := apitest.New(t)
+	guru := app.PaidGuru("Bu Rani", "rani@example.test")
+	path := generateOf(app, guru, "slides", 1, "Air laut menguap. Uap naik ke langit. Uap menjadi awan. Awan menurunkan hujan.")
+	app.Work()
+	done := guru.Get(path).OK().Is("status", "ready").Is("slides.slides.0.points.0", "Air laut menguap.").Is("redraws", 3)
+	if done.Len("slides.slides") != 2 {
+		t.Fatalf("%s", done.Raw)
+	}
+	at := done.Str("generatedAt")
+	picture := func() string { return string(guru.Get(path + "/pictures/0").OK().Raw) }
+	first := picture()
+	redraw := path + "/pictures/0/redraw"
+
+	other := app.PaidGuru("Pak Lain", "lain@example.test")
+	other.Post(redraw, nil).Fails(404, "MEDIA_NOT_FOUND")
+	guru.Post(path+"/pictures/9/redraw", nil).Fails(404, "MEDIA_NOT_FOUND")
+
+	// The slides stay open while a picture is drawn again, and a second press does not order another one.
+	app.AI.Painters = []ai.Painter{&painter{answer: func(int, string, func(string) error) ([]byte, error) { return []byte("gambar baru"), nil }}}
+	guru.Post(redraw, nil).OK().Is("status", "queued")
+	guru.Post(redraw, nil).OK()
+	guru.Get(path).OK().Is("slides.title", "Materi").Is("redrawing", 0).Is("redraws", 2)
+	if picture() != first || guru.Get("/media?kind=slides&tab=ready").OK().Len("items") != 1 {
+		t.Fatal("the old picture has to stay until the new one is there")
+	}
+	app.Work()
+	guru.Get(path).OK().Is("status", "ready").Is("redrawing", "").Is("generatedAt", at)
+	if picture() != "gambar baru" || app.Count(`select count(*) from ai_units where not released`) != 2 {
+		t.Fatal("one new picture should have taken one unit")
+	}
+
+	// A failure gives the unit and the chance back, and shows why.
+	app.AI.Painters = []ai.Painter{ai.Fixture().Painters[0]}
+	app.AI.Writer = refusing{}
+	guru.Post(redraw, nil).OK()
+	app.Work()
+	guru.Get(path).OK().Is("status", "ready").Is("problem.code", ai.Denied).Is("redraws", 2).Is("redrawing", "")
+	if picture() != "gambar baru" || app.Count(`select count(*) from ai_units where not released`) != 2 {
+		t.Fatal("a failed drawing changed something")
+	}
+
+	app.AI.Writer = ai.Fixture().Writer
+	for range 2 {
+		guru.Post(redraw, nil).OK()
+		app.Work()
+	}
+	guru.Get(path).OK().Is("problem", "").Is("redraws", 0)
+	guru.Post(redraw, nil).Fails(409, "PICTURE_LIMIT")
+}
+
+type refusing struct{}
+
+func (refusing) Write(context.Context, ai.Request) (json.RawMessage, []ai.Usage, error) {
+	return nil, nil, &ai.Error{Code: ai.Denied}
+}
+
+// studioMusic counts what costs credits, and is slow or unclear on request.
+type studioMusic struct {
+	ai.Musician
+	orders, alignments, looks int
+	order, tracks             error
+}
+
+func (m *studioMusic) Order(ctx context.Context, title, lyrics string) (string, ai.Usage, error) {
+	m.orders++
+	if m.order != nil {
+		return "", ai.Usage{Provider: "uji", Model: "uji"}, m.order
+	}
+	return m.Musician.Order(ctx, title, lyrics)
+}
+
+func (m *studioMusic) Tracks(ctx context.Context, task string) ([]ai.Track, ai.Usage, error) {
+	m.looks++
+	if m.tracks != nil {
+		return nil, ai.Usage{Provider: "uji", Model: "uji", Task: task}, m.tracks
+	}
+	return m.Musician.Tracks(ctx, task)
+}
+
+func (m *studioMusic) Align(ctx context.Context, task, track string) ([]ai.Word, ai.Usage, error) {
+	m.alignments++
+	return m.Musician.Align(ctx, task, track)
+}
+
+func TestSongIsOrderedOnce(t *testing.T) {
+	t.Parallel()
+	app := apitest.New(t)
+	guru := app.PaidGuru("Bu Rani", "rani@example.test")
+	music := &studioMusic{Musician: ai.Fixture().Musician, tracks: &ai.Error{Code: ai.Pending, Wait: time.Hour}}
+	app.AI.Musician = music
+	soon := func() { app.Exec(`update media set run_after = now()`) }
+
+	path := generateOf(app, guru, "song", 1, "Air laut menguap karena panas matahari.")
+	for range 12 {
+		app.Work()
+		soon()
+	}
+	guru.Get(path).OK().Is("status", "queued").Is("waiting", false)
+	music.tracks = nil
+	app.Work()
+	done := guru.Get(path).OK().Is("status", "ready").Is("song.versions.1.number", 2)
+	if music.orders != 1 || music.alignments != 2 || music.looks != 13 {
+		t.Fatalf("%+v", music)
+	}
+	if done.Len("song.versions.0.cues") != 8 {
+		t.Fatalf("%s", done.Raw)
+	}
+	r := guru.Get(path + "/songs/2").OK()
+	if r.Header.Get("Content-Type") != "audio/mpeg" || r.Header.Get("Accept-Ranges") != "bytes" || !strings.Contains(r.Header.Get("Cache-Control"), "private") {
+		t.Fatal(r.Header)
+	}
+	guru.Get(path+"/songs/3").Fails(404, "MEDIA_NOT_FOUND")
+	app.PaidGuru("Pak Lain", "lain@example.test").Get(path+"/songs/1").Fails(404, "MEDIA_NOT_FOUND")
+
+	// A clear no can be tried again. After an unclear answer nobody orders again, because it may be paid already.
+	music.order = &ai.Error{Code: ai.Denied}
+	path = generateOf(app, guru, "song", 2, "Uap air menjadi awan di langit.")
+	app.Work()
+	guru.Get(path).OK().Is("problem.code", ai.Denied)
+	music.order = &ai.Error{Code: ai.Unknown}
+	for range 2 {
+		guru.Post(path+"/generation", nil).OK()
+		app.Work()
+		guru.Get(path).OK().Is("status", "failed").Is("problem.code", ai.Unknown)
+	}
+	if music.orders != 3 {
+		t.Fatalf("%d orders", music.orders)
+	}
+
+	// A recording that failed starts over with new lyrics.
+	music.order, music.tracks = nil, &ai.Error{Code: ai.Refused}
+	path = generateOf(app, guru, "song", 3, "Hujan turun dari awan yang berat.")
+	app.Work()
+	guru.Get(path).OK().Is("status", "failed").Is("problem.code", ai.Invalid)
+	music.tracks = nil
+	guru.Post(path+"/generation", nil).OK()
+	app.Work()
+	guru.Get(path).OK().Is("status", "ready")
+
+	app.AI.Musician = nil
+	upload(guru, 4, "Materi", "Air mengalir ke laut.").OK()
+	guru.Post("/media/"+draftOf(guru, "song", id(4)).OK().Str("id")+"/generation", nil).Fails(503, ai.Off)
 }

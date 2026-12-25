@@ -27,7 +27,9 @@ func FromConfig(c config.AI) *Kit {
 		return out
 	}}}
 	if c.KieKey != "" {
-		kit.Painters = append(kit.Painters, Kie{BaseURL: "https://api.kie.ai/api/v1", Key: c.KieKey, FileHost: "tempfile.aiquickdraw.com", Poll: 2 * time.Second})
+		kie := Kie{BaseURL: "https://api.kie.ai/api/v1", Key: c.KieKey, FileHost: "tempfile.aiquickdraw.com", Poll: 2 * time.Second,
+			SongHosts: []string{"tempfile.aiquickdraw.com", "tempfile.redpandaai.co", "cdn1.suno.ai", "cdn2.suno.ai"}}
+		kit.Painters, kit.Musician = append(kit.Painters, kie), kie
 	}
 	if c.CloudflareToken != "" {
 		kit.Painters = append(kit.Painters, Cloudflare{BaseURL: "https://api.cloudflare.com/client/v4", Account: c.CloudflareAccount, Token: c.CloudflareToken})

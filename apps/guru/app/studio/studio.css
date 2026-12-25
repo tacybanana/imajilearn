@@ -2067,3 +2067,11 @@
     margin-inline: 0;
   }
 }
+
+/* A phone is no projector. Reading aloud stays. */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) {
+  .material-panel .projector:not(.is-active) > .projector-bar:not(:has(.material-narration)),
+  .material-panel .projector:not(.is-active) > .projector-bar > .projector-button {
+    display: none;
+  }
+}

@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"slices"
+	"strings"
 	"time"
 )
 
@@ -18,7 +20,9 @@ type Kie struct {
 	Key     string
 	// FileHost is the only host a finished picture may come from.
 	FileHost string
-	Poll     time.Duration
+	// SongHosts are the only hosts a finished song may come from.
+	SongHosts []string
+	Poll      time.Duration
 }
 
 var kieTask = regexp.MustCompile(`^[A-Za-z0-9_-]{8,128}$`)
@@ -38,6 +42,10 @@ func (k Kie) call(ctx context.Context, method, path string, body, data any) erro
 		Data any
 	}{Data: data}
 	if json.Unmarshal(raw, &envelope) != nil {
+		if body != nil {
+			// The order may well have been accepted.
+			return &Error{Code: Unknown}
+		}
 		return &Error{Code: Invalid}
 	}
 	if envelope.Code != http.StatusOK {
@@ -47,6 +55,19 @@ func (k Kie) call(ctx context.Context, method, path string, body, data any) erro
 		return &Error{Code: Invalid}
 	}
 	return nil
+}
+
+// file fetches a result, but only from the hosts the service is known to use.
+func (k Kie) file(ctx context.Context, address string, limit int64, hosts ...string) ([]byte, error) {
+	file, err := url.Parse(address)
+	if err != nil || !slices.Contains(hosts, file.Host) || file.User != nil || !strings.HasPrefix(k.BaseURL, file.Scheme+"://") {
+		return nil, &Error{Code: Invalid}
+	}
+	status, body, err := exchange(ctx, http.MethodGet, file.String(), nil, nil, limit)
+	if err == nil {
+		err = refusal(status)
+	}
+	return body, err
 }
 
 func (k Kie) Paint(ctx context.Context, prompt, task string, save func(string) error) ([]byte, Usage, error) {
@@ -107,14 +128,7 @@ func (k Kie) Paint(ctx context.Context, prompt, task string, save func(string) e
 		if json.Unmarshal([]byte(info.ResultJSON), &result) != nil || len(result.ResultURLs) == 0 {
 			return nil, usage, &Error{Code: Invalid}
 		}
-		file, err := url.Parse(result.ResultURLs[0])
-		if err != nil || file.Host != k.FileHost || file.User != nil {
-			return nil, usage, &Error{Code: Invalid}
-		}
-		status, picture, err := exchange(ctx, http.MethodGet, file.String(), nil, nil, pictureLimit)
-		if err == nil {
-			err = refusal(status)
-		}
+		picture, err := k.file(ctx, result.ResultURLs[0], pictureLimit, k.FileHost)
 		if err == nil && PictureType(picture) == "" {
 			err = &Error{Code: Invalid}
 		}

@@ -145,6 +145,44 @@ func TestKieNeverPaysTwice(t *testing.T) {
 	}
 }
 
+func TestKieSongs(t *testing.T) {
+	song, _ := (&fixtureMusician{}).Download(context.Background(), "")
+	s, sent := service(t, reply{200, `{"code":200,"data":{"taskId":"task_12345"}}`}, reply{200, `{"code":200,"data":{"state":"queuing"}}`},
+		reply{200, `{"code":200,"data":{"state":"success","creditsConsumed":12,"resultJson":"{\"data\":[{\"id\":\"a\",\"audio_url\":\"x\"},{\"id\":\"b\",\"audio_url\":\"y\"}]}"}}`},
+		reply{200, `{"code":200,"data":{"code":200,"data":{"alignedWords":[{"word":"Air","startS":1.5,"endS":2}]}}}`}, reply{200, string(song)}, reply{200, "<html>"})
+	k := Kie{BaseURL: s.URL, SongHosts: []string{strings.TrimPrefix(s.URL, "http://")}}
+	ctx := context.Background()
+	task, _, err := k.Order(ctx, "Air", "[verse]\nAir naik")
+	if err != nil || task != "task_12345" || !strings.Contains((*sent)[0], `"lyrics":"[verse]\nAir naik"`) {
+		t.Fatalf("%q %v %v", task, err, *sent)
+	}
+	if _, _, err := k.Tracks(ctx, task); CodeOf(err) != Pending {
+		t.Fatal(err)
+	}
+	tracks, used, err := k.Tracks(ctx, task)
+	if err != nil || len(tracks) != 2 || tracks[1] != (Track{"b", "y"}) || *used.Credits != 12 || used.Task != task {
+		t.Fatalf("%v %+v %v", tracks, used, err)
+	}
+	if words, _, err := k.Align(ctx, task, "a"); err != nil || len(words) != 1 || words[0] != (Word{"Air", 1.5, 2}) {
+		t.Fatalf("%v %v", words, err)
+	}
+	if body, err := k.Download(ctx, s.URL+"/a.mp3"); err != nil || len(body) != len(song) {
+		t.Fatalf("%d %v", len(body), err)
+	}
+	if _, err := k.Download(ctx, s.URL+"/a.mp3"); CodeOf(err) != Invalid {
+		t.Fatal("a page is not a song")
+	}
+	if _, err := k.Download(ctx, "http://127.0.0.1:1/a.mp3"); CodeOf(err) != Invalid {
+		t.Fatal("any other host is refused")
+	}
+	for body, want := range map[string]string{`{"code":402}`: Denied, `{"code":422}`: Invalid, `{"code":500}`: Unknown, `<html>`: Unknown, `{"code":200,"data":{}}`: Unknown} {
+		s, _ := service(t, reply{200, body})
+		if _, _, err := (Kie{BaseURL: s.URL}).Order(ctx, "Air", "Air"); CodeOf(err) != want {
+			t.Errorf("%s gave %v", body, err)
+		}
+	}
+}
+
 func TestFixtureMatchesTheContract(t *testing.T) {
 	out, _, err := Fixture().Writer.Write(context.Background(), Request{Feature: "reading", Data: map[string]string{"title": "Paru-paru", "text": "Paru-paru ada dua. Udara masuk lewat hidung."}})
 	if err != nil || !json.Valid(out) {

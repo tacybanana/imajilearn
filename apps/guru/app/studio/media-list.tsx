@@ -46,7 +46,7 @@ export function MediaList({ label, empty, items, error, onRetry, hrefOf, onResum
         <ul className="material-history-list material-history-cards">
           {items.map((media) => (
             <li key={media.id}>
-              {media.status === "ready" ? (
+              {media.generatedAt ? (
                 <Link href={hrefOf(media)} scroll={false}>
                   <Card media={media} />
                 </Link>
@@ -92,13 +92,13 @@ function Card({ media }: { media: Media }) {
               {dayText(media.generatedAt.slice(0, 10), lang)}
             </time>
           )}
-          {status !== "ready" && (
+          {!media.generatedAt && (
             <span className="material-history-status">{t(status === "draft" ? "studio.notCreated" : isWorking(media) ? "studio.gettingReady" : "studio.incomplete")}</span>
           )}
         </span>
       </span>
       <span className="material-history-action">
-        {t(status === "ready" ? "studio.open" : "studio.continue")}
+        {t(media.generatedAt ? "studio.open" : "studio.continue")}
         <ArrowRightIcon size={18} aria-hidden />
       </span>
     </>

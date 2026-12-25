@@ -23,6 +23,8 @@ const (
 	Invalid = "AI_ANSWER_INVALID"
 	// Unknown means a paid request may or may not have arrived. Sending it again could charge twice.
 	Unknown = "AI_REQUEST_UNKNOWN"
+	// Pending means an order is still being worked on. It never reaches a teacher.
+	Pending = "AI_PENDING"
 )
 
 type Error struct {
@@ -82,11 +84,12 @@ type Reviewer interface {
 	Accept(ctx context.Context, picture []byte, title, lesson string, relaxed bool) (bool, Usage, error)
 }
 
-// Kit holds the services in use. Painters are ordered from most to least accurate, and Reviewer may be nil.
+// Kit holds the services in use. Painters are ordered from most to least accurate, and Reviewer and Musician may be nil.
 type Kit struct {
 	Writer   Writer
 	Painters []Painter
 	Reviewer Reviewer
+	Musician Musician
 }
 
 const answerLimit = 256 << 10

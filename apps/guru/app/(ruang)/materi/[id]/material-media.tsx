@@ -28,7 +28,7 @@ export function MaterialMedia({ material, kind }: { material: Detail; kind: Kind
   const filter = useDeferredValue(query.trim());
   const [making, setMaking] = useState<{ draft?: Media }>();
   const list = useLoad(filter, () => call(api.GET("/api/v1/media", { params: { query: { kind, materialId: material.id, q: filter } } })));
-  const whole = search.has("riwayat") || filter ? undefined : list.data?.items.find((item) => item.status === "ready" && item.pages.length === 0);
+  const whole = search.has("riwayat") || filter ? undefined : list.data?.items.find((item) => item.generatedAt && item.pages.length === 0);
   const resultId = search.get("hasil") ?? whole?.id;
   if (resultId) {
     return (

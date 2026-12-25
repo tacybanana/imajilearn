@@ -53,3 +53,10 @@ body:has(.projector.is-active) {
   transform: scale(var(--projector-scale, 1));
   transform-origin: top center;
 }
+
+.projector.is-active :is(.projector-content, .projector-content > article) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-width: 0;
+}

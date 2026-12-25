@@ -69,7 +69,7 @@ type Material struct {
 const materialSQL = `select m.id, m.title, m.subject_id,
 		case when m.file_name is not null then jsonb_build_object('name', m.file_name, 'type', m.file_type, 'size', m.file_size) end,
 		m.pages, m.problem, m.pinned, m.archived, m.version, m.created_at,
-		array(select distinct kind from media where material_id = m.id and status = 'ready' order by kind)
+		array(select distinct kind from media where material_id = m.id and generated_at is not null order by kind)
 	from materials m where m.account_id = $1 `
 
 func ownMaterial(ctx context.Context, q db.Q, me, id string) (Material, error) {

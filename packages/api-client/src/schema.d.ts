@@ -881,6 +881,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/media/{id}/pictures/{position}/redraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Buat ulang satu gambar. Gambar lama tetap tampil sampai gantinya selesai */
+        post: operations["redrawMediaPicture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media/{id}/songs/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rekaman satu versi lagu. Mendukung permintaan sebagian */
+        get: operations["getMediaSong"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/plan": {
         parameters: {
             query?: never;
@@ -1799,6 +1833,14 @@ export interface components {
             /** @enum {string} */
             timezone: "Asia/Jakarta" | "Asia/Makassar" | "Asia/Jayapura";
         };
+        Cue: {
+            /** Format: double */
+            end: number;
+            /** Format: int64 */
+            line: number;
+            /** Format: double */
+            start: number;
+        };
         DescriptionInputBody: {
             /** @description Kosong untuk kembali ke deskripsi otomatis */
             text: string;
@@ -2182,6 +2224,18 @@ export interface components {
             pictures: boolean[];
             problem: components["schemas"]["MediaProblem"];
             reading?: components["schemas"]["Reading"];
+            /**
+             * Format: int64
+             * @description Gambar yang sedang dibuat ulang
+             */
+            redrawing: number | null;
+            /**
+             * Format: int64
+             * @description Sisa kesempatan membuat ulang gambar
+             */
+            redraws: number;
+            slides?: components["schemas"]["Slides"];
+            song?: components["schemas"]["Song"];
             source: components["schemas"]["MediaSource"];
             /** @enum {string} */
             status: "draft" | "queued" | "running" | "ready" | "failed";
@@ -2671,6 +2725,14 @@ export interface components {
             /** @description Path tujuan setelah masuk */
             returnTo: string;
         };
+        Slide: {
+            points: string[];
+            title: string;
+        };
+        Slides: {
+            slides: components["schemas"]["Slide"][];
+            title: string;
+        };
         Slot: {
             /** Format: int64 */
             academicYear: number;
@@ -2741,6 +2803,23 @@ export interface components {
             version: number;
             /** Format: int64 */
             weekday: number;
+        };
+        Song: {
+            learningPoints: string[];
+            sections: components["schemas"]["SongSection"][];
+            title: string;
+            versions: components["schemas"]["SongVersion"][];
+        };
+        SongSection: {
+            lines: string[];
+            /** @enum {string} */
+            type: "verse" | "chorus" | "response";
+        };
+        SongVersion: {
+            /** @description Kosong bila waktu lirik tidak diketahui */
+            cues: components["schemas"]["Cue"][];
+            /** Format: int64 */
+            number: number;
         };
         Stats: {
             /** Format: int64 */
@@ -5225,6 +5304,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    redrawMediaPicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                position: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Media"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getMediaSong: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Rekaman MP3 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": string;
                 };
             };
             /** @description Error */

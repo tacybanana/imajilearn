@@ -67,7 +67,7 @@ export function Result({ id, name }: { id: string; name: string }) {
   const { data, error, reload } = useLoad(id, () => loadMedia(id));
   if (error) return <Problem error={error} retry={reload} />;
   if (!data) return <Skeleton label={t("studio.loadingNamed", { name })} />;
-  if (data.status === "ready") return <MediaResult media={data} />;
+  if (data.generatedAt) return <MediaResult media={data} />;
   return (
     <div className="studio-result-error">
       <p role="alert">{t("studio.mediaIncompleteOpenDraft")}</p>

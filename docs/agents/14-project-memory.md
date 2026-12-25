@@ -41,6 +41,7 @@
 
 - Mesin AI ada di `apps/api/internal/ai`, pembaca PDF di `internal/pdf`, dan antrean di `internal/studio/worker.go`. Jenis media baru cukup menambah generator, fixture, lalu satu entri di `apps/guru/app/studio/kinds.ts`.
 - Tab dan kartu Studio hanya menampilkan jenis yang sudah punya halaman. Tambahkan bersama fiturnya.
+- Media yang pernah selesai dikenali dari `generated_at`, bukan `status`. Status kembali `queued` selama satu gambarnya dibuat ulang.
 - Penyedia AI sungguhan belum pernah dipanggil. Uji memakai server tiruan dan `AI=fixture`.
 - Belum dikembalikan: tombol soal remedial, tautan naskah pada kolom nilai, materi pada lembar sesi (T-07d dan T-07e), "Bagikan ke kelas" (T-06b), "Ajukan ke sekolah" (T-08).
 
@@ -53,4 +54,4 @@
 
 ### Akun
 
-T-01 sampai T-07a menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-07b. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.
+T-01 sampai T-07b menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-07f. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.

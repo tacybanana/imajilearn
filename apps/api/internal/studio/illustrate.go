@@ -20,7 +20,7 @@ const firstPainterLimit = 13
 // illustrate gives every page a picture, or marks it as better without one. Pages that are done stay as they are.
 func illustrate(ctx context.Context, j *job, scenes []scene) error {
 	done := map[int]bool{}
-	rows, err := j.s.pool.Query(ctx, `select position from media_pictures where media_id = $1 and (body is not null or skipped)`, j.id)
+	rows, err := j.s.pool.Query(ctx, `select position from media_pictures where media_id = $1 and (body is not null or skipped) and not redraw`, j.id)
 	if err != nil {
 		return err
 	}
@@ -47,7 +47,7 @@ func illustrate(ctx context.Context, j *job, scenes []scene) error {
 			group.Go(func() { errs[n] = j.picture(ctx, scenes, i) })
 		}
 		group.Wait()
-		if err := j.put(ctx, `done = (select count(*) from media_pictures where media_id = $1 and (body is not null or skipped))`); err != nil {
+		if err := j.put(ctx, `done = (select count(*) from media_pictures where media_id = $1 and (body is not null or skipped) and not redraw)`); err != nil {
 			return err
 		}
 		if err := errors.Join(errs...); err != nil {
@@ -57,9 +57,16 @@ func illustrate(ctx context.Context, j *job, scenes []scene) error {
 	return nil
 }
 
+// save finishes a picture. A second drawing that came to nothing leaves the first one in place.
 func (j *job) save(ctx context.Context, position int, body []byte, page *int) error {
+	if body == nil {
+		kept, err := j.s.pool.Exec(ctx, `update media_pictures set redraw = false, task = '' where media_id = $1 and position = $2 and redraw`, j.id, position)
+		if err != nil || kept.RowsAffected() > 0 {
+			return errors.Join(err, j.put(ctx, `error = $3`, ai.Invalid))
+		}
+	}
 	_, err := j.s.pool.Exec(ctx, `insert into media_pictures (media_id, position, body, skipped, source_page) values ($1, $2, $3, $4, $5)
-		on conflict (media_id, position) do update set body = excluded.body, skipped = excluded.skipped, source_page = excluded.source_page, task = ''`,
+		on conflict (media_id, position) do update set body = excluded.body, skipped = excluded.skipped, source_page = excluded.source_page, task = '', redraw = false`,
 		j.id, position, body, body == nil, page)
 	return err
 }
@@ -70,8 +77,9 @@ func (j *job) picture(ctx context.Context, scenes []scene, i int) error {
 	}
 	var task string
 	var painter int
+	var again bool
 	if err := j.s.pool.QueryRow(ctx, `insert into media_pictures (media_id, position) values ($1, $2)
-		on conflict (media_id, position) do update set position = excluded.position returning task, painter`, j.id, i).Scan(&task, &painter); err != nil {
+		on conflict (media_id, position) do update set position = excluded.position returning task, painter, redraw`, j.id, i).Scan(&task, &painter, &again); err != nil {
 		return err
 	}
 	here := scenes[i]
@@ -86,14 +94,17 @@ func (j *job) picture(ctx context.Context, scenes []scene, i int) error {
 		}
 		painter++
 	}
-	figures, err := j.figures()
-	if err != nil {
-		return err
+	var figures []pdf.Figure
+	if !again {
+		var err error
+		if figures, err = j.figures(); err != nil {
+			return err
+		}
 	}
 	if f := titled(figures, here.Title); f != nil {
 		return j.save(ctx, i, f.JPEG, &f.Page)
 	}
-	p, err := j.plan(ctx, scenes, i, figures)
+	p, err := j.plan(ctx, scenes, i, figures, again)
 	switch {
 	case ai.CodeOf(err) == ai.Invalid, err == nil && p.FigureID == nil && !p.Generate:
 		// A lesson reads well without this picture, so a plan that never became usable does not stop it.
@@ -198,7 +209,7 @@ var (
 	negated    = regexp.MustCompile(`(?i)\b(no|without|avoid)\s+(labels?|captions?|legends?|annotations?|arrows?|callouts?|insets?|text|lettering)\b`)
 )
 
-func (j *job) plan(ctx context.Context, scenes []scene, i int, figures []pdf.Figure) (drawing, error) {
+func (j *job) plan(ctx context.Context, scenes []scene, i int, figures []pdf.Figure, again bool) (drawing, error) {
 	type candidate struct {
 		ID      int    `json:"id"`
 		Page    int    `json:"page"`
@@ -217,6 +228,9 @@ func (j *job) plan(ctx context.Context, scenes []scene, i int, figures []pdf.Fig
 		"materialTitle": j.title, "title": here.Title, "lines": here.Lines, "outline": outline, "visualHint": here.Hint,
 		"sourceExcerpts": excerpts(j.text, append([]string{here.Title}, here.Lines...)), "figures": candidates,
 	}}
+	if again {
+		r.System += "\nThe teacher wants another picture. Set generate to true and choose a clearly different composition of the same facts."
+	}
 	return ask(ctx, j, r, func(raw json.RawMessage) (d drawing, problem string) {
 		if json.Unmarshal(raw, &d) != nil {
 			return d, "Return figureId, generate, subject, composition and details in the described types."

@@ -120,6 +120,43 @@ step("a studio keeps drafts, and a minimized job reports back on another page", 
   assert.equal(stack.sql("select count(*) from media where status = 'ready'"), "2");
 });
 
+step("slides get another picture while the old one stays", async () => {
+  await page.goto(`${base}/slide?create=1`);
+  await dialog().getByRole("button", { name: "Sistem Pernapasan" }).click();
+  await dialog().getByRole("button", { name: /Bab 1/ }).click();
+  await dialog().getByRole("button", { name: "Buat slide" }).click();
+  await page.waitForURL(/slide\?hasil=/, { timeout: 30_000 });
+  const picture = page.locator(".material-slide-image img");
+  const before = await picture.getAttribute("src");
+  await button("Buat ulang ilustrasi").click();
+  await page.getByText("Sisa 2 dari 3").waitFor();
+  assert.ok(await picture.isVisible());
+  await page.waitForFunction((old) => document.querySelector(".material-slide-image img").getAttribute("src") !== old, before, { timeout: 30_000 });
+  await button("Buat ulang ilustrasi").waitFor();
+  await translated();
+  await inspect(page, "studio-slide");
+});
+
+step("a song plays with its lyrics, and can be skipped through", async () => {
+  await page.goto(`${base}/lagu?create=1`);
+  await dialog().getByRole("button", { name: "Sistem Pernapasan" }).click();
+  await dialog().getByRole("button", { name: /Bab 2/ }).click();
+  await dialog().getByRole("button", { name: "Buat lagu" }).click();
+  await page.waitForURL(/lagu\?hasil=/, { timeout: 30_000 });
+  await page.getByText("0:30").waitFor();
+  await button("Putar lagu").click();
+  await button("Jeda lagu").waitFor();
+  await page.locator(".karaoke-line.is-current").waitFor();
+  const first = await page.locator(".karaoke-line.is-current").innerText();
+  await page.getByRole("slider", { name: "Posisi lagu" }).fill("20");
+  await page.waitForFunction((old) => document.querySelector(".karaoke-line.is-current")?.innerText !== old && document.querySelector("audio").currentTime >= 20, first);
+  await button("Jeda lagu").click();
+  await button("Versi 2").click();
+  await button("Lihat seluruh lirik").click();
+  await translated();
+  await inspect(page, "studio-lagu");
+});
+
 step("materials can be pinned, moved, archived, and deleted", async () => {
   await page.goto(`${base}/buat-media`);
   const card = page.locator(".material-card");
@@ -152,7 +189,7 @@ step("the studio fits a phone and another account sees nothing of it", async () 
   const id = crypto.randomUUID();
   await guru.context.request.fetch(`${base}/api/v1/materials`, { method: "POST", multipart: { id, title: "Udara", text: "Bab 1 Udara\nUdara ada di sekitar kita. Kita menghirup udara setiap saat." }, headers: { Origin: base } });
   await page.setViewportSize(viewports.mobile);
-  for (const [name, path] of [["media", "/buat-media"], ["materi", `/materi/${id}`], ["riwayat", "/bacaan"], ["beranda", "/beranda"]]) {
+  for (const [name, path] of [["media", "/buat-media"], ["materi", `/materi/${id}`], ["riwayat", "/bacaan"], ["lagu", "/lagu"], ["beranda", "/beranda"]]) {
     await page.goto(base + path);
     await page.locator("[aria-busy=true]").first().waitFor({ state: "detached" });
     await inspect(page, `studio-hp-${name}`);

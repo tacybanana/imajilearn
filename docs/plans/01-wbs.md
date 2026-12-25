@@ -11,7 +11,8 @@ Tiap paket kerja menghasilkan satu PR ke `dev`. Branch bertumpuk menurut urutan 
 | T-05 | `feat/official-timetable` | Kelas resmi, jadwal, presensi, ekspor | T-04 | REQ-CLS, REQ-TTB, REQ-ATT, REQ-EXP |
 | T-06 | `feat/personal-classes` | Kelas pribadi | T-04 | REQ-CLR-01, REQ-CLS-02 |
 | T-07a | `feat/studio-materials` | Materi, bacaan bergambar, adapter dan kuota AI | T-06 | REQ-STD-01, REQ-OPS-02 |
-| T-07b | `feat/studio-media` | Slide, lagu, visual interaktif, demo | T-07a | REQ-STD-01 |
+| T-07b | `feat/studio-media` | Slide dan lagu | T-07a | REQ-STD-01 |
+| T-07f | `feat/interactive-visuals` | Visual interaktif dan demo tanpa akun | T-07b | REQ-STD-01 |
 | T-07c | `feat/lesson-plans` | Modul Ajar | T-07a | REQ-STD-01 |
 | T-07d | `feat/worksheets` | LKPD | T-07a | REQ-STD-02 |
 | T-07e | `feat/exams` | Soal dan ujian | T-07a | REQ-STD-02 |

@@ -26,6 +26,7 @@ var (
 	errPages      = httpx.FailField("pages", "Pilih halaman yang ada di dalam file.")
 	errUnreadable = httpx.Fail(http.StatusConflict, "MATERIAL_UNREADABLE", "Teks pada bagian ini tidak terbaca. Pilih bagian lain atau isi teksnya.")
 	errTooMuch    = httpx.Fail(http.StatusConflict, "MATERIAL_TOO_LONG", "Maksimal 40.000 karakter teks per pilihan. Kurangi halaman atau bagian.")
+	errRedraws    = httpx.Fail(http.StatusConflict, "PICTURE_LIMIT", "Batas 3 kali buat ulang ilustrasi untuk media ini sudah tercapai.")
 	errOff        = httpx.Fail(http.StatusServiceUnavailable, ai.Off, "Layanan AI belum aktif di aplikasi ini.")
 )
 
@@ -75,11 +76,18 @@ type Media struct {
 // MediaDetail carries the finished content. Only the field of its own kind is set.
 type MediaDetail struct {
 	Media
-	Reading  *Reading `json:"reading,omitempty"`
-	Pictures []bool   `json:"pictures" doc:"Urutan sama dengan bagian. Benar bila bagian itu punya gambar"`
+	Reading   *Reading `json:"reading,omitempty"`
+	Slides    *Slides  `json:"slides,omitempty"`
+	Song      *Song    `json:"song,omitempty"`
+	Pictures  []bool   `json:"pictures" doc:"Urutan sama dengan bagian. Benar bila bagian itu punya gambar"`
+	Redraws   int      `json:"redraws" doc:"Sisa kesempatan membuat ulang gambar"`
+	Redrawing *int     `json:"redrawing" doc:"Gambar yang sedang dibuat ulang"`
 }
 
-const mediaSQL = `select m.id, m.kind, m.title, m.pages, m.status, m.done, m.total, m.status = 'queued' and m.run_after > now(),
+// redrawLimit is how many pictures of one media a teacher can have drawn again.
+const redrawLimit = 3
+
+const mediaSQL = `select m.id, m.kind, m.title, m.pages, m.status, m.done, m.total, m.status = 'queued' and m.run_after > now() and m.task = '',
 		m.error, m.updated_at, m.generated_at, s.id, s.title, coalesce(s.file_name, ''), s.pages > 0, coalesce(j.name, '')
 	from media m join materials s on s.id = m.material_id left join subjects j on j.id = s.subject_id where m.account_id = $1 `
 
@@ -87,7 +95,7 @@ func scanMedia(row pgx.CollectableRow) (v Media, err error) {
 	var problem string
 	err = row.Scan(&v.ID, &v.Kind, &v.Title, &v.Pages, &v.Status, &v.Done, &v.Total, &v.Waiting, &problem, &v.UpdatedAt, &v.GeneratedAt,
 		&v.Source.ID, &v.Source.Title, &v.Source.File, &v.Source.PDF, &v.Source.Subject)
-	if v.Status == "failed" {
+	if problem != "" {
 		text, ok := failures[problem]
 		if !ok {
 			text = failures[interrupted]
@@ -114,20 +122,38 @@ func mediaDetail(ctx context.Context, q db.Q, me, id string) (v MediaDetail, err
 		return v, err
 	}
 	v.Pictures = []bool{}
-	if v.Status != "ready" {
+	if v.GeneratedAt == nil {
 		return v, nil
 	}
 	var content json.RawMessage
-	if err = q.QueryRow(ctx, `select content, array(select body is not null from media_pictures where media_id = m.id order by position) from media m where m.id = $1`, id).
-		Scan(&content, &v.Pictures); err != nil {
+	if err = q.QueryRow(ctx, `select content, $2 - redraws, array(select body is not null from media_pictures where media_id = m.id order by position),
+			(select position from media_pictures where media_id = m.id and redraw limit 1) from media m where m.id = $1`, id, redrawLimit).
+		Scan(&content, &v.Redraws, &v.Pictures, &v.Redrawing); err != nil {
 		return v, err
 	}
-	if v.Kind == "reading" {
+	switch v.Kind {
+	case "reading":
 		v.Reading = new(Reading)
 		err = json.Unmarshal(content, v.Reading)
 		for i := range v.Reading.Sections {
 			v.Reading.Sections[i].Scene = ""
 		}
+	case "slides":
+		v.Slides = new(Slides)
+		err = json.Unmarshal(content, v.Slides)
+		for i := range v.Slides.Slides {
+			v.Slides.Slides[i].Scene = ""
+		}
+	case "song":
+		v.Song = new(Song)
+		if err = json.Unmarshal(content, v.Song); err != nil {
+			return v, err
+		}
+		rows, queryErr := q.Query(ctx, `select position + 1, cues from media_songs where media_id = $1 order by position`, id)
+		if queryErr != nil {
+			return v, queryErr
+		}
+		v.Song.Versions, err = pgx.CollectRows(rows, pgx.RowToStructByPos[SongVersion])
 	}
 	return v, err
 }
@@ -156,11 +182,11 @@ var likeEscape = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
 
 func library(ctx context.Context, q db.Q, me string, f LibraryFilter) (v mediaLibrary, err error) {
 	const scope = ` and m.kind = $2 and not s.archived and ($3 = '' or s.id = $3::text::uuid)`
-	if err = q.QueryRow(ctx, `select count(*) filter (where m.status <> 'ready'), count(*) filter (where m.status = 'ready')
+	if err = q.QueryRow(ctx, `select count(*) filter (where m.generated_at is null), count(m.generated_at)
 		from media m join materials s on s.id = m.material_id where m.account_id = $1`+scope, me, f.Kind, f.MaterialID).Scan(&v.Counts.Drafts, &v.Counts.Ready); err != nil {
 		return v, err
 	}
-	where := scope + ` and ($4 = 'all' or (m.status = 'ready') = ($4 = 'ready')) and concat_ws(' ', m.title, s.title, s.file_name, j.name) ilike $5`
+	where := scope + ` and ($4 = 'all' or (m.generated_at is not null) = ($4 = 'ready')) and concat_ws(' ', m.title, s.title, s.file_name, j.name) ilike $5`
 	args := []any{me, f.Kind, f.MaterialID, f.Tab, "%" + likeEscape.Replace(strings.TrimSpace(f.Search)) + "%"}
 	var total int
 	if err = q.QueryRow(ctx, `select count(*) from media m join materials s on s.id = m.material_id left join subjects j on j.id = s.subject_id where m.account_id = $1`+where, args...).Scan(&total); err != nil {
@@ -279,7 +305,7 @@ func (s *Service) registerMedia() {
 				if archived {
 					return errArchived
 				}
-				if s.kit == nil {
+				if s.kit == nil || v.Kind == "song" && s.kit.Musician == nil {
 					return errOff
 				}
 				switch _, problem, err := sourceText(ctx, tx, materialID, v.Pages); {
@@ -301,10 +327,7 @@ func (s *Service) registerMedia() {
 				return err
 			})
 			if err == nil {
-				select {
-				case s.wake <- struct{}{}:
-				default:
-				}
+				s.nudge()
 			}
 			return httpx.OK(v), err
 		})
@@ -326,4 +349,75 @@ func (s *Service) registerMedia() {
 			}
 			return pictureOf(ai.PictureType(body), body), nil
 		})
+
+	huma.Register(s.api, s.writing("redrawMediaPicture", http.MethodPost, "/media/{id}/pictures/{position}/redraw", "Buat ulang satu gambar. Gambar lama tetap tampil sampai gantinya selesai"),
+		func(ctx context.Context, in *PicturePath) (*httpx.Out[Media], error) {
+			var v Media
+			err := s.change(ctx, func(tx pgx.Tx, me string) (err error) {
+				var used int
+				var archived, drawn bool
+				err = tx.QueryRow(ctx, `select m.redraws, s.archived, exists (select 1 from media_pictures where media_id = m.id and position = $3 and body is not null)
+					from media m join materials s on s.id = m.material_id where m.id = $1 and m.account_id = $2 and m.generated_at is not null for update of m`,
+					in.ID, me, in.Position).Scan(&used, &archived, &drawn)
+				if errors.Is(err, pgx.ErrNoRows) || err == nil && !drawn {
+					return errMedia
+				}
+				if err != nil {
+					return err
+				}
+				if v, err = ownMedia(ctx, tx, me, in.ID); err != nil || v.Status != "ready" {
+					return err
+				}
+				switch {
+				case archived:
+					return errArchived
+				case s.kit == nil || len(s.kit.Painters) == 0:
+					return errOff
+				case used >= redrawLimit:
+					return errRedraws
+				}
+				unit, err := ai.Reserve(ctx, tx, me, "illustration")
+				if err != nil {
+					return err
+				}
+				if _, err = tx.Exec(ctx, `update media_pictures set redraw = true, task = '', painter = 0 where media_id = $1 and position = $2`, in.ID, in.Position); err != nil {
+					return err
+				}
+				if _, err = tx.Exec(ctx, `update media set status = 'queued', error = '', tries = 0, run_after = now(), redraws = redraws + 1, unit_id = $2 where id = $1`, in.ID, unit); err != nil {
+					return err
+				}
+				v, err = ownMedia(ctx, tx, me, in.ID)
+				return err
+			})
+			if err == nil {
+				s.nudge()
+			}
+			return httpx.OK(v), err
+		})
+
+	type SongPath struct {
+		MediaPath
+		Number int `path:"number" minimum:"1" maximum:"8"`
+	}
+	song := s.reading("getMediaSong", "/media/{id}/songs/{number}", "Rekaman satu versi lagu. Mendukung permintaan sebagian")
+	song.Responses = map[string]*huma.Response{"200": {Description: "Rekaman MP3", Content: map[string]*huma.MediaType{"audio/mpeg": {Schema: &huma.Schema{Type: "string", Format: "binary"}}}}}
+	huma.Register(s.api, song, func(ctx context.Context, in *SongPath) (*huma.StreamResponse, error) {
+		var body []byte
+		err := s.pool.QueryRow(ctx, `select v.body from media_songs v join media m on m.id = v.media_id
+			where m.id = $1 and m.account_id = $2 and v.position = $3 and v.body is not null`, in.ID, accounts.From(ctx).ID, in.Number-1).Scan(&body)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, errMedia
+		}
+		if err != nil {
+			return nil, err
+		}
+		return httpx.Playable("audio/mpeg", body), nil
+	})
+}
+
+func (s *Service) nudge() {
+	select {
+	case s.wake <- struct{}{}:
+	default:
+	}
 }
