@@ -8,6 +8,8 @@ import (
 	"os"
 	"slices"
 	"strings"
+
+	"github.com/google/uuid"
 )
 
 type Config struct {
@@ -35,6 +37,9 @@ type Config struct {
 
 	// StudentPINSecret keys the stored PINs, which are far too short to stay safe without it. Changing it voids every PIN.
 	StudentPINSecret string
+
+	// PlatformAdmins are the account IDs that may open the Super Admin console.
+	PlatformAdmins []string
 
 	AI AI
 }
@@ -106,6 +111,14 @@ func Load(get func(string) string) (Config, error) {
 		c.StudentPINSecret = "only-for-development"
 	} else if len(c.StudentPINSecret) < 32 {
 		r.fail("STUDENT_PIN_SECRET", "isi paling sedikit 32 karakter acak")
+	}
+	for _, id := range strings.FieldsFunc(r.or("PLATFORM_ADMIN_IDS", ""), func(c rune) bool { return c == ',' || c == ' ' }) {
+		parsed, err := uuid.Parse(id)
+		if err != nil {
+			r.fail("PLATFORM_ADMIN_IDS", "isi ID akun, dipisahkan koma")
+			continue
+		}
+		c.PlatformAdmins = append(c.PlatformAdmins, parsed.String())
 	}
 	c.AI = r.ai(c.Production)
 	return c, errors.Join(r.errs...)

@@ -90,6 +90,8 @@ type Kit struct {
 	Painters []Painter
 	Reviewer Reviewer
 	Musician Musician
+	// Balance asks how many credits are left, and is nil without a service that sells them.
+	Balance func(context.Context) (float64, error)
 }
 
 const answerLimit = 256 << 10

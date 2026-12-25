@@ -294,7 +294,7 @@ func TestDailyLimits(t *testing.T) {
 		return c.Post("/media/"+draft(c, id(n)).OK().Str("id")+"/generation", nil)
 	}
 	guru := app.PaidGuru("Bu Rani", "rani@example.test")
-	app.Exec(`insert into platform_settings (ai_teacher_limit) values (1)`)
+	app.Exec(`update platform_settings set ai_teacher_limit = 1`)
 	start(guru, 1).OK()
 	start(guru, 2).Fails(429, "AI_DAILY_LIMIT")
 	app.Exec(`update ai_units set day = day - 1`)

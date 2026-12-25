@@ -45,6 +45,7 @@ func New(t testing.TB, configure ...func(*config.Config)) *App {
 	t.Helper()
 	cfg := config.Contract()
 	cfg.SimulatePayments = true
+	cfg.PlatformAdmins = []string{""}
 	for _, f := range configure {
 		f(&cfg)
 	}
@@ -58,6 +59,9 @@ func New(t testing.TB, configure ...func(*config.Config)) *App {
 	app.URL, app.server = ts.URL, s
 	return app
 }
+
+// Admit makes an account a Super Admin. The API shares this list, because account IDs only exist once it runs.
+func (a *App) Admit(c *Client) { a.Config.PlatformAdmins[0] = c.ID }
 
 // Work finishes everything that waits in the studio queue, and returns how many times it picked up a job.
 func (a *App) Work() (n int) {

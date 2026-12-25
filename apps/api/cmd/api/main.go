@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/tacybanana/imajilearn/apps/api/internal/ai"
+	"github.com/tacybanana/imajilearn/apps/api/internal/billing"
 	"github.com/tacybanana/imajilearn/apps/api/internal/config"
 	"github.com/tacybanana/imajilearn/apps/api/internal/db"
 	"github.com/tacybanana/imajilearn/apps/api/internal/mail"
@@ -56,12 +57,12 @@ func run(parent context.Context, command string) error {
 	}
 	defer pool.Close()
 
+	var sender mail.Sender = mail.Local{Dir: cfg.MailDir}
+	if cfg.ResendKey != "" {
+		sender = mail.NewResend(cfg.ResendKey, cfg.MailFrom)
+	}
 	switch command {
 	case "serve":
-		var sender mail.Sender = mail.Local{Dir: cfg.MailDir}
-		if cfg.ResendKey != "" {
-			sender = mail.NewResend(cfg.ResendKey, cfg.MailFrom)
-		}
 		s, err := server.New(cfg, server.Deps{Pool: pool, Mail: sender, AI: ai.FromConfig(cfg.AI)})
 		if err != nil {
 			return err
@@ -77,8 +78,19 @@ func run(parent context.Context, command string) error {
 		applied, err := db.Migrate(ctx, pool)
 		slog.Info("migrations", "applied", applied)
 		return err
+	case "notices":
+		// Nothing runs this on its own. Whoever schedules it decides that real emails go out.
+		n, err := billing.SendNotices(ctx, pool, sender, cfg.GuruOrigin, cfg.SchoolOrigin, cfg.SimulatePayments)
+		slog.Info("billing notices", "sent", n.Sent, "failed", n.Failed, "skipped", n.Skipped)
+		return err
+	case "sweep":
+		s, err := server.New(cfg, server.Deps{Pool: pool, Mail: sender})
+		if err != nil {
+			return err
+		}
+		return s.Sweep(ctx)
 	default:
-		return fmt.Errorf("unknown command %q, use serve, migrate or openapi", command)
+		return fmt.Errorf("unknown command %q, use serve, migrate, notices, sweep or openapi", command)
 	}
 }
 

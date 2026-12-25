@@ -27,7 +27,8 @@ const (
 	// ConsentVersion changes when the school gains access to more member data, and members then agree again.
 	ConsentVersion = "2.0"
 
-	defaultSeats = 20
+	// DefaultSeats applies while a Super Admin has not set another limit.
+	DefaultSeats = 20
 )
 
 var (
@@ -204,6 +205,6 @@ func seats(ctx context.Context, q db.Q, schoolID string) (n Seats, err error) {
 	err = q.QueryRow(ctx, `select coalesce(seat_limit, $2),
 		(select count(*) from memberships where school_id = $1 and ended_at is null),
 		(select count(*) from invitations where school_id = $1 and claimed_at is null and revoked_at is null and expires_at > now())
-		from schools where id = $1`, schoolID, defaultSeats).Scan(&n.Limit, &n.Used, &n.Reserved)
+		from schools where id = $1`, schoolID, DefaultSeats).Scan(&n.Limit, &n.Used, &n.Reserved)
 	return n, err
 }

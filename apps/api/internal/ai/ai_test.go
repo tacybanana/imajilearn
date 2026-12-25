@@ -183,6 +183,16 @@ func TestKieSongs(t *testing.T) {
 	}
 }
 
+func TestKieBalance(t *testing.T) {
+	for body, want := range map[string]float64{`{"code":200,"data":12.5}`: 12.5, `{"code":200,"data":0}`: 0, `{"code":200,"data":null}`: -1, `{"code":200,"data":-3}`: -1, `{"code":401}`: -1, `<html>`: -1} {
+		s, _ := service(t, reply{200, body})
+		got, err := (Kie{BaseURL: s.URL}).Balance(context.Background())
+		if (err != nil) != (want < 0) || err == nil && got != want {
+			t.Errorf("%s gave %v %v", body, got, err)
+		}
+	}
+}
+
 func TestFixtureMatchesTheContract(t *testing.T) {
 	out, _, err := Fixture().Writer.Write(context.Background(), Request{Feature: "reading", Data: map[string]string{"title": "Paru-paru", "text": "Paru-paru ada dua. Udara masuk lewat hidung."}})
 	if err != nil || !json.Valid(out) {

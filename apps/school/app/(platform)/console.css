@@ -1,0 +1,479 @@
+.console {
+  --console-muted: #475569;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100svh;
+  background: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+
+.console-muted {
+  color: var(--console-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.console-wait {
+  padding: 28px;
+}
+
+/* Navigation */
+.console-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  border-right: 1px solid var(--line);
+  background: #fff;
+}
+
+.console-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 61px;
+  padding: 10px 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.console-brand strong {
+  font-weight: 600;
+}
+
+.console-nav {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 10px;
+  overflow-y: auto;
+}
+
+.console-nav ul {
+  display: grid;
+  gap: 2px;
+}
+
+.console-nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--console-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color var(--ease),
+    color var(--ease);
+}
+
+.console-nav a:hover {
+  background: var(--sunken);
+  color: var(--ink);
+}
+
+.console-nav a[aria-current="page"] {
+  background: color-mix(in srgb, var(--accent) 8%, #fff);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.console :is(.console-nav a, .console-brand):focus-visible {
+  outline-offset: -2px;
+}
+
+.console-drawer {
+  width: min(300px, 86vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  color: inherit;
+  translate: -100% 0;
+  transition:
+    translate 200ms ease-out,
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+.console-drawer[open] {
+  display: flex;
+  flex-direction: column;
+  translate: 0 0;
+}
+
+@starting-style {
+  .console-drawer[open] {
+    translate: -100% 0;
+  }
+}
+
+.console-drawer .console-brand {
+  padding-right: 60px;
+}
+
+.console-drawer-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+/* Top bar */
+.console-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.console-topbar {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 61px;
+  padding: 8px 28px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.console-topbar h1 {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.0625rem;
+}
+
+.console-role {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: #0f172a;
+  color: #fff;
+  font: 600 0.75rem/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.console-icon {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.console-icon:hover {
+  background: var(--sunken);
+}
+
+.console-menu {
+  display: none;
+}
+
+.console-portals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 28px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.console-portals > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 4px;
+  color: var(--console-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* Content */
+.console-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 20px;
+  width: 100%;
+  max-width: 1440px;
+  padding: 24px 28px 48px;
+}
+
+.console-main:focus {
+  outline: none;
+}
+
+.console-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 7px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--ease),
+    border-color var(--ease);
+}
+
+.console-btn:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, #fff);
+}
+
+.console-btn svg {
+  color: var(--accent);
+}
+
+.console-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.console-field {
+  display: grid;
+  gap: 16px;
+}
+
+.console-facts {
+  display: grid;
+  gap: 4px;
+  font-size: 0.875rem;
+}
+
+.console-facts > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.console-facts dt {
+  color: var(--console-muted);
+}
+
+.console details > :not(summary) {
+  margin-top: 16px;
+}
+
+.console-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.console-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.console-table :is(th, td) {
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.console-table thead th {
+  padding-block: 8px;
+  background: #f8fafc;
+  color: var(--console-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.console-table tbody th {
+  font-weight: 600;
+}
+
+.console-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+/* Audit log */
+.console-card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.console-card > h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9375rem;
+}
+
+.console-card > h2 svg {
+  color: var(--accent);
+}
+
+.console-card > ol > li {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 16px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.console-card > ol > li:last-child {
+  border-bottom: 0;
+}
+
+.console-card time {
+  color: var(--console-muted);
+  font: 400 0.8125rem/1.5 var(--mono);
+  letter-spacing: -0.02em;
+}
+
+.console-card li > div {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.console-card strong {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.console-empty {
+  padding: 28px 18px;
+  color: var(--console-muted);
+  text-align: center;
+}
+
+.console-diff {
+  min-width: 0;
+  font: 400 0.8125rem/1.6 var(--mono);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.console-diff span {
+  color: var(--console-muted);
+}
+
+.console-diff del {
+  color: var(--danger);
+}
+
+.console-diff ins {
+  color: var(--success);
+  text-decoration: none;
+}
+
+@media (max-width: 960px) {
+  .console {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .console-sidebar {
+    display: none;
+  }
+
+  .console-menu {
+    display: grid;
+  }
+
+  .console-topbar {
+    padding: 8px 16px 8px 8px;
+  }
+
+  .console-portals {
+    padding-inline: 16px;
+  }
+
+  .console-main {
+    padding: 20px 16px 48px;
+  }
+}
+
+@media (max-width: 640px) {
+  .console-topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .console-topbar h1 {
+    flex-basis: 100%;
+    order: 1;
+    padding-left: 8px;
+  }
+
+  .console-portals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .console-portals > span {
+    grid-column: 1 / -1;
+  }
+
+  .console-table :is(th, td) {
+    padding-inline: 10px;
+  }
+
+  .console-table :is(th, td):first-child {
+    padding-left: 18px;
+  }
+
+  .console-card > ol > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .console-btn,
+  .console-nav a {
+    min-height: 44px;
+  }
+}
+
+@media (max-height: 480px) {
+  .console-topbar {
+    position: static;
+  }
+}
+
+@media print {
+  .console {
+    display: block;
+  }
+
+  .console-sidebar,
+  .console-topbar,
+  .console-portals {
+    display: none;
+  }
+}

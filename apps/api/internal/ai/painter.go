@@ -15,6 +15,9 @@ import (
 const pictureLimit = 2 << 20
 
 // Kie draws through the background tasks of kie.ai. Every accepted task costs credits.
+// KieName is how usage of the service is recorded.
+const KieName = "kie.ai"
+
 type Kie struct {
 	BaseURL string
 	Key     string
@@ -57,6 +60,18 @@ func (k Kie) call(ctx context.Context, method, path string, body, data any) erro
 	return nil
 }
 
+// Balance returns the credits left on the account.
+func (k Kie) Balance(ctx context.Context) (float64, error) {
+	var credits *float64
+	if err := k.call(ctx, http.MethodGet, "/chat/credit", nil, &credits); err != nil {
+		return 0, err
+	}
+	if credits == nil || *credits < 0 {
+		return 0, &Error{Code: Invalid}
+	}
+	return *credits, nil
+}
+
 // file fetches a result, but only from the hosts the service is known to use.
 func (k Kie) file(ctx context.Context, address string, limit int64, hosts ...string) ([]byte, error) {
 	file, err := url.Parse(address)
@@ -71,7 +86,7 @@ func (k Kie) file(ctx context.Context, address string, limit int64, hosts ...str
 }
 
 func (k Kie) Paint(ctx context.Context, prompt, task string, save func(string) error) ([]byte, Usage, error) {
-	usage := Usage{Provider: "kie.ai", Model: "z-image", Task: task}
+	usage := Usage{Provider: KieName, Model: "z-image", Task: task}
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
 	if task == Sending {

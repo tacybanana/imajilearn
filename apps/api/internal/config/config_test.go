@@ -37,12 +37,12 @@ func TestLoadAI(t *testing.T) {
 
 func TestLoadProductionRejectsUnsafeOrigins(t *testing.T) {
 	_, err := Load(env(map[string]string{
-		"APP_ENV": "production", "SITE_ORIGIN": "http://a.id", "GURU_ORIGIN": "https://b.id/path", "SCHOOL_ORIGIN": "https://c.id",
+		"APP_ENV": "production", "SITE_ORIGIN": "http://a.id", "GURU_ORIGIN": "https://b.id/path", "SCHOOL_ORIGIN": "https://c.id", "PLATFORM_ADMIN_IDS": "bukan-id",
 	}))
 	if err == nil {
 		t.Fatal("expected an error")
 	}
-	for _, key := range []string{"DATABASE_URL", "SITE_ORIGIN", "GURU_ORIGIN", "PWA_ORIGIN", "STUDENT_PIN_SECRET"} {
+	for _, key := range []string{"DATABASE_URL", "SITE_ORIGIN", "GURU_ORIGIN", "PWA_ORIGIN", "STUDENT_PIN_SECRET", "PLATFORM_ADMIN_IDS"} {
 		if !strings.Contains(err.Error(), key) {
 			t.Errorf("error does not mention %s: %v", key, err)
 		}

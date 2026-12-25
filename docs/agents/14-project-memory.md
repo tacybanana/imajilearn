@@ -23,6 +23,7 @@
 | ADR-17 | Paket Guru yang berakhir hanya menutup perubahan. Membaca, mencetak, dan mengunduh kelas pribadi tetap terbuka | Data kelas milik guru, sehingga guru harus bisa mengambilnya |
 | ADR-18 | Nilai yang belum disimpan dihitung server lewat endpoint preview | Satu rumus untuk layar, Excel, dan cetakan. Pecahan eksak tidak perlu ditulis dua kali |
 | ADR-19 | Media Studio dibuat worker di server. Baris media sekaligus baris antrean | Produk lama membuat media lewat permintaan browser yang berulang, sehingga berhenti saat halaman ditutup |
+| ADR-26 | Pengingat langganan adalah perintah sekali jalan, bukan tugas di dalam server | Beberapa proses API tidak saling berebut, dan email sungguhan baru keluar setelah pemilik produk memasang penjadwal |
 | ADR-25 | Pengajuan dan pustaka memakai satu tabel salinan beku. Kesiapan guru hanya menghitung yang diajukan | Sekolah hanya boleh membaca yang sengaja dibagikan guru, termasuk jumlahnya. Produk lama menghitung semua perangkat pribadi |
 | ADR-24 | Nomor percobaan siswa menggantikan kunci idempotensi, dan mengakhiri sesi berarti menghapus barisnya | Tidak perlu tabel kunci, nomor epoch, atau versi PIN. Unik per siswa dan tugas sudah dijamin database |
 | ADR-23 | Kisi teka-teki silang hanya dihitung di Go | Produk lama menghitungnya di browser dan server dengan kode yang sama. Dua bahasa berarti dua salinan yang bisa berbeda |
@@ -43,6 +44,13 @@
 - PDFium butuh sekitar lima detik untuk dikompilasi. Server memanaskannya saat mulai supaya unggahan pertama tidak menunggu.
 
 ## Handoff
+
+### Operasional platform (T-09, 26 Desember 2026)
+
+- Server ada di `apps/api/internal/ops`, pengingat di `internal/billing/notices.go`, dan layarnya di `apps/school/app/(platform)`.
+- Isi `PLATFORM_ADMIN_IDS` dengan ID akun, bukan email. ID akun terlihat pada jawaban `GET /api/v1/me`.
+- Uji Go memakai `app.Admit(client)` untuk menjadikan sebuah akun Super Admin.
+- Endpoint saldo Kie.ai belum pernah dipanggil dengan kunci sungguhan.
 
 ### Supervisi, laporan, dan pustaka (T-08, 26 Desember 2026)
 
@@ -78,4 +86,4 @@
 
 ### Akun
 
-T-01 sampai T-08 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-09. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.
+T-01 sampai T-09 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-10. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.

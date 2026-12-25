@@ -3111,6 +3111,39 @@ components:
         - copies
         - publishedAt
       type: object
+    LimitsInputBody:
+      additionalProperties: false
+      properties:
+        aiMember:
+          format: int64
+          maximum: 1000000
+          minimum: 0
+          type:
+            - integer
+            - "null"
+        aiSchool:
+          format: int64
+          maximum: 1000000
+          minimum: 0
+          type:
+            - integer
+            - "null"
+        seats:
+          format: int64
+          maximum: 1000000
+          minimum: 0
+          type:
+            - integer
+            - "null"
+        version:
+          format: int64
+          type: integer
+      required:
+        - seats
+        - aiSchool
+        - aiMember
+        - version
+      type: object
     LiveLesson:
       additionalProperties: false
       properties:
@@ -4545,6 +4578,192 @@ components:
         - reflection
         - notes
       type: object
+    PlanCounts:
+      additionalProperties: false
+      properties:
+        active:
+          format: int64
+          type: integer
+        ended:
+          format: int64
+          type: integer
+        grace:
+          format: int64
+          type: integer
+        unpaid:
+          format: int64
+          type: integer
+      required:
+        - unpaid
+        - active
+        - grace
+        - ended
+      type: object
+    PlatformDefaults:
+      additionalProperties: false
+      properties:
+        member:
+          format: int64
+          type: integer
+        school:
+          format: int64
+          type: integer
+        seats:
+          format: int64
+          type: integer
+        teacher:
+          format: int64
+          type: integer
+      required:
+        - seats
+        - teacher
+        - school
+        - member
+      type: object
+    PlatformEvent:
+      additionalProperties: false
+      properties:
+        action:
+          enum:
+            - settings.updated
+            - limits.updated
+          type: string
+        actor:
+          type: string
+        after:
+          additionalProperties: {}
+          type: object
+        at:
+          format: date-time
+          type: string
+        before:
+          additionalProperties: {}
+          type: object
+        id:
+          format: int64
+          type: integer
+        school:
+          description: Kosong untuk pengaturan platform
+          type: string
+      required:
+        - id
+        - at
+        - actor
+        - school
+        - action
+        - before
+        - after
+      type: object
+    PlatformOverview:
+      additionalProperties: false
+      properties:
+        defaults:
+          $ref: "#/components/schemas/PlatformDefaults"
+        events:
+          items:
+            $ref: "#/components/schemas/PlatformEvent"
+          type: array
+        guruUrl:
+          type: string
+        income:
+          description: Rupiah dari pembayaran nyata yang terverifikasi bulan ini
+          format: int64
+          type: integer
+        payments:
+          format: int64
+          type: integer
+        schoolPlans:
+          $ref: "#/components/schemas/PlanCounts"
+        settings:
+          $ref: "#/components/schemas/PlatformSettings"
+        teacherPlans:
+          $ref: "#/components/schemas/PlanCounts"
+        usage:
+          description: Bulan ini menurut WIB
+          items:
+            $ref: "#/components/schemas/ProviderUsage"
+          type: array
+      required:
+        - income
+        - payments
+        - schoolPlans
+        - teacherPlans
+        - usage
+        - settings
+        - defaults
+        - events
+        - guruUrl
+      type: object
+    PlatformSchool:
+      additionalProperties: false
+      properties:
+        activeUntil:
+          format: date-time
+          type:
+            - string
+            - "null"
+        id:
+          format: uuid
+          type: string
+        limits:
+          $ref: "#/components/schemas/SchoolLimits"
+        members:
+          format: int64
+          type: integer
+        name:
+          type: string
+        phase:
+          enum:
+            - unpaid
+            - active
+            - grace
+            - ended
+          type: string
+      required:
+        - id
+        - name
+        - members
+        - phase
+        - activeUntil
+        - limits
+      type: object
+    PlatformSchools:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/PlatformSchool"
+          type: array
+        next:
+          description: Kirim sebagai after untuk halaman berikutnya. Kosong bila habis
+          type: string
+      required:
+        - items
+        - next
+      type: object
+    PlatformSettings:
+      additionalProperties: false
+      properties:
+        aiTeacherLimit:
+          description: Pembuatan AI per Guru mandiri per hari. Null memakai bawaan, nol menutup
+          format: int64
+          type:
+            - integer
+            - "null"
+        kieIdrPerCredit:
+          description: Tarif untuk perkiraan biaya saja
+          format: double
+          type:
+            - number
+            - "null"
+        version:
+          format: int64
+          type: integer
+      required:
+        - aiTeacherLimit
+        - kieIdrPerCredit
+        - version
+      type: object
     Portal:
       additionalProperties: false
       properties:
@@ -4675,6 +4894,62 @@ components:
           description: Pengaturan yang sedang dicoba. Kosong berarti memakai yang tersimpan
       required:
         - drafts
+      type: object
+    ProviderBalance:
+      additionalProperties: false
+      properties:
+        credits:
+          format: double
+          type:
+            - number
+            - "null"
+        status:
+          enum:
+            - ready
+            - unconfigured
+            - unavailable
+          type: string
+      required:
+        - status
+        - credits
+      type: object
+    ProviderUsage:
+      additionalProperties: false
+      properties:
+        credits:
+          description: Null bila penyedia tidak melaporkannya
+          format: double
+          type:
+            - number
+            - "null"
+        creditsReported:
+          description: Jumlah panggilan yang melaporkan kredit
+          format: int64
+          type: integer
+        estimatedIdr:
+          description: Kredit dikali tarif perkiraan, bukan tagihan
+          format: int64
+          type:
+            - integer
+            - "null"
+        provider:
+          type: string
+        requests:
+          format: int64
+          type: integer
+        tokens:
+          description: Null bila penyedia tidak melaporkannya
+          format: int64
+          type:
+            - integer
+            - "null"
+      required:
+        - provider
+        - requests
+        - tokens
+        - credits
+        - creditsReported
+        - estimatedIdr
       type: object
     PublishInputBody:
       additionalProperties: false
@@ -5441,6 +5716,39 @@ components:
         - name
         - phase
       type: object
+    SchoolLimits:
+      additionalProperties: false
+      properties:
+        aiMember:
+          format: int64
+          type:
+            - integer
+            - "null"
+        aiSchool:
+          format: int64
+          type:
+            - integer
+            - "null"
+        seats:
+          description: Null memakai bawaan, nol menutup
+          format: int64
+          type:
+            - integer
+            - "null"
+        usedToday:
+          description: Pembuatan AI hari ini menurut WIB
+          format: int64
+          type: integer
+        version:
+          format: int64
+          type: integer
+      required:
+        - seats
+        - aiSchool
+        - aiMember
+        - version
+        - usedToday
+      type: object
     SchoolPlanned:
       additionalProperties: false
       properties:
@@ -5769,6 +6077,31 @@ components:
         - weights
         - enrichmentMin
         - remedialCapped
+      type: object
+    SettingsInputBody1:
+      additionalProperties: false
+      properties:
+        aiTeacherLimit:
+          format: int64
+          maximum: 1000000
+          minimum: 0
+          type:
+            - integer
+            - "null"
+        kieIdrPerCredit:
+          format: double
+          maximum: 1000000
+          minimum: 0
+          type:
+            - number
+            - "null"
+        version:
+          format: int64
+          type: integer
+      required:
+        - aiTeacherLimit
+        - kieIdrPerCredit
+        - version
       type: object
     Sheet:
       additionalProperties: false
@@ -10653,6 +10986,117 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Buat tagihan Paket Guru
+  /api/v1/platform:
+    get:
+      operationId: getPlatform
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformOverview"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Pendapatan, paket, dan pemakaian AI bulan ini
+  /api/v1/platform/ai-balance:
+    get:
+      operationId: getAIBalance
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProviderBalance"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Saldo kredit Kie.ai saat ini
+  /api/v1/platform/schools:
+    get:
+      operationId: listPlatformSchools
+      parameters:
+        - explode: false
+          in: query
+          name: after
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformSchools"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Paket dan batas per sekolah, tanpa isi sekolah
+  /api/v1/platform/schools/{id}/limits:
+    put:
+      operationId: updateSchoolLimits
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LimitsInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformSchool"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Atur batas staf dan AI satu sekolah. Anggota yang ada tidak dikeluarkan
+  /api/v1/platform/settings:
+    put:
+      operationId: updatePlatformSettings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsInputBody1"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlatformSettings"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Atur batas AI Guru mandiri dan tarif perkiraan
   /api/v1/rooms/{code}:
     get:
       operationId: getRoster

@@ -16,6 +16,7 @@ import (
 	"github.com/tacybanana/imajilearn/apps/api/internal/httpx"
 	"github.com/tacybanana/imajilearn/apps/api/internal/mail"
 	"github.com/tacybanana/imajilearn/apps/api/internal/official"
+	"github.com/tacybanana/imajilearn/apps/api/internal/ops"
 	"github.com/tacybanana/imajilearn/apps/api/internal/portal"
 	"github.com/tacybanana/imajilearn/apps/api/internal/review"
 	"github.com/tacybanana/imajilearn/apps/api/internal/schools"
@@ -27,6 +28,8 @@ type Server struct {
 	api huma.API
 	// Studio makes media in the background. Whoever serves the API also runs it.
 	Studio *studio.Service
+	// Sweep removes sessions, links and counters that expired.
+	Sweep func(context.Context) error
 }
 
 // Deps are the outside services a test replaces.
@@ -66,12 +69,13 @@ func New(cfg config.Config, d Deps) (*Server, error) {
 	portal.New(cfg, d.Pool, api, acc, bill).Register()
 	stu := studio.New(d.Pool, api, acc, bill, d.AI)
 	stu.Register()
+	ops.New(cfg, d.Pool, api, acc, d.AI).Register()
 
 	h, err := httpx.Wrap(mux, cfg.Origins(), cfg.TrustProxy)
 	if err != nil {
 		return nil, err
 	}
-	return &Server{Handler: h, api: api, Studio: stu}, nil
+	return &Server{Handler: h, api: api, Studio: stu, Sweep: acc.Sweep}, nil
 }
 
 // Contract renders the OpenAPI document without a database.

@@ -1282,6 +1282,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pendapatan, paket, dan pemakaian AI bulan ini */
+        get: operations["getPlatform"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/ai-balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Saldo kredit Kie.ai saat ini */
+        get: operations["getAIBalance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/schools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Paket dan batas per sekolah, tanpa isi sekolah */
+        get: operations["listPlatformSchools"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/schools/{id}/limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Atur batas staf dan AI satu sekolah. Anggota yang ada tidak dikeluarkan */
+        put: operations["updateSchoolLimits"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Atur batas AI Guru mandiri dan tarif perkiraan */
+        put: operations["updatePlatformSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/rooms/{code}": {
         parameters: {
             query?: never;
@@ -3678,6 +3763,16 @@ export interface components {
             subject: string;
             title: string;
         };
+        LimitsInputBody: {
+            /** Format: int64 */
+            aiMember: number | null;
+            /** Format: int64 */
+            aiSchool: number | null;
+            /** Format: int64 */
+            seats: number | null;
+            /** Format: int64 */
+            version: number;
+        };
         LiveLesson: {
             /** Format: int64 */
             end: number;
@@ -4252,6 +4347,91 @@ export interface components {
             support: string[];
             topic: string;
         };
+        PlanCounts: {
+            /** Format: int64 */
+            active: number;
+            /** Format: int64 */
+            ended: number;
+            /** Format: int64 */
+            grace: number;
+            /** Format: int64 */
+            unpaid: number;
+        };
+        PlatformDefaults: {
+            /** Format: int64 */
+            member: number;
+            /** Format: int64 */
+            school: number;
+            /** Format: int64 */
+            seats: number;
+            /** Format: int64 */
+            teacher: number;
+        };
+        PlatformEvent: {
+            /** @enum {string} */
+            action: "settings.updated" | "limits.updated";
+            actor: string;
+            after: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            at: string;
+            before: {
+                [key: string]: unknown;
+            };
+            /** Format: int64 */
+            id: number;
+            /** @description Kosong untuk pengaturan platform */
+            school: string;
+        };
+        PlatformOverview: {
+            defaults: components["schemas"]["PlatformDefaults"];
+            events: components["schemas"]["PlatformEvent"][];
+            guruUrl: string;
+            /**
+             * Format: int64
+             * @description Rupiah dari pembayaran nyata yang terverifikasi bulan ini
+             */
+            income: number;
+            /** Format: int64 */
+            payments: number;
+            schoolPlans: components["schemas"]["PlanCounts"];
+            settings: components["schemas"]["PlatformSettings"];
+            teacherPlans: components["schemas"]["PlanCounts"];
+            /** @description Bulan ini menurut WIB */
+            usage: components["schemas"]["ProviderUsage"][];
+        };
+        PlatformSchool: {
+            /** Format: date-time */
+            activeUntil: string | null;
+            /** Format: uuid */
+            id: string;
+            limits: components["schemas"]["SchoolLimits"];
+            /** Format: int64 */
+            members: number;
+            name: string;
+            /** @enum {string} */
+            phase: "unpaid" | "active" | "grace" | "ended";
+        };
+        PlatformSchools: {
+            items: components["schemas"]["PlatformSchool"][];
+            /** @description Kirim sebagai after untuk halaman berikutnya. Kosong bila habis */
+            next: string;
+        };
+        PlatformSettings: {
+            /**
+             * Format: int64
+             * @description Pembuatan AI per Guru mandiri per hari. Null memakai bawaan, nol menutup
+             */
+            aiTeacherLimit: number | null;
+            /**
+             * Format: double
+             * @description Tarif untuk perkiraan biaya saja
+             */
+            kieIdrPerCredit: number | null;
+            /** Format: int64 */
+            version: number;
+        };
         Portal: {
             code: string;
             open: boolean;
@@ -4306,6 +4486,37 @@ export interface components {
             drafts: components["schemas"]["ColumnDraft"][];
             /** @description Pengaturan yang sedang dicoba. Kosong berarti memakai yang tersimpan */
             settings?: components["schemas"]["Settings"];
+        };
+        ProviderBalance: {
+            /** Format: double */
+            credits: number | null;
+            /** @enum {string} */
+            status: "ready" | "unconfigured" | "unavailable";
+        };
+        ProviderUsage: {
+            /**
+             * Format: double
+             * @description Null bila penyedia tidak melaporkannya
+             */
+            credits: number | null;
+            /**
+             * Format: int64
+             * @description Jumlah panggilan yang melaporkan kredit
+             */
+            creditsReported: number;
+            /**
+             * Format: int64
+             * @description Kredit dikali tarif perkiraan, bukan tagihan
+             */
+            estimatedIdr: number | null;
+            provider: string;
+            /** Format: int64 */
+            requests: number;
+            /**
+             * Format: int64
+             * @description Null bila penyedia tidak melaporkannya
+             */
+            tokens: number | null;
         };
         PublishInputBody: {
             /** Format: int64 */
@@ -4613,6 +4824,24 @@ export interface components {
             /** @enum {string} */
             phase: "unpaid" | "active" | "grace" | "ended";
         };
+        SchoolLimits: {
+            /** Format: int64 */
+            aiMember: number | null;
+            /** Format: int64 */
+            aiSchool: number | null;
+            /**
+             * Format: int64
+             * @description Null memakai bawaan, nol menutup
+             */
+            seats: number | null;
+            /**
+             * Format: int64
+             * @description Pembuatan AI hari ini menurut WIB
+             */
+            usedToday: number;
+            /** Format: int64 */
+            version: number;
+        };
         SchoolPlanned: {
             /** Format: date-time */
             activeUntil?: string;
@@ -4763,6 +4992,14 @@ export interface components {
             /** Format: int64 */
             version: number;
             weights: components["schemas"]["Weights"];
+        };
+        SettingsInputBody1: {
+            /** Format: int64 */
+            aiTeacherLimit: number | null;
+            /** Format: double */
+            kieIdrPerCredit: number | null;
+            /** Format: int64 */
+            version: number;
         };
         Sheet: {
             /** Format: date */
@@ -8762,6 +8999,163 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Invoice"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getPlatform: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformOverview"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getAIBalance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderBalance"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listPlatformSchools: {
+        parameters: {
+            query?: {
+                after?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformSchools"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateSchoolLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LimitsInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformSchool"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updatePlatformSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsInputBody1"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlatformSettings"];
                 };
             };
             /** @description Error */

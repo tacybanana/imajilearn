@@ -14,7 +14,7 @@ Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pa
 | `portal`      | Ruang Kelas: kode, PIN, sesi siswa, tugas, penilaian |
 | `studio`      | Modul ajar, media, LKPD, ujian                       |
 | `review`      | Pengajuan, catatan, ringkasan, laporan, pustaka      |
-| `ops`         | Pengaturan platform, kuota AI, pemakaian, audit      |
+| `ops`         | Konsol Super Admin: batas, pemakaian AI, log audit   |
 
 ## Kontrak
 
@@ -40,6 +40,17 @@ Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pa
 - Setiap operasi sekolah memakai `schools.Rule`: peran, fase paket, dan versi persetujuan. Mutasi memeriksa aturan itu lagi setelah baris sekolah terkunci.
 - Token undangan 256 bit disimpan sebagai hash. Tautannya hanya muncul pada jawaban pembuatan atau pengiriman ulang. Tautan guru membuka app Guru; tautan admin dan operator membuka app Sekolah.
 - Akun lain yang memegang tautan hanya melihat alamat tujuan yang disamarkan, tanpa nama sekolah.
+
+## Pengingat dan operasional platform
+
+- `api notices` mengirim pengingat H-7, hari H, dan akhir masa unduh, serta bukti pembayaran nyata. Paket sekolah dikirimi lewat email semua admin aktif. Tidak ada penjadwal bawaan; siapa pun yang menjadwalkannya memutuskan bahwa email sungguhan boleh keluar.
+- Kunci email memuat paket, tanggal berakhir, tahap, dan penerima. Perintah boleh dijalankan berulang tanpa mengirim dua kali, dan perpanjangan memulai rangkaian baru. Masa aktif diperiksa lagi tepat sebelum mengirim.
+- Email yang gagal dicoba lagi setelah sepuluh menit, paling lama 23 jam, karena Resend melupakan kunci setelah sehari.
+- Paket yang hanya pernah dibayar lewat simulasi tidak dikirimi pengingat bila simulasi tidak aktif, dan tidak pernah mendapat bukti pembayaran.
+- `api sweep` menghapus sesi, tautan, dan penghitung yang kedaluwarsa. Perintah ini tidak menyentuh data pengguna.
+- Super Admin ditentukan oleh `PLATFORM_ADMIN_IDS`. Akun lain mendapat 404 di semua endpoint `/platform`. Peran ini tidak memberi akses ke sekolah, kelas, siswa, atau dokumen guru.
+- Batas sekolah punya versi sendiri, terpisah dari profil. Setiap perubahan mencatat nilai sebelum dan sesudahnya di `platform_events`.
+- Pemakaian AI memisahkan token, kredit yang dilaporkan penyedia, dan perkiraan rupiah. Nilai yang tidak dilaporkan tetap kosong, bukan nol.
 
 ## Kelas resmi dan jadwal
 

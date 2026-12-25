@@ -23,7 +23,7 @@ Dibaca dari source lama tanpa mengubahnya. **Nyata** berarti ada penyimpanan ser
 | Pengajuan jadwal, revisi catatan yang sudah dibagikan | Guru, admin | API ada, tidak ada layar yang memakainya | Tinggalkan | Jadwal resmi sudah dikelola sekolah; catatan baru menggantikan revisi | - |
 | Pratinjau data contoh pada halaman pemantauan | Staf | Contoh | Tinggalkan | Tampil saat server gagal, sehingga angka karangan terlihat seperti data sekolah | - |
 | Operasional Super Admin | Super Admin | Nyata | Bangun ulang | Batas numerik dan pendapatan nyata | T-09 |
-| Halaman Super Admin lain | Super Admin | Contoh | Tinggalkan | Hanya tersimpan di browser | - |
+| Halaman Super Admin lain | Super Admin | Contoh | Tinggalkan | Hanya tersimpan di browser. Alamatnya dialihkan ke Operasional | T-09 |
 | PWA Guru | Guru | Nyata | Bangun ulang | Scope terpasang dipertahankan | T-10 |
 | Akademik, akreditasi, dokumen, ekskul, kesiswaan, keuangan, kurikulum, layanan, portal orang tua, perpustakaan, PTK, sarpras, SPMB, situs sekolah | Staf | Contoh | Tunda | Tidak ada aturan bisnis atau penyimpanan yang disetujui | Backlog |
 | Tab Presensi dan Jadwal portal siswa mode B | Siswa | Contoh | Tinggalkan | Diganti presensi resmi | - |

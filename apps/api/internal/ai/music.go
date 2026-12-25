@@ -43,7 +43,7 @@ const songStyle = "Joyful energetic children's pop, sung entirely in natural Bah
 
 var kieTrack = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
 
-func (k Kie) song(task string) Usage { return Usage{Provider: "kie.ai", Model: "suno-v6", Task: task} }
+func (k Kie) song(task string) Usage { return Usage{Provider: KieName, Model: "suno-v6", Task: task} }
 
 func (k Kie) Order(ctx context.Context, title, lyrics string) (string, Usage, error) {
 	var created struct{ TaskID string }
@@ -106,7 +106,7 @@ func (k Kie) Tracks(ctx context.Context, task string) ([]Track, Usage, error) {
 }
 
 func (k Kie) Align(ctx context.Context, task, track string) ([]Word, Usage, error) {
-	used := Usage{Provider: "kie.ai", Model: "suno-lyrics"}
+	used := Usage{Provider: KieName, Model: "suno-lyrics"}
 	var result struct {
 		Code int
 		Data struct {
