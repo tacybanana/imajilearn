@@ -1,0 +1,28 @@
+# Tracker
+
+Status: Planned, In progress, In review (PR terbuka), Blocked, Done (sudah masuk `dev`).
+
+| ID | Pekerjaan | Status | PR | Bukti |
+|---|---|---|---|---|
+| T-01 | Bootstrap | In review | [PR 1](https://github.com/tacybanana/imajilearn/pull/1) | Uji Go 4 paket lulus, lint, typecheck, kontrak |
+| T-01b | Workflow CI GitHub Actions | Blocked | - | Branch lokal `chore/ci-workflow`; token GitHub belum punya scope `workflow` |
+| T-02 | Landing utama | In review | [PR 2](https://github.com/tacybanana/imajilearn/pull/2) | 4 uji browser, 2 uji konfigurasi, [tangkapan layar](../evidence/T-02/laptop.png) |
+| T-03 | Akun | In review | [PR 3](https://github.com/tacybanana/imajilearn/pull/3) | 14 uji integrasi, 3 uji browser, [tangkapan layar](../evidence/T-03/landing.png) |
+| T-04 | Langganan, sekolah, undangan | Planned | - | - |
+| T-05 | Kelas resmi, jadwal, presensi, ekspor | Planned | - | - |
+| T-06 | Kelas pribadi dan portal siswa | Planned | - | - |
+| T-07 | Studio dan AI | Planned | - | - |
+| T-08 | Supervisi, laporan, pustaka | Planned | - | - |
+| T-09 | Operasional platform | Planned | - | - |
+| T-10 | PWA, uji akhir, rencana migrasi | Planned | - | - |
+
+## Butuh keputusan pemilik produk
+
+| ID | Pertanyaan | Dampak bila belum diputuskan |
+|---|---|---|
+| D-01 | Harga paket, gateway pembayaran, format invoice | Pembayaran tetap simulasi |
+| D-02 | Bukti kepemilikan NPSN dan penanganan sengketa | Sengketa ditangani manual |
+| D-03 | Angka bawaan kuota AI harian | Memakai nilai awal yang ditandai sementara |
+| D-04 | Retensi data setelah langganan berakhir | Tidak ada penghapusan otomatis |
+| D-05 | Penjadwal pengingat di produksi dan domain pengirim | Perintah pengingat dijalankan manual |
+| D-06 | Backlog di bagian akhir spec produk | Tidak dikerjakan |

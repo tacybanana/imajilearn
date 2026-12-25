@@ -1,0 +1,20 @@
+{
+  "name": "@imajilearn/guru",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3101",
+    "build": "next build",
+    "start": "next start -p 3101",
+    "typecheck": "next typegen && tsc -p ."
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito-sans": "5.3.1",
+    "@imajilearn/api-client": "*",
+    "@imajilearn/ui": "*",
+    "@phosphor-icons/react": "2.1.10",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

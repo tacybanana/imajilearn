@@ -1,0 +1,17 @@
+{
+  "name": "@imajilearn/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./auth": "./src/auth.tsx",
+    "./next-config": "./src/next-config.ts",
+    "./base.css": "./src/base.css"
+  },
+  "scripts": { "typecheck": "tsc -p ." },
+  "dependencies": {
+    "@imajilearn/api-client": "*",
+    "@phosphor-icons/react": "2.1.10"
+  },
+  "peerDependencies": { "next": "16.5.3", "react": "19.3.1", "react-dom": "19.3.1" }
+}

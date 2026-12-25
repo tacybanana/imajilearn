@@ -1,0 +1,17 @@
+{
+  "name": "@imajilearn/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "typecheck": "next typegen && tsc -p ."
+  },
+  "dependencies": {
+    "@fontsource-variable/nunito-sans": "5.3.1",
+    "@phosphor-icons/react": "2.1.10",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
