@@ -2247,6 +2247,7 @@ export interface components {
             total: number;
             /** Format: date-time */
             updatedAt: string;
+            visual?: components["schemas"]["Visual"];
             /** @description Menunggu layanan AI sebelum mencoba lagi */
             waiting: boolean;
         };
@@ -3053,6 +3054,41 @@ export interface components {
         };
         VerifyInputBody: {
             token: string;
+        };
+        Visual: {
+            detail?: string;
+            /** @enum {string} */
+            kind: "earth" | "geometry" | "cube_net" | "photosynthesis" | "solar_system" | "blood_clot" | "assembly" | "food_chain" | "indonesia" | "respiratory" | "deliberation" | "angklung" | "circuit";
+            /** @description Rantai makanan berurutan dari yang dimakan ke pemakannya */
+            parts: components["schemas"]["VisualPart"][];
+            steps: components["schemas"]["VisualStep"][];
+            title: string;
+        };
+        VisualPart: {
+            /** @description Titik tengah alas: x, kedalaman, tinggi */
+            at?: number[];
+            detail: string;
+            id: string;
+            label?: string;
+            /** @enum {string} */
+            shape?: "slab" | "cylinder" | "ring" | "wedge";
+            /** @description Lebar, kedalaman, tinggi */
+            size?: number[];
+            /** @description Pergeseran saat bagian dipisahkan */
+            spread?: number[];
+            /** @enum {string} */
+            tone?: "clay" | "sage" | "ochre" | "blue" | "ink";
+        };
+        VisualStep: {
+            detail: string;
+            /**
+             * @description Yang disorot, atau pusat orbit pada Tata Surya
+             * @enum {string}
+             */
+            focus: "light" | "water" | "carbon" | "leaf" | "oxygen" | "sugar" | "earth" | "sun";
+            label: string;
+            /** @description Langkah ini membahas stomata */
+            stoma?: boolean;
         };
         Weights: {
             /** Format: int64 */

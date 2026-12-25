@@ -1724,6 +1724,8 @@ components:
         updatedAt:
           format: date-time
           type: string
+        visual:
+          $ref: "#/components/schemas/Visual"
         waiting:
           description: Menunggu layanan AI sebelum mencoba lagi
           type: boolean
@@ -3779,6 +3781,117 @@ components:
           type: string
       required:
         - token
+      type: object
+    Visual:
+      additionalProperties: false
+      properties:
+        detail:
+          type: string
+        kind:
+          enum:
+            - earth
+            - geometry
+            - cube_net
+            - photosynthesis
+            - solar_system
+            - blood_clot
+            - assembly
+            - food_chain
+            - indonesia
+            - respiratory
+            - deliberation
+            - angklung
+            - circuit
+          type: string
+        parts:
+          description: Rantai makanan berurutan dari yang dimakan ke pemakannya
+          items:
+            $ref: "#/components/schemas/VisualPart"
+          type: array
+        steps:
+          items:
+            $ref: "#/components/schemas/VisualStep"
+          type: array
+        title:
+          type: string
+      required:
+        - kind
+        - title
+        - parts
+        - steps
+      type: object
+    VisualPart:
+      additionalProperties: false
+      properties:
+        at:
+          description: "Titik tengah alas: x, kedalaman, tinggi"
+          items:
+            format: int64
+            type: integer
+          type: array
+        detail:
+          type: string
+        id:
+          type: string
+        label:
+          type: string
+        shape:
+          enum:
+            - slab
+            - cylinder
+            - ring
+            - wedge
+          type: string
+        size:
+          description: Lebar, kedalaman, tinggi
+          items:
+            format: int64
+            type: integer
+          type: array
+        spread:
+          description: Pergeseran saat bagian dipisahkan
+          items:
+            format: int64
+            type: integer
+          type: array
+        tone:
+          enum:
+            - clay
+            - sage
+            - ochre
+            - blue
+            - ink
+          type: string
+      required:
+        - id
+        - detail
+      type: object
+    VisualStep:
+      additionalProperties: false
+      properties:
+        detail:
+          type: string
+        focus:
+          description: Yang disorot, atau pusat orbit pada Tata Surya
+          enum:
+            - light
+            - water
+            - carbon
+            - leaf
+            - oxygen
+            - sugar
+            - earth
+            - sun
+          type: string
+        label:
+          type: string
+        stoma:
+          description: Langkah ini membahas stomata
+          type: boolean
+      required:
+        - label
+        - detail
+        - focus
       type: object
     Weights:
       additionalProperties: false

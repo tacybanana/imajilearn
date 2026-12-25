@@ -172,6 +172,8 @@ func (j *job) run(ctx context.Context) error {
 		return lesson(ctx, j, readingRules, readingOf, joinReadings)
 	case "slides":
 		return lesson(ctx, j, slideRules, slidesOf, joinSlides)
+	case "visual":
+		return j.visual(ctx)
 	case "song":
 		return j.song(ctx)
 	}

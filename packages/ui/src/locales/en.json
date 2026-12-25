@@ -134,5 +134,6 @@
   "error.AI_ANSWER_TOO_LONG": "The result is too long. Choose fewer sections.",
   "error.AI_ANSWER_INVALID": "The AI result isn't usable yet. Try again.",
   "error.AI_REQUEST_UNKNOWN": "The status of this request isn't certain. Contact the administrator before trying again.",
-  "error.PICTURE_LIMIT": "You have already regenerated 3 illustrations for this media."
+  "error.PICTURE_LIMIT": "You have already regenerated 3 illustrations for this media.",
+  "error.VISUAL_UNSUPPORTED": "There is no interactive model for this topic yet."
 }

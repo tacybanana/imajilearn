@@ -68,6 +68,26 @@ func init() {
 		}
 		return map[string]any{"title": title, "slides": slides}
 	}
+	fixtures["visual"] = func(title string, facts []string) any {
+		about := func(id, words string) map[string]any {
+			for _, f := range facts {
+				if strings.Contains(strings.ToLower(f), words) {
+					return map[string]any{"id": id, "detail": f, "evidence": f}
+				}
+			}
+			return nil
+		}
+		parts := []any{}
+		for _, p := range [][2]string{{"lungs", "paru-paru"}, {"alveoli", "alveol"}} {
+			if part := about(p[0], p[1]); part != nil {
+				parts = append(parts, part)
+			}
+		}
+		if len(parts) < 2 {
+			return map[string]any{"kind": "unsupported"}
+		}
+		return map[string]any{"kind": "respiratory", "title": title, "parts": parts}
+	}
 	fixtures["song"] = func(title string, facts []string) any {
 		first := cut(facts[0], 90)
 		chorus := map[string]any{"type": "chorus", "lines": []string{"Ayo belajar bersama", "Hari ini kita tahu"}}

@@ -58,6 +58,7 @@ Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pa
 - Pesanan lagu ditandai sebelum dikirim. Bila jawabannya tidak jelas, pesanan tidak diulang karena mungkin sudah dibayar. Menunggu rekaman tidak menahan worker.
 - Sorotan lirik hanya tampil bila setiap kata yang dinyanyikan cocok dengan lirik.
 - Satu media memberi tiga kesempatan membuat ulang gambar. Gambar lama tetap tampil sampai gantinya selesai, dan kegagalan mengembalikan kesempatan serta kuotanya.
+- Visual interaktif berasal dari 13 model yang digambar aplikasi. AI hanya memilih model dan menulis keterangan. Setiap keterangan wajib punya kutipan yang benar-benar ada di materi, dan kutipan itu diperiksa server.
 - Satu pembuatan memakai satu unit kuota. Unit dicadangkan di bawah kunci baris, dihitung per hari WIB, dan dikembalikan bila penyedia gagal. Guru sekolah memakai batas per orang dan batas sekolah; Guru mandiri memakai batas platform. Nol menutup akses, kosong memakai angka bawaan.
 - `AI=off` menolak pembuatan. `AI=fixture` menjawab tanpa jaringan dan ditolak di produksi. `AI=live` memakai penyedia dari konfigurasi.
 - `ai_calls` mencatat penyedia, model, token yang dilaporkan, dan hasil panggilan, tanpa isi materi.

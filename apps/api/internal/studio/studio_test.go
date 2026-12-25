@@ -578,3 +578,23 @@ func TestSongIsOrderedOnce(t *testing.T) {
 	upload(guru, 4, "Materi", "Air mengalir ke laut.").OK()
 	guru.Post("/media/"+draftOf(guru, "song", id(4)).OK().Str("id")+"/generation", nil).Fails(503, ai.Off)
 }
+
+func TestVisual(t *testing.T) {
+	t.Parallel()
+	app := apitest.New(t)
+	guru := app.PaidGuru("Bu Rani", "rani@example.test")
+	path := generateOf(app, guru, "visual", 1, "Sistem pernapasan manusia. Paru-paru berada di rongga dada. Alveolus menukar gas dengan darah.")
+	app.Work()
+	done := guru.Get(path).OK().Is("status", "ready").Is("visual.kind", "respiratory").Is("visual.parts.1.id", "alveoli")
+	if strings.Contains(string(done.Raw), "evidence") {
+		t.Fatalf("%s", done.Raw)
+	}
+
+	// A topic without a model ends with a reason, and does not use up the allowance.
+	path = generateOf(app, guru, "visual", 2, "Puisi memiliki bait dan rima yang indah.")
+	app.Work()
+	guru.Get(path).OK().Is("status", "failed").Is("problem.code", "VISUAL_UNSUPPORTED")
+	if n := app.Count(`select count(*) from ai_units where not released`); n != 1 {
+		t.Fatalf("%d units taken", n)
+	}
+}

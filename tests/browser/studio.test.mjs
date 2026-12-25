@@ -9,7 +9,7 @@ let stack, base, guru, page;
 
 before(async () => {
   // Answers come from the fixture, so no test ever reaches a paid AI service.
-  stack = await startStack({ apps: ["guru"], env: { PAYMENTS: "simulation", AI: "fixture" } });
+  stack = await startStack({ apps: ["guru"], env: { PAYMENTS: "simulation", AI: "fixture" }, browserArgs: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   base = stack.url("guru");
   guru = await stack.signUp("guru", "Ratna Uji", "ratna@example.test");
   page = guru.page;
@@ -34,7 +34,11 @@ const translated = async () => assert.doesNotMatch(await page.locator("body").in
 step("a teacher without a plan is told so, and nothing is made", async () => {
   await guru.request("POST", "/subjects", { name: "IPAS" }).catch(() => {});
   const id = crypto.randomUUID();
-  const refused = await guru.context.request.fetch(`${base}/api/v1/materials`, { method: "POST", multipart: { id, title: "Udara", text: "Udara ada di sekitar kita." }, headers: { Origin: base } });
+  const refused = await guru.context.request.fetch(`${base}/api/v1/materials`, {
+    method: "POST",
+    multipart: { id, title: "Udara", text: "Udara ada di sekitar kita." },
+    headers: { Origin: base },
+  });
   assert.equal(refused.status(), 403);
   assert.equal(stack.sql("select count(*) from materials"), "0");
   const invoice = await guru.request("POST", "/plan/invoices");
@@ -45,7 +49,9 @@ step("a file is uploaded from the home page and opens as its pages", async () =>
   await page.goto(`${base}/beranda`);
   await page.getByText("Belum ada materi", { exact: false }).first().waitFor();
   await button("Unggah materi").click();
-  await dialog().locator("input[type=file]").setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: Buffer.from("bukan materi") });
+  await dialog()
+    .locator("input[type=file]")
+    .setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: Buffer.from("bukan materi") });
   await dialog().getByRole("alert").getByText("Pilih file PDF atau TXT.").waitFor();
   await dialog().locator("input[type=file]").setInputFiles(pdf);
   assert.equal(await dialog().getByLabel("Judul materi").inputValue(), "pernapasan");
@@ -89,7 +95,9 @@ step("a reading is made from one section and can be taught from", async () => {
 
   await button("Mode proyektor").click();
   await page.locator(".classroom-mode").waitFor();
-  const fits = await page.evaluate(() => document.querySelector(".projector-columns").getBoundingClientRect().height <= document.querySelector(".projector-viewport").clientHeight + 1);
+  const fits = await page.evaluate(
+    () => document.querySelector(".projector-columns").getBoundingClientRect().height <= document.querySelector(".projector-viewport").clientHeight + 1,
+  );
   assert.ok(fits, "the text fits on the projector without scrolling");
   await page.keyboard.press("Escape");
   await page.locator(".classroom-mode").waitFor({ state: "detached" });
@@ -157,6 +165,50 @@ step("a song plays with its lyrics, and can be skipped through", async () => {
   await inspect(page, "studio-lagu");
 });
 
+step("a model explains its parts, leads into a closer view, and works without WebGL", async () => {
+  await page.goto(`${base}/visual?create=1`);
+  await dialog().getByRole("button", { name: "Sistem Pernapasan" }).click();
+  await dialog().getByRole("button", { name: /Bab 3/ }).click();
+  await dialog().getByRole("button", { name: "Buat visual" }).click();
+  await page.waitForURL(/visual\?hasil=/, { timeout: 30_000 });
+  const address = page.url();
+  const explain = async () => {
+    await button("Paru-paru").click();
+    await page.getByRole("figure").getByRole("status").getByText("Paru-paru", { exact: true }).waitFor();
+    await button("Buka alveolus").click();
+    await page.locator("[aria-current=location]", { hasText: "Alveolus" }).waitFor();
+    await button("Sistem pernapasan").click();
+    await page.locator("[aria-current=location]", { hasText: "Sistem pernapasan" }).waitFor();
+    // What was chosen before is still chosen.
+    await page.locator(".visual-scene-pin[aria-pressed=true]", { hasText: "Paru-paru" }).waitFor();
+  };
+  await page.locator("canvas.visual-scene-surface").waitFor();
+  await explain();
+  await translated();
+  await inspect(page, "studio-visual");
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto(address);
+  await page.locator("svg.visual-scene-surface path").first().waitFor();
+  await explain();
+  await inspect(page, "studio-visual-tanpa-webgl");
+});
+
+step("anyone can open the demo", async () => {
+  const visitor = await stack.browser.newPage({ viewport: viewports.mobile });
+  const problems = [];
+  visitor.on("response", (response) => response.status() >= 400 && !response.url().endsWith("/me") && problems.push(response.url()));
+  for (const media of ["", "reading", "slides", "song", "visual"]) {
+    await visitor.goto(`${base}/demo${media && `?media=${media}`}`);
+    await visitor.getByRole("heading").first().waitFor();
+    if (media === "visual") await visitor.locator(".visual-caption").waitFor();
+    await inspect(visitor, `demo-${media || "sumber"}`);
+  }
+  assert.deepEqual(problems, []);
+  await visitor.close();
+});
+
 step("materials can be pinned, moved, archived, and deleted", async () => {
   await page.goto(`${base}/buat-media`);
   const card = page.locator(".material-card");
@@ -164,7 +216,10 @@ step("materials can be pinned, moved, archived, and deleted", async () => {
   await card.getByRole("button", { name: "Lepas sematan" }).waitFor();
   await button("Kelola mapel").click();
   await dialog().getByRole("textbox").first().fill("IPAS");
-  await dialog().getByRole("button", { name: /Tambah/ }).first().click();
+  await dialog()
+    .getByRole("button", { name: /Tambah/ })
+    .first()
+    .click();
   await dialog().getByText("IPAS").first().waitFor();
   await page.keyboard.press("Escape");
   await closed();
@@ -187,9 +242,19 @@ step("materials can be pinned, moved, archived, and deleted", async () => {
 
 step("the studio fits a phone and another account sees nothing of it", async () => {
   const id = crypto.randomUUID();
-  await guru.context.request.fetch(`${base}/api/v1/materials`, { method: "POST", multipart: { id, title: "Udara", text: "Bab 1 Udara\nUdara ada di sekitar kita. Kita menghirup udara setiap saat." }, headers: { Origin: base } });
+  await guru.context.request.fetch(`${base}/api/v1/materials`, {
+    method: "POST",
+    multipart: { id, title: "Udara", text: "Bab 1 Udara\nUdara ada di sekitar kita. Kita menghirup udara setiap saat." },
+    headers: { Origin: base },
+  });
   await page.setViewportSize(viewports.mobile);
-  for (const [name, path] of [["media", "/buat-media"], ["materi", `/materi/${id}`], ["riwayat", "/bacaan"], ["lagu", "/lagu"], ["beranda", "/beranda"]]) {
+  for (const [name, path] of [
+    ["media", "/buat-media"],
+    ["materi", `/materi/${id}`],
+    ["riwayat", "/bacaan"],
+    ["lagu", "/lagu"],
+    ["beranda", "/beranda"],
+  ]) {
     await page.goto(base + path);
     await page.locator("[aria-busy=true]").first().waitFor({ state: "detached" });
     await inspect(page, `studio-hp-${name}`);

@@ -10,6 +10,7 @@ export const studios: Studio[] = [
   { kind: "reading", route: "/bacaan", segment: "reading", label: "studio.illustratedReading", name: "studio.readingName" },
   { kind: "slides", route: "/slide", segment: "slides", label: "studio.slides", name: "studio.slidesName" },
   { kind: "song", route: "/lagu", segment: "song", label: "studio.learningSong", name: "studio.songName" },
+  { kind: "visual", route: "/visual", segment: "visual", label: "studio.interactiveVisual", name: "studio.visualName" },
 ];
 
 export const studioOf = (kind: Kind) => studios.find((studio) => studio.kind === kind)!;

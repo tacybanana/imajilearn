@@ -15,7 +15,7 @@ Status: Planned, In progress, In review (PR terbuka), Blocked, Done (sudah masuk
 | T-06 | Kelas pribadi | In review | [PR 8](https://github.com/tacybanana/imajilearn/pull/8) | [Tangkapan layar](../evidence/T-06/nilai.png), [perbandingan](../evidence/T-06/perbandingan.png), uji Go, 29 uji unit, 17 uji browser |
 | T-07a | Studio: materi, bacaan bergambar, mesin AI | In review | [PR 9](https://github.com/tacybanana/imajilearn/pull/9) | [Tangkapan layar](../evidence/T-07a/bacaan.png), [perbandingan](../evidence/T-07a/perbandingan.png), uji Go, 32 uji unit, 23 uji browser |
 | T-07b | Studio: slide dan lagu | In review | [PR 10](https://github.com/tacybanana/imajilearn/pull/10) | [Slide](../evidence/T-07b/slide.png), [lagu](../evidence/T-07b/lagu.png), uji Go, 33 uji unit, 17 uji browser |
-| T-07f | Studio: visual interaktif dan demo | Planned | - | - |
+| T-07f | Studio: visual interaktif dan demo | In review | [PR 11](https://github.com/tacybanana/imajilearn/pull/11) | [Visual](../evidence/T-07f/visual.png), [perbandingan](../evidence/T-07f/perbandingan.png), uji Go, 36 uji unit, 13 uji browser |
 | T-07c | Modul Ajar | Planned | - | - |
 | T-07d | LKPD | Planned | - | - |
 | T-07e | Soal dan ujian | Planned | - | - |
@@ -33,4 +33,5 @@ Status: Planned, In progress, In review (PR terbuka), Blocked, Done (sudah masuk
 | D-03 | Angka bawaan kuota AI harian | Memakai nilai awal yang ditandai sementara |
 | D-04 | Retensi data setelah langganan berakhir | Tidak ada penghapusan otomatis |
 | D-05 | Penjadwal pengingat di produksi dan domain pengirim | Perintah pengingat dijalankan manual |
+| D-07 | Izin memakai tiga halaman bahan ajar fotosintesis pada demo dan landing | Halaman tetap tampil seperti produk lama. Asal dan lisensinya belum tercatat |
 | D-06 | Backlog di bagian akhir spec produk | Tidak dikerjakan |

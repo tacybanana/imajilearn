@@ -4,6 +4,7 @@ import type { Schemas } from "@imajilearn/api-client";
 import { ReadingView } from "./reading-view";
 import { SlidesView } from "./slides-view";
 import { SongView } from "./song-view";
+import { VisualView } from "./visual-view";
 
 type Detail = Schemas["MediaDetail"];
 
@@ -15,5 +16,6 @@ export function MediaResult({ media }: { media: Detail }) {
   if (media.reading) return <ReadingView reading={media.reading} pictureOf={(index) => pictureOf(media, index)} />;
   if (media.slides) return <SlidesView deck={media.slides} pictureOf={(index) => pictureOf(media, index)} media={media} />;
   if (media.song) return <SongView song={media.song} audioOf={(version) => `/api/v1/media/${media.id}/songs/${version}`} />;
+  if (media.visual) return <VisualView visual={media.visual} />;
   return null;
 }

@@ -41,6 +41,7 @@ var failures = map[string]string{
 	ai.Invalid:     "Hasil AI belum sesuai. Coba buat lagi.",
 	ai.Unknown:     "Status permintaan belum pasti. Hubungi pengelola sebelum membuat ulang.",
 	interrupted:    "Pembuatan terhenti. Coba buat lagi.",
+	noModel:        "Model interaktif untuk topik ini belum tersedia.",
 }
 
 const interrupted = "MEDIA_INTERRUPTED"
@@ -79,6 +80,7 @@ type MediaDetail struct {
 	Reading   *Reading `json:"reading,omitempty"`
 	Slides    *Slides  `json:"slides,omitempty"`
 	Song      *Song    `json:"song,omitempty"`
+	Visual    *Visual  `json:"visual,omitempty"`
 	Pictures  []bool   `json:"pictures" doc:"Urutan sama dengan bagian. Benar bila bagian itu punya gambar"`
 	Redraws   int      `json:"redraws" doc:"Sisa kesempatan membuat ulang gambar"`
 	Redrawing *int     `json:"redrawing" doc:"Gambar yang sedang dibuat ulang"`
@@ -143,6 +145,15 @@ func mediaDetail(ctx context.Context, q db.Q, me, id string) (v MediaDetail, err
 		err = json.Unmarshal(content, v.Slides)
 		for i := range v.Slides.Slides {
 			v.Slides.Slides[i].Scene = ""
+		}
+	case "visual":
+		v.Visual = new(Visual)
+		err = json.Unmarshal(content, v.Visual)
+		for i := range v.Visual.Parts {
+			v.Visual.Parts[i].Evidence = ""
+		}
+		for i := range v.Visual.Steps {
+			v.Visual.Steps[i].Evidence = ""
 		}
 	case "song":
 		v.Song = new(Song)
