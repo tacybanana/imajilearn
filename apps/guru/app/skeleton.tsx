@@ -2,6 +2,7 @@
 
 import { useI18n } from "@imajilearn/ui";
 import { CalendarDaysIcon, ClockIcon, FileTextIcon, PencilLineIcon, Trash2Icon } from "lucide-react";
+import "./skeleton.css";
 
 const Shape = ({ className = "" }: { className?: string }) => <span className={`loading-shape ${className}`} />;
 

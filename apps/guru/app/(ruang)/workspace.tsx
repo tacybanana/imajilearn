@@ -1,16 +1,16 @@
 "use client";
 
 import { signOut, useAccount, useAction, useI18n } from "@imajilearn/ui";
-import { CalendarDaysIcon, CreditCardIcon, GraduationCapIcon, HouseIcon, LogOutIcon, MenuIcon, UserRoundIcon } from "lucide-react";
+import { CalendarDaysIcon, CreditCardIcon, GraduationCapIcon, HouseIcon, LogOutIcon, MenuIcon, SparklesIcon, UserRoundIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { BrandLink, LanguageSwitcher } from "../brand";
-import { NotifyProvider } from "../notify";
 import { useSidebar } from "./sidebar";
 
 const links = [
   { href: "/beranda", label: "nav.home", Icon: HouseIcon },
+  { href: "/buat-media", label: "nav.media", Icon: SparklesIcon, within: ["/materi"] },
   { href: "/jadwal", label: "nav.schedule", Icon: CalendarDaysIcon },
   { href: "/kelas", label: "nav.classesGrades", Icon: GraduationCapIcon, within: ["/nilai", "/jurnal", "/toolkit"] },
 ];
@@ -61,7 +61,7 @@ export function Workspace({ children }: { children: ReactNode }) {
         </nav>
       </aside>
       <main id="main" className="workspace-main">
-        <NotifyProvider>{children}</NotifyProvider>
+        {children}
       </main>
     </div>
   );

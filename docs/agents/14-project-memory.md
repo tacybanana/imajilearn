@@ -22,6 +22,8 @@
 | ADR-16 | Guru membuka Kelas Resmi di app Guru, bukan di app Sekolah | App Sekolah hanya melayani staf. Alamat `/kelas-resmi`, `/kalender`, dan `/presensi-kelas` tetap dipakai |
 | ADR-17 | Paket Guru yang berakhir hanya menutup perubahan. Membaca, mencetak, dan mengunduh kelas pribadi tetap terbuka | Data kelas milik guru, sehingga guru harus bisa mengambilnya |
 | ADR-18 | Nilai yang belum disimpan dihitung server lewat endpoint preview | Satu rumus untuk layar, Excel, dan cetakan. Pecahan eksak tidak perlu ditulis dua kali |
+| ADR-19 | Media Studio dibuat worker di server. Baris media sekaligus baris antrean | Produk lama membuat media lewat permintaan browser yang berulang, sehingga berhenti saat halaman ditutup |
+| ADR-20 | Studio dikerjakan sebelum Ruang Kelas dan dipecah menjadi T-07a sampai T-07e | Tugas Ruang Kelas mengambil isi dari bacaan, LKPD, dan ujian |
 
 ## Pelajaran
 
@@ -31,15 +33,24 @@
 - Dialog native baru lepas dari halaman setelah animasi tutup selesai. Uji browser harus menunggu elemen `dialog` hilang, bukan atribut `open`.
 - Uji lama mencatat 855 lulus, 1 gagal karena harapan menu usang, dan 14 dilewati karena tanpa PostgreSQL.
 
+- PDFium butuh sekitar lima detik untuk dikompilasi. Server memanaskannya saat mulai supaya unggahan pertama tidak menunggu.
+
 ## Handoff
+
+### Studio: materi dan bacaan (T-07a, 26 Desember 2026)
+
+- Mesin AI ada di `apps/api/internal/ai`, pembaca PDF di `internal/pdf`, dan antrean di `internal/studio/worker.go`. Jenis media baru cukup menambah generator, fixture, lalu satu entri di `apps/guru/app/studio/kinds.ts`.
+- Tab dan kartu Studio hanya menampilkan jenis yang sudah punya halaman. Tambahkan bersama fiturnya.
+- Penyedia AI sungguhan belum pernah dipanggil. Uji memakai server tiruan dan `AI=fixture`.
+- Belum dikembalikan: tombol soal remedial, tautan naskah pada kolom nilai, materi pada lembar sesi (T-07d dan T-07e), "Bagikan ke kelas" (T-06b), "Ajukan ke sekolah" (T-08).
 
 ### Kelas pribadi (T-06, 26 Desember 2026)
 
 - Kelas pribadi selesai di branch `feat/personal-classes`. Ruang Kelas dan portal siswa pindah ke T-06b.
 - Komponen yang dipakai lintas layar ada di `apps/guru/app/classwork/`. Gayanya di `classwork.css`, berasal dari nilai produk lama dan dibatasi oleh pembungkus `.classwork` dan `.schedule`.
-- T-07 mengembalikan tautan yang sengaja ditinggalkan: materi pada kartu jadwal dan beranda, "Terakhir dibuka", tombol soal remedial, tautan naskah pada kolom nilai, dan materi pada lembar sesi. T-06b mengembalikan tab Ruang Kelas.
+- T-06b mengembalikan tab Ruang Kelas.
 - Teks layar kelas memakai awalan `class.` dan teks cetak memakai `print.` di `apps/guru/locales`.
 
 ### Akun
 
-T-01 sampai T-06 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-06b. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.
+T-01 sampai T-07a menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-07b. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.

@@ -787,6 +787,30 @@ components:
         - daysOff
         - lessons
       type: object
+    DraftInputBody1:
+      additionalProperties: false
+      properties:
+        kind:
+          enum:
+            - reading
+            - slides
+            - visual
+            - song
+          type: string
+        materialId:
+          format: uuid
+          type: string
+        pages:
+          items:
+            format: int64
+            type: integer
+          maxItems: 100
+          type: array
+      required:
+        - materialId
+        - kind
+        - pages
+      type: object
     Error:
       additionalProperties: false
       properties:
@@ -1329,6 +1353,174 @@ components:
         - status
         - note
       type: object
+    Material:
+      additionalProperties: false
+      properties:
+        archived:
+          type: boolean
+        createdAt:
+          format: date-time
+          type: string
+        file:
+          $ref: "#/components/schemas/MaterialFile"
+        id:
+          format: uuid
+          type: string
+        media:
+          description: Jenis media yang sudah jadi
+          items:
+            type: string
+          type: array
+        pages:
+          description: Jumlah halaman PDF, 0 untuk teks
+          format: int64
+          type: integer
+        pinned:
+          type: boolean
+        problem:
+          description: Alasan teks belum bisa dipakai sekaligus
+          enum:
+            - ""
+            - UNREADABLE
+            - TOO_LONG
+            - TOO_MANY_PAGES
+          type: string
+        subjectId:
+          format: uuid
+          type:
+            - string
+            - "null"
+        title:
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - id
+        - title
+        - subjectId
+        - file
+        - pages
+        - problem
+        - pinned
+        - archived
+        - version
+        - createdAt
+        - media
+      type: object
+    MaterialDetail:
+      additionalProperties: false
+      properties:
+        archived:
+          type: boolean
+        createdAt:
+          format: date-time
+          type: string
+        file:
+          $ref: "#/components/schemas/MaterialFile"
+        id:
+          format: uuid
+          type: string
+        media:
+          description: Jenis media yang sudah jadi
+          items:
+            type: string
+          type: array
+        pages:
+          description: Jumlah halaman PDF, 0 untuk teks
+          format: int64
+          type: integer
+        pinned:
+          type: boolean
+        problem:
+          description: Alasan teks belum bisa dipakai sekaligus
+          enum:
+            - ""
+            - UNREADABLE
+            - TOO_LONG
+            - TOO_MANY_PAGES
+          type: string
+        sections:
+          description: Bab atau kelompok halaman yang bisa dipilih
+          items:
+            $ref: "#/components/schemas/Section"
+          type: array
+        subjectId:
+          format: uuid
+          type:
+            - string
+            - "null"
+        text:
+          type: string
+        title:
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - text
+        - sections
+        - id
+        - title
+        - subjectId
+        - file
+        - pages
+        - problem
+        - pinned
+        - archived
+        - version
+        - createdAt
+        - media
+      type: object
+    MaterialFile:
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        size:
+          format: int64
+          type: integer
+        type:
+          enum:
+            - application/pdf
+            - text/plain
+          type: string
+      required:
+        - name
+        - type
+        - size
+      type: object
+    MaterialList:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/Material"
+          type: array
+      required:
+        - items
+      type: object
+    MaterialUpdateInputBody:
+      additionalProperties: false
+      properties:
+        archived:
+          type: boolean
+        pinned:
+          type: boolean
+        subjectId:
+          format: uuid
+          type:
+            - string
+            - "null"
+        version:
+          format: int64
+          type: integer
+      required:
+        - version
+        - subjectId
+        - pinned
+        - archived
+      type: object
     Me:
       additionalProperties: false
       properties:
@@ -1367,6 +1559,211 @@ components:
         - email
         - name
         - timezone
+      type: object
+    Media:
+      additionalProperties: false
+      properties:
+        done:
+          format: int64
+          type: integer
+        generatedAt:
+          format: date-time
+          type:
+            - string
+            - "null"
+        id:
+          format: uuid
+          type: string
+        kind:
+          enum:
+            - reading
+            - slides
+            - visual
+            - song
+          type: string
+        pages:
+          description: Halaman PDF yang dipilih. Kosong berarti seluruh materi
+          items:
+            format: int64
+            type: integer
+          type: array
+        problem:
+          $ref: "#/components/schemas/MediaProblem"
+        source:
+          $ref: "#/components/schemas/MediaSource"
+        status:
+          enum:
+            - draft
+            - queued
+            - running
+            - ready
+            - failed
+          type: string
+        title:
+          type: string
+        total:
+          description: 0 selama jumlahnya belum diketahui
+          format: int64
+          type: integer
+        updatedAt:
+          format: date-time
+          type: string
+        waiting:
+          description: Menunggu layanan AI sebelum mencoba lagi
+          type: boolean
+      required:
+        - id
+        - kind
+        - title
+        - pages
+        - status
+        - done
+        - total
+        - waiting
+        - problem
+        - updatedAt
+        - generatedAt
+        - source
+      type: object
+    MediaCounts:
+      additionalProperties: false
+      properties:
+        drafts:
+          format: int64
+          type: integer
+        ready:
+          format: int64
+          type: integer
+      required:
+        - drafts
+        - ready
+      type: object
+    MediaDetail:
+      additionalProperties: false
+      properties:
+        done:
+          format: int64
+          type: integer
+        generatedAt:
+          format: date-time
+          type:
+            - string
+            - "null"
+        id:
+          format: uuid
+          type: string
+        kind:
+          enum:
+            - reading
+            - slides
+            - visual
+            - song
+          type: string
+        pages:
+          description: Halaman PDF yang dipilih. Kosong berarti seluruh materi
+          items:
+            format: int64
+            type: integer
+          type: array
+        pictures:
+          description: Urutan sama dengan bagian. Benar bila bagian itu punya gambar
+          items:
+            type: boolean
+          type: array
+        problem:
+          $ref: "#/components/schemas/MediaProblem"
+        reading:
+          $ref: "#/components/schemas/Reading"
+        source:
+          $ref: "#/components/schemas/MediaSource"
+        status:
+          enum:
+            - draft
+            - queued
+            - running
+            - ready
+            - failed
+          type: string
+        title:
+          type: string
+        total:
+          description: 0 selama jumlahnya belum diketahui
+          format: int64
+          type: integer
+        updatedAt:
+          format: date-time
+          type: string
+        waiting:
+          description: Menunggu layanan AI sebelum mencoba lagi
+          type: boolean
+      required:
+        - pictures
+        - id
+        - kind
+        - title
+        - pages
+        - status
+        - done
+        - total
+        - waiting
+        - problem
+        - updatedAt
+        - generatedAt
+        - source
+      type: object
+    MediaLibrary:
+      additionalProperties: false
+      properties:
+        counts:
+          $ref: "#/components/schemas/MediaCounts"
+        items:
+          items:
+            $ref: "#/components/schemas/Media"
+          type: array
+        page:
+          format: int64
+          type: integer
+        pages:
+          format: int64
+          type: integer
+      required:
+        - items
+        - page
+        - pages
+        - counts
+      type: object
+    MediaProblem:
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required:
+        - code
+        - message
+      type: object
+    MediaSource:
+      additionalProperties: false
+      properties:
+        file:
+          description: Nama file, atau kosong untuk teks
+          type: string
+        id:
+          format: uuid
+          type: string
+        pdf:
+          type: boolean
+        subject:
+          type: string
+        title:
+          type: string
+      required:
+        - id
+        - title
+        - file
+        - pdf
+        - subject
       type: object
     MemberList:
       additionalProperties: false
@@ -1995,6 +2392,61 @@ components:
       required:
         - version
       type: object
+    Question:
+      additionalProperties: false
+      properties:
+        answerIndex:
+          format: int64
+          type: integer
+        explanation:
+          type: string
+        options:
+          items:
+            type: string
+          type: array
+        question:
+          type: string
+        sectionIndex:
+          format: int64
+          type: integer
+      required:
+        - question
+        - options
+        - answerIndex
+        - explanation
+        - sectionIndex
+      type: object
+    Reading:
+      additionalProperties: false
+      properties:
+        quiz:
+          items:
+            $ref: "#/components/schemas/Question"
+          type: array
+        sections:
+          items:
+            $ref: "#/components/schemas/ReadingSection"
+          type: array
+        title:
+          type: string
+      required:
+        - title
+        - sections
+        - quiz
+      type: object
+    ReadingSection:
+      additionalProperties: false
+      properties:
+        heading:
+          type: string
+        paragraphs:
+          items:
+            type: string
+          type: array
+      required:
+        - heading
+        - paragraphs
+      type: object
     RecapList:
       additionalProperties: false
       properties:
@@ -2289,6 +2741,26 @@ components:
         - limit
         - used
         - reserved
+      type: object
+    Section:
+      additionalProperties: false
+      properties:
+        first:
+          format: int64
+          type: integer
+        last:
+          format: int64
+          type: integer
+        title:
+          description: Kosong bila berupa kelompok halaman tanpa judul
+          type: string
+        tooLong:
+          type: boolean
+      required:
+        - first
+        - last
+        - title
+        - tooLong
       type: object
     SentInvitation:
       additionalProperties: false
@@ -5003,6 +5475,227 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Ubah jurnal yang sudah ada
+  /api/v1/materials:
+    get:
+      operationId: listMaterials
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaterialList"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Semua materi guru, yang disematkan lebih dulu
+    post:
+      operationId: createMaterial
+      requestBody:
+        content:
+          multipart/form-data:
+            encoding:
+              file:
+                contentType: application/octet-stream
+              id:
+                contentType: text/plain
+              subjectId:
+                contentType: text/plain
+              text:
+                contentType: text/plain
+              title:
+                contentType: text/plain
+            schema:
+              properties:
+                file:
+                  contentEncoding: binary
+                  contentMediaType: application/octet-stream
+                  format: binary
+                  type: string
+                id:
+                  description: Dibuat klien, sehingga kiriman ulang tidak menambah materi kedua
+                  format: uuid
+                  type: string
+                subjectId:
+                  type: string
+                text:
+                  type: string
+                title:
+                  maxLength: 120
+                  minLength: 1
+                  type: string
+              required:
+                - id
+                - title
+              type: object
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Material"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Simpan materi dari PDF, TXT, atau teks
+  /api/v1/materials/{id}:
+    delete:
+      operationId: deleteMaterial
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - explode: false
+          in: query
+          name: version
+          required: true
+          schema:
+            format: int64
+            type: integer
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Hapus materi beserta medianya
+    get:
+      operationId: getMaterial
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MaterialDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Satu materi beserta teks dan babnya
+    put:
+      operationId: updateMaterial
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MaterialUpdateInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Material"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Pindahkan, sematkan, atau arsipkan materi
+  /api/v1/materials/{id}/file:
+    get:
+      operationId: downloadMaterial
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                contentEncoding: base64
+                type: string
+          description: OK
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Content-Type:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Unduh file asli
+  /api/v1/materials/{id}/pages/{page}:
+    get:
+      operationId: previewMaterialPage
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: page
+          required: true
+          schema:
+            format: int64
+            maximum: 100
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                contentEncoding: base64
+                type: string
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            Content-Type:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Gambar satu halaman PDF
   /api/v1/me:
     get:
       operationId: getMe
@@ -5082,6 +5775,176 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Ganti kata sandi dan akhiri sesi lain
+  /api/v1/media:
+    get:
+      operationId: listMedia
+      parameters:
+        - explode: false
+          in: query
+          name: kind
+          required: true
+          schema:
+            enum:
+              - reading
+              - slides
+              - visual
+              - song
+            type: string
+        - explode: false
+          in: query
+          name: tab
+          schema:
+            default: all
+            enum:
+              - all
+              - drafts
+              - ready
+            type: string
+        - explode: false
+          in: query
+          name: materialId
+          schema:
+            format: uuid
+            type: string
+        - explode: false
+          in: query
+          name: q
+          schema:
+            maxLength: 200
+            type: string
+        - explode: false
+          in: query
+          name: page
+          schema:
+            default: 1
+            format: int64
+            maximum: 10000
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaLibrary"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Draf dan riwayat satu jenis media
+    post:
+      operationId: draftMedia
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DraftInputBody1"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Media"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Siapkan draf untuk materi dan halaman yang dipilih
+  /api/v1/media/{id}:
+    get:
+      operationId: getMedia
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MediaDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Isi media, atau kemajuannya selama dibuat
+  /api/v1/media/{id}/generation:
+    post:
+      operationId: generateMedia
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Media"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Mulai membuat media. Permintaan ulang tidak membuatnya dua kali
+  /api/v1/media/{id}/pictures/{position}:
+    get:
+      operationId: getMediaPicture
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: position
+          required: true
+          schema:
+            format: int64
+            maximum: 1000
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                contentEncoding: base64
+                type: string
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            Content-Type:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Gambar satu bagian
   /api/v1/plan:
     get:
       operationId: getPlan

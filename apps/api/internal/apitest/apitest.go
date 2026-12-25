@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"mime/multipart"
 	"net/http"
 	"net/http/cookiejar"
 	"net/http/httptest"
@@ -19,6 +20,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/tacybanana/imajilearn/apps/api/internal/ai"
 	"github.com/tacybanana/imajilearn/apps/api/internal/config"
 	"github.com/tacybanana/imajilearn/apps/api/internal/mail"
 	"github.com/tacybanana/imajilearn/apps/api/internal/server"
@@ -33,6 +35,9 @@ type App struct {
 	Pool   *pgxpool.Pool
 	Mail   *mail.Memory
 	Config config.Config
+	// AI can be changed between requests.
+	AI     *ai.Kit
+	server *server.Server
 }
 
 // New starts the API. Configure functions run before start-up.
@@ -43,15 +48,53 @@ func New(t testing.TB, configure ...func(*config.Config)) *App {
 	for _, f := range configure {
 		f(&cfg)
 	}
-	app := &App{T: t, Pool: testdb.New(t), Mail: &mail.Memory{}, Config: cfg}
-	s, err := server.New(cfg, server.Deps{Pool: app.Pool, Mail: app.Mail})
+	app := &App{T: t, Pool: testdb.New(t), Mail: &mail.Memory{}, Config: cfg, AI: ai.Fixture()}
+	s, err := server.New(cfg, server.Deps{Pool: app.Pool, Mail: app.Mail, AI: app.AI})
 	if err != nil {
 		t.Fatal(err)
 	}
 	ts := httptest.NewServer(s)
 	t.Cleanup(ts.Close)
-	app.URL = ts.URL
+	app.URL, app.server = ts.URL, s
 	return app
+}
+
+// Work finishes everything that waits in the studio queue, and returns how many times it picked up a job.
+func (a *App) Work() (n int) {
+	a.T.Helper()
+	for {
+		worked, err := a.server.Studio.Work(context.Background())
+		if err != nil {
+			a.T.Fatal(err)
+		}
+		if !worked {
+			return n
+		}
+		n++
+	}
+}
+
+// Upload sends a multipart form. A file is skipped when its name is empty.
+func (c *Client) Upload(path string, fields map[string]string, fileName string, file []byte) *Response {
+	c.app.T.Helper()
+	var body bytes.Buffer
+	form := multipart.NewWriter(&body)
+	for name, value := range fields {
+		_ = form.WriteField(name, value)
+	}
+	if fileName != "" {
+		part, err := form.CreateFormFile("file", fileName)
+		if err != nil {
+			c.app.T.Fatal(err)
+		}
+		_, _ = part.Write(file)
+	}
+	_ = form.Close()
+	r, err := c.send(http.MethodPost, path, form.FormDataContentType(), &body)
+	if err != nil {
+		c.app.T.Fatal(err)
+	}
+	return r
 }
 
 // Exec runs SQL to arrange state that the API does not expose, such as an expired link.
@@ -114,20 +157,23 @@ func (c *Client) Do(method, path string, body any) *Response {
 
 // Try is Do without failing the test, for use in other goroutines.
 func (c *Client) Try(method, path string, body any) (*Response, error) {
-	var reader io.Reader
-	if body != nil {
-		b, err := json.Marshal(body)
-		if err != nil {
-			return nil, err
-		}
-		reader = bytes.NewReader(b)
+	if body == nil {
+		return c.send(method, path, "", nil)
 	}
-	req, err := http.NewRequest(method, c.app.URL+"/api/v1"+path, reader)
+	b, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
+	return c.send(method, path, "application/json", bytes.NewReader(b))
+}
+
+func (c *Client) send(method, path, contentType string, body io.Reader) (*Response, error) {
+	req, err := http.NewRequest(method, c.app.URL+"/api/v1"+path, body)
+	if err != nil {
+		return nil, err
+	}
+	if contentType != "" {
+		req.Header.Set("Content-Type", contentType)
 	}
 	req.Header.Set("Origin", c.Origin)
 	res, err := c.http.Do(req)

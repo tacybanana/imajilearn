@@ -3,16 +3,13 @@
   line-height: normal;
   letter-spacing: normal;
 }
-
 :is(.classwork, .schedule) h3 {
   font-size: 1.17em;
   font-weight: 700;
 }
-
 :where(.classwork) input[type="checkbox"] {
   accent-color: auto;
 }
-
 /* Class area. Its controls are smaller than those of the rest of the app. */
 .classwork .btn {
   min-height: 44px;
@@ -24,28 +21,23 @@
     background-color 160ms ease,
     border-color 160ms ease;
 }
-
 .classwork .btn-primary {
   gap: 8px;
   border: 0;
   border-radius: 12px;
 }
-
 .classwork .btn-danger {
   border-color: #e5b8b0;
   background: #fdf2f0;
   color: #a83127;
 }
-
 .classwork .btn-plain {
   padding: 8px 10px;
   border: 0;
 }
-
 .classwork .btn:disabled {
   opacity: 0.55;
 }
-
 @media (hover: hover) {
   .classwork .btn:enabled:hover,
   .classwork a.btn:hover,
@@ -53,72 +45,59 @@
     border-color: #bdcdc2;
     background: #f3efe2;
   }
-
   .classwork .btn-primary:enabled:hover,
   .classwork a.btn-primary:hover {
     background: #9f422d;
   }
-
   .classwork .btn-danger:enabled:hover {
     border-color: #e5b8b0;
     background: #fbe4df;
   }
-
   .classwork .btn-plain:enabled:hover {
     background: #f1ecdc;
   }
 }
-
 .classwork .btn-file {
   position: relative;
   overflow: hidden;
 }
-
 .classwork .btn-file input {
   position: absolute;
   inset: 0;
   opacity: 0;
   cursor: pointer;
 }
-
 .classwork .btn-file:focus-within {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
-
 .classwork .icon-btn {
   width: 38px;
   height: 38px;
   border-radius: 10px;
 }
-
 .classwork .icon-btn.is-danger {
   color: #a83127;
 }
-
 @media (hover: hover) {
   .classwork .icon-btn:enabled:hover {
     background: #f1ecdc;
   }
-
   .classwork .icon-btn.is-danger:enabled:hover {
     background: #fbe4df;
   }
 }
-
 .classwork .field {
   gap: 6px;
   min-width: 0;
   font-size: 14px;
   font-weight: 800;
 }
-
 .classwork .field label {
   margin: 0;
   font-size: inherit;
   font-weight: inherit;
 }
-
 .classwork .input {
   min-width: 0;
   min-height: 44px;
@@ -127,29 +106,24 @@
   font-size: inherit;
   font-weight: 500;
 }
-
 .classwork select.input {
   padding-right: 40px;
   background-position: right 12px center;
 }
-
 .classwork textarea.input {
   min-height: 96px;
   resize: vertical;
 }
-
 .classwork .field-error {
   margin: 8px 0 0;
   color: #a83127;
   font-size: 14px;
   font-weight: 700;
 }
-
 .classwork .dialog > header h2 {
   margin-right: 36px;
   font-size: 24px;
 }
-
 .classwork .dialog > header .icon-btn {
   position: absolute;
   top: 20px;
@@ -158,31 +132,25 @@
   height: 44px;
   border-radius: 12px;
 }
-
 .classwork .dialog > :where(:not(header, footer)) {
   margin: 0;
 }
-
 .dialog-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
-
 .dialog-form footer {
   gap: 12px;
   margin-top: 24px;
 }
-
 .quiet {
   color: #5b706c;
   font-size: 14px;
 }
-
 .strong {
   font-weight: 700;
 }
-
 .page-head {
   display: flex;
   flex-wrap: wrap;
@@ -569,15 +537,12 @@
 .total {
   font-weight: 800;
 }
-
 .total.is-right {
   color: #245032;
 }
-
 .total.is-wrong {
   color: #a83127;
 }
-
 .settings-footer {
   display: flex;
   flex-wrap: wrap;
@@ -598,7 +563,6 @@
   margin: 0;
   font-size: 21px;
 }
-
 .sheet-bar-group {
   display: flex;
   flex-wrap: wrap;
@@ -709,28 +673,23 @@
   display: flex;
   gap: 2px;
 }
-
 .classwork .matrix .icon-btn {
   width: 28px;
   height: 28px;
 }
-
 .matrix .is-average {
   font-weight: 700;
   text-align: center;
 }
-
 .matrix tbody th {
   font-weight: 700;
   text-align: left;
 }
-
 .matrix tbody .pill.is-left {
   display: flex;
   width: fit-content;
   margin-top: 4px;
 }
-
 .cell-editor {
   display: grid;
   gap: 6px;
@@ -826,20 +785,17 @@
 .desc-text.is-blank {
   color: #768782;
 }
-
 .classwork .btn-small {
   justify-self: start;
   min-height: 32px;
   padding: 4px 10px;
   font-size: 12px;
 }
-
 .classwork .btn-row {
   min-height: 36px;
   padding: 6px 12px;
   font-size: 13px;
 }
-
 .calculation-result {
   display: flex;
   flex-wrap: wrap;
@@ -847,7 +803,6 @@
   margin: 0;
   font-weight: 800;
 }
-
 .analysis {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -861,18 +816,15 @@
   margin: 0 0 14px;
   font-size: 19px;
 }
-
 .all-passed {
   margin: 0;
   color: #245032;
   font-weight: 700;
 }
-
 .remedial-item > div {
   flex: 1;
   min-width: 200px;
 }
-
 .stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -1603,7 +1555,7 @@
   color: #647772;
   margin: 0;
 }
-.schedule-slot > strong {
+.schedule-slot > a {
   grid-column: 1/-1;
   font-size: 21px;
   font-weight: 800;
@@ -2006,304 +1958,51 @@
     opacity: 1;
   }
 }
-@keyframes shift {
-  from {
-    transform: translateY(9px);
-    opacity: 0.4;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .draw *,
   .groups li {
     animation: none !important;
   }
 }
-.loading-skeleton {
-  width: 100%;
-  min-width: 0;
-  margin-block: 20px;
-  color: #667b75;
-}
-.loading-shape {
-  display: block;
-  background: #e8e9df;
-  animation: pulse 1.4s ease-in-out infinite alternate;
-  border-radius: 6px;
-}
-.loading-line {
-  height: 14px;
-  width: 85%;
-  margin-block: 8px;
-}
-.loading-line.is-short {
-  width: 55%;
-}
-.loading-rows {
-  display: grid;
-  gap: 16px;
-}
-.loading-row {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  min-height: 104px;
-  padding: 20px;
-  border: 1px solid #d7ded4;
-  border-radius: 22px;
-  background: #fff;
-}
-.loading-row > div {
-  flex: 1;
-  min-width: 0;
-}
-.loading-icon {
-  display: grid;
-  place-items: center;
-  width: 62px;
-  height: 62px;
-  flex: none;
-  border-radius: 16px;
-  background: #f8e7dc;
-}
-.loading-schedule .loading-icon {
-  background: #e2ebdf;
-}
-@keyframes pulse {
-  to {
-    opacity: 0.5;
-  }
-}
-@media (max-width: 720px) {
-  .loading-row {
-    min-height: 90px;
-    padding: 16px;
-    gap: 14px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .loading-shape {
-    animation: none;
-  }
-}
-.loading-schedule-page,
-.loading-schedule-days {
-  margin-block: 0;
-}
-.loading-schedule-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  min-height: 120px;
-  margin-bottom: 36px;
-}
-.loading-schedule-heading > .loading-shape:first-child {
-  width: min(350px, 50%);
-  height: 42px;
-}
-.loading-schedule-heading > .loading-shape:last-child {
-  width: 210px;
-  height: 52px;
-  border-radius: 14px;
-}
-.loading-schedule-filters {
-  display: flex;
-  align-items: flex-end;
-  flex-wrap: wrap;
-  gap: 24px;
-  margin-bottom: 40px;
-}
-.loading-schedule-filters > div {
-  width: 160px;
-}
-.loading-schedule-filters > div:first-child {
-  width: 170px;
-}
-.loading-schedule-filters > div:nth-child(2) {
-  width: 110px;
-}
-.loading-schedule-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 28px;
-  align-items: start;
-}
-.loading-day-title {
-  width: 100px;
-  height: 26px;
-  margin-bottom: 16px;
-}
-.loading-schedule-card {
-  display: grid;
-  gap: 18px;
-  padding: 22px;
-  margin-bottom: 14px;
-  border: 1px solid #dce2da;
-  border-radius: 20px;
-  background: #fff;
-  min-width: 0;
-}
-.loading-schedule-time {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.loading-schedule-time > .loading-shape {
-  width: 110px;
-  height: 14px;
-}
-.loading-schedule-subject {
-  width: 75%;
-  height: 24px;
-}
-.loading-schedule-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 8px;
-  min-height: 40px;
-}
-.loading-schedule-bottom > .loading-shape {
-  width: 80px;
-  height: 16px;
-}
-.loading-schedule-bottom > span:last-child {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding-inline: 8px;
-}
-@media (max-width: 1200px) {
-  .loading-schedule-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 600px) {
-  .loading-schedule-grid {
-    grid-template-columns: 1fr;
-  }
-  .loading-schedule-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    justify-content: center;
-    gap: 24px;
-  }
-  .loading-schedule-heading > .loading-shape:first-child {
-    width: 75%;
-    height: 34px;
-  }
-  .loading-schedule-filters {
-    gap: 20px;
-  }
-}
-.projector-bar {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-.projector-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-inline-start: auto;
-  min-height: 46px;
-  padding: 12px 20px;
-  border: 1.5px solid transparent;
-  border-radius: 14px;
-  background: var(--rust);
-  color: #fff;
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1.25;
-  white-space: normal;
-  text-align: center;
-  transition:
-    background-color 150ms,
-    scale 150ms ease-out;
-}
-body:has(.projector.is-active) {
-  overflow: hidden;
-}
-.projector.is-active {
-  position: fixed;
-  z-index: 100;
-  inset: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: clamp(4px, 1.5dvh, 16px);
-  padding: clamp(6px, 2dvh, 24px) clamp(12px, 4vw, 64px);
-  background: #fffdf7;
-  overflow: clip;
-}
-.projector.is-active .projector-bar {
-  margin: 0;
-}
-.projector.is-active .projector-frame {
-  display: flex;
-  flex-direction: column;
-  overflow: clip;
-}
-.projector.is-active .projector-content {
-  transform: scale(var(--projector-scale, 1));
-  transform-origin: top center;
-}
-
 /* Subject manager. It opens from pages with small and with large controls, and looks the same on both. */
 .dialog.subject-manager > header h2 {
   margin: 0 38px 18px 0;
   font-size: 28px;
 }
-
 .dialog.subject-manager .field {
   gap: 8px;
   font-size: 16px;
   font-weight: 800;
 }
-
 .dialog.subject-manager .input {
   min-height: 50px;
   padding: 13px 15px;
   border-color: #cbd7ce;
   font-size: 16px;
 }
-
 .dialog.subject-manager .button-row {
   gap: 10px;
   margin-top: 14px;
 }
-
 .dialog.subject-manager .btn {
   min-height: 46px;
   padding: 12px 17px;
   border-radius: 14px;
   font-size: 16px;
 }
-
 .dialog.subject-manager .btn-primary {
   min-height: 56px;
   padding: 15px 25px;
   font-size: 18px;
 }
-
 .dialog.subject-manager > header {
   margin-bottom: 0;
 }
-
 .dialog.subject-manager .subject-list {
   margin: 24px 0 0;
   padding: 0;
   list-style: none;
 }
-
 .subject-list li {
   display: flex;
   align-items: center;
@@ -2311,56 +2010,44 @@ body:has(.projector.is-active) {
   padding: 10px 0;
   border-top: 1px solid #e0e7df;
 }
-
 .subject-list li span {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-
 .dialog.subject-manager .subject-list .icon-btn {
   width: 42px;
   height: 42px;
 }
-
 .dialog.subject-manager .subject-list .is-danger {
   color: #b74e38;
 }
-
 .classwork.is-overlay {
   display: contents;
 }
-
 .classwork .session-dialog > header {
   margin-bottom: 18px;
 }
-
 .classwork .session-dialog .session-date .field {
   margin-bottom: 6px;
 }
-
 .journal {
   display: grid;
   gap: 12px;
 }
-
 .journal + .journal {
   margin-top: 24px;
 }
-
 .journal h2 {
   margin: 0;
   font-size: 20px;
 }
-
 .journal .info-note {
   margin: 0;
 }
-
 .journal .empty {
   padding: 36px 20px;
 }
-
 /* Schedule page. Its controls are larger than those of the class area. */
 .schedule .field {
   gap: 10px;
@@ -2368,13 +2055,11 @@ body:has(.projector.is-active) {
   font-size: 17px;
   font-weight: 700;
 }
-
 .schedule .field label {
   margin: 0;
   font-size: inherit;
   font-weight: inherit;
 }
-
 .schedule .input {
   min-height: 46px;
   padding: 10px 12px;
@@ -2382,12 +2067,10 @@ body:has(.projector.is-active) {
   font-size: inherit;
   font-weight: inherit;
 }
-
 .schedule select.input {
   padding-right: 40px;
   background-position: right 12px center;
 }
-
 .schedule-subjects {
   display: inline-flex;
   align-items: center;
@@ -2400,102 +2083,81 @@ body:has(.projector.is-active) {
   font-weight: 800;
   cursor: pointer;
 }
-
 .dialog.slot-dialog {
   padding: 48px;
 }
-
 .slot-dialog > header {
   margin-bottom: 24px;
 }
-
 .slot-dialog > header .icon-btn {
   position: absolute;
   top: 20px;
   right: 20px;
 }
-
 .slot-dialog .dialog-form {
   gap: 24px;
 }
-
 .dialog.slot-dialog footer {
   justify-content: space-between;
   margin-top: 12px;
 }
-
 .time-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 20px;
 }
-
 @media (max-width: 600px) {
   .dialog.slot-dialog {
     padding: 36px;
   }
-
   .time-pair {
     gap: 12px;
   }
-
   .schedule-actions .btn {
     padding: 12px 18px;
     font-size: 16px;
   }
 }
-
 /* Room for the longest choice, so a filter does not change size with every pick. */
 :is(.toolbar, .filters, .export-bar, .print-controls) select.input {
   min-width: 180px;
 }
-
 .link-class .field {
   width: 100%;
 }
-
 .classwork .dialog.is-large > header h2 {
   font-size: 28px;
 }
-
 .guardian footer {
   margin-top: 24px;
 }
-
 .dialog-ask .field {
   margin-top: 14px;
   color: var(--ink);
 }
-
 .classwork .table .align-end {
   text-align: right;
 }
-
 .classwork .row-actions {
   white-space: nowrap;
 }
-
 .row-actions :is(.btn, .icon-btn) {
   vertical-align: middle;
 }
-
 .classwork .row-between {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
-
 .with-button {
   display: flex;
   align-items: flex-end;
   gap: 10px;
 }
-
 .with-button .field {
   flex: 1;
 }
-
 .import-count {
   display: flex;
   flex-wrap: wrap;
@@ -2505,21 +2167,22 @@ body:has(.projector.is-active) {
   font-size: 14px;
   font-weight: 800;
 }
-
 .is-wrong {
   color: #a83127;
   font-size: 14px;
   font-weight: 700;
 }
-
 @media (max-width: 1099px) {
   .classwork .session-dialog > header {
     display: block;
   }
 }
-
 @media (max-width: 560px) {
   .session-actions .btn {
     flex: 1;
   }
+}
+
+.schedule-slot > a:hover {
+  text-decoration: underline;
 }

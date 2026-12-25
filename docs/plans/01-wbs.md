@@ -10,8 +10,12 @@ Tiap paket kerja menghasilkan satu PR ke `dev`. Branch bertumpuk menurut urutan 
 | T-04 | `feat/school-invitations` | Langganan, sekolah, undangan, landing dan dashboard Sekolah | T-03 | REQ-SUB, REQ-SCH |
 | T-05 | `feat/official-timetable` | Kelas resmi, jadwal, presensi, ekspor | T-04 | REQ-CLS, REQ-TTB, REQ-ATT, REQ-EXP |
 | T-06 | `feat/personal-classes` | Kelas pribadi | T-04 | REQ-CLR-01, REQ-CLS-02 |
-| T-06b | `feat/classroom-portal` | Ruang Kelas dan portal siswa | T-06 | REQ-CLR-02, REQ-CLR-03, REQ-ACC-05 |
-| T-07 | `feat/studio` | Perangkat ajar dan adapter AI | T-06 | REQ-STD, REQ-OPS-02 |
+| T-07a | `feat/studio-materials` | Materi, bacaan bergambar, adapter dan kuota AI | T-06 | REQ-STD-01, REQ-OPS-02 |
+| T-07b | `feat/studio-media` | Slide, lagu, visual interaktif, demo | T-07a | REQ-STD-01 |
+| T-07c | `feat/lesson-plans` | Modul Ajar | T-07a | REQ-STD-01 |
+| T-07d | `feat/worksheets` | LKPD | T-07a | REQ-STD-02 |
+| T-07e | `feat/exams` | Soal dan ujian | T-07a | REQ-STD-02 |
+| T-06b | `feat/classroom-portal` | Ruang Kelas dan portal siswa | T-06, T-07 | REQ-CLR-02, REQ-CLR-03, REQ-ACC-05 |
 | T-08 | `feat/supervision-reports` | Pengajuan, supervisi, laporan, pustaka | T-05, T-06, T-07 | REQ-SPV, REQ-RPT |
 | T-09 | `feat/platform-operations` | Super Admin dan pengingat | T-04, T-07 | REQ-OPS, REQ-SUB-03 |
 | T-10 | `feat/pwa-and-migration` | PWA, uji ujung ke ujung, rencana migrasi data | Semua | REQ-PWA-01 |

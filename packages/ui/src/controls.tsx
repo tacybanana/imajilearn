@@ -7,7 +7,7 @@ import { useI18n } from "./i18n";
 import { Icon } from "./icons";
 import { ErrorNotice } from "./states";
 
-type FieldProps = { label: string; error?: string; hint?: ReactNode };
+type FieldProps = { label: ReactNode; error?: string; hint?: ReactNode };
 
 function FieldFrame({ id, label, error, hint, children }: FieldProps & { id: string; children: ReactNode }) {
   return (

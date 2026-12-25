@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/tacybanana/imajilearn/apps/api/internal/accounts"
+	"github.com/tacybanana/imajilearn/apps/api/internal/ai"
 	"github.com/tacybanana/imajilearn/apps/api/internal/billing"
 	"github.com/tacybanana/imajilearn/apps/api/internal/classroom"
 	"github.com/tacybanana/imajilearn/apps/api/internal/config"
@@ -16,17 +17,22 @@ import (
 	"github.com/tacybanana/imajilearn/apps/api/internal/mail"
 	"github.com/tacybanana/imajilearn/apps/api/internal/official"
 	"github.com/tacybanana/imajilearn/apps/api/internal/schools"
+	"github.com/tacybanana/imajilearn/apps/api/internal/studio"
 )
 
 type Server struct {
 	http.Handler
 	api huma.API
+	// Studio makes media in the background. Whoever serves the API also runs it.
+	Studio *studio.Service
 }
 
 // Deps are the outside services a test replaces.
 type Deps struct {
 	Pool *pgxpool.Pool
 	Mail mail.Sender
+	// AI is nil while it is switched off.
+	AI *ai.Kit
 }
 
 type health struct {
@@ -54,12 +60,14 @@ func New(cfg config.Config, d Deps) (*Server, error) {
 	sch.Register()
 	official.New(d.Pool, api, sch).Register()
 	classroom.New(d.Pool, api, acc, bill).Register()
+	stu := studio.New(d.Pool, api, acc, bill, d.AI)
+	stu.Register()
 
 	h, err := httpx.Wrap(mux, cfg.Origins(), cfg.TrustProxy)
 	if err != nil {
 		return nil, err
 	}
-	return &Server{Handler: h, api: api}, nil
+	return &Server{Handler: h, api: api, Studio: stu}, nil
 }
 
 // Contract renders the OpenAPI document without a database.

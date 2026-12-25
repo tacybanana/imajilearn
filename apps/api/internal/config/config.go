@@ -32,7 +32,33 @@ type Config struct {
 	MailDir   string
 	ResendKey string
 	MailFrom  string
+
+	AI AI
 }
+
+// AI names the services that write and draw. Mode is off, fixture or live.
+type AI struct {
+	Mode string
+	// Text holds the endpoints per feature, best first. The empty key serves every feature without its own.
+	Text              map[string][]TextService
+	KieKey            string
+	CloudflareAccount string
+	CloudflareToken   string
+	ReviewKey         string
+	ReviewModel       string
+}
+
+type TextService struct {
+	BaseURL    string
+	Key        string
+	Model      string
+	Responses  bool
+	TokenField string
+	Effort     string
+}
+
+// aiFeatures may each use a text service of their own.
+var aiFeatures = []string{"reading", "slides", "visual", "song", "lesson_plan", "worksheet", "exam"}
 
 // Load reports every invalid variable together so a deploy needs one correction round.
 func Load(get func(string) string) (Config, error) {
@@ -72,7 +98,65 @@ func Load(get func(string) string) (Config, error) {
 	if c.ResendKey != "" && c.MailFrom == "" {
 		r.fail("MAIL_FROM", "wajib diisi bersama RESEND_API_KEY")
 	}
+	c.AI = r.ai(c.Production)
 	return c, errors.Join(r.errs...)
+}
+
+func (r *reader) ai(production bool) AI {
+	a := AI{Mode: r.oneOf("AI", "off", "off", "fixture", "live"), Text: map[string][]TextService{}}
+	if production && a.Mode == "fixture" {
+		r.fail("AI", "contoh jawaban tidak boleh aktif di produksi")
+	}
+	if a.Mode != "live" {
+		return a
+	}
+	main, ok := r.textService("AI_TEXT_")
+	if !ok {
+		r.fail("AI_TEXT_BASE_URL", "wajib diisi bersama AI_TEXT_API_KEY dan AI_TEXT_MODEL saat AI=live")
+	}
+	fallback, spare := r.textService("AI_TEXT_FALLBACK_")
+	with := func(s TextService) []TextService {
+		if spare {
+			return []TextService{s, fallback}
+		}
+		return []TextService{s}
+	}
+	a.Text[""] = with(main)
+	for _, feature := range aiFeatures {
+		if own, ok := r.textService("AI_" + strings.ToUpper(feature) + "_"); ok {
+			a.Text[feature] = with(own)
+		}
+	}
+	a.KieKey = r.or("KIE_API_KEY", "")
+	a.CloudflareAccount, a.CloudflareToken = r.or("CLOUDFLARE_ACCOUNT_ID", ""), r.or("CLOUDFLARE_API_TOKEN", "")
+	if (a.CloudflareAccount == "") != (a.CloudflareToken == "") {
+		r.fail("CLOUDFLARE_API_TOKEN", "isi bersama CLOUDFLARE_ACCOUNT_ID atau kosongkan keduanya")
+	}
+	a.ReviewKey, a.ReviewModel = r.or("AI_REVIEW_API_KEY", ""), r.or("AI_REVIEW_MODEL", "")
+	if (a.ReviewKey == "") != (a.ReviewModel == "") {
+		r.fail("AI_REVIEW_MODEL", "isi bersama AI_REVIEW_API_KEY atau kosongkan keduanya")
+	}
+	return a
+}
+
+// textService reads one service. It reports false when nothing is set, and complains when only part of it is.
+func (r *reader) textService(prefix string) (TextService, bool) {
+	s := TextService{BaseURL: r.or(prefix+"BASE_URL", ""), Key: r.or(prefix+"API_KEY", ""), Model: r.or(prefix+"MODEL", "")}
+	if s.BaseURL == "" && s.Key == "" && s.Model == "" {
+		return s, false
+	}
+	u, err := url.Parse(s.BaseURL)
+	if err != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || (u.Scheme != "https" && u.Hostname() != "127.0.0.1" && u.Hostname() != "localhost") {
+		r.fail(prefix+"BASE_URL", "harus alamat HTTPS tanpa kredensial")
+	}
+	if s.Key == "" || s.Model == "" {
+		r.fail(prefix+"MODEL", "isi bersama "+prefix+"API_KEY")
+	}
+	s.BaseURL = strings.TrimSuffix(s.BaseURL, "/") + "/"
+	s.Responses = r.oneOf(prefix+"PROTOCOL", "chat", "chat", "responses") == "responses"
+	s.TokenField = r.oneOf(prefix+"TOKEN_FIELD", "max_completion_tokens", "max_completion_tokens", "max_tokens")
+	s.Effort = r.oneOf(prefix+"EFFORT", "", "", "none", "minimal", "low", "medium", "high")
+	return s, true
 }
 
 func FromEnv() (Config, error) { return Load(os.Getenv) }

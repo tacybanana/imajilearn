@@ -1517,3 +1517,70 @@ select.input:hover:enabled {
     margin-left: auto;
   }
 }
+
+.recents {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.recents li {
+  border-bottom: 1px solid var(--line);
+}
+.recents a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 92px;
+  padding: 16px 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.recents a strong {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.recents a > svg {
+  flex-shrink: 0;
+}
+.recent-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 54px;
+  border-radius: 12px;
+  background: #f8e7dc;
+  color: #b64f38;
+}
+.lesson-open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #a4402b;
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .recents a:hover strong,
+  .lesson-open:hover {
+    color: #b64f38;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+@media (max-width: 1100px) {
+  .lesson-open {
+    margin-left: auto;
+  }
+}
+
+.welcome time + .btn {
+  margin-top: 24px;
+}

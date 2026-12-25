@@ -4,6 +4,8 @@ import { I18nProvider, IconContext, type IconSet } from "@imajilearn/ui";
 import { CheckIcon, CircleAlertIcon, CircleCheckIcon, EyeIcon, EyeOffIcon, InfoIcon, LockKeyholeIcon, RotateCwIcon, SearchIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import messages from "../locales/id.json";
+import { NotifyProvider } from "./notify";
+import { MediaJobs } from "./studio/media-jobs";
 
 const loadEnglish = () => import("../locales/en.json").then((file) => file.default);
 
@@ -23,7 +25,11 @@ const icons: IconSet = {
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <I18nProvider messages={messages} loadEnglish={loadEnglish}>
-      <IconContext value={icons}>{children}</IconContext>
+      <IconContext value={icons}>
+        <NotifyProvider>
+          <MediaJobs>{children}</MediaJobs>
+        </NotifyProvider>
+      </IconContext>
     </I18nProvider>
   );
 }

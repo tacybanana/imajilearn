@@ -14,6 +14,27 @@ func TestLoadDevelopmentDefaults(t *testing.T) {
 	}
 }
 
+func TestLoadAI(t *testing.T) {
+	base := map[string]string{"DATABASE_URL": "postgres://x", "AI": "live", "AI_TEXT_BASE_URL": "https://ai.example/v1", "AI_TEXT_API_KEY": "k", "AI_TEXT_MODEL": "m",
+		"AI_SONG_BASE_URL": "https://song.example/v1/", "AI_SONG_API_KEY": "s", "AI_SONG_MODEL": "lagu"}
+	c, err := Load(env(base))
+	if err != nil || c.AI.Text[""][0].BaseURL != "https://ai.example/v1/" || c.AI.Text["song"][0].Model != "lagu" || len(c.AI.Text) != 2 {
+		t.Fatalf("got %+v, %v", c.AI, err)
+	}
+	for _, change := range []map[string]string{{"AI_TEXT_MODEL": ""}, {"AI_TEXT_BASE_URL": "http://ai.example"}, {"AI_TEXT_BASE_URL": "https://a:b@ai.example"}, {"AI": "fixture", "APP_ENV": "production"}, {"CLOUDFLARE_API_TOKEN": "t"}} {
+		broken := map[string]string{}
+		for k, v := range base {
+			broken[k] = v
+		}
+		for k, v := range change {
+			broken[k] = v
+		}
+		if _, err := Load(env(broken)); err == nil {
+			t.Errorf("accepted %v", change)
+		}
+	}
+}
+
 func TestLoadProductionRejectsUnsafeOrigins(t *testing.T) {
 	_, err := Load(env(map[string]string{
 		"APP_ENV": "production", "SITE_ORIGIN": "http://a.id", "GURU_ORIGIN": "https://b.id/path", "SCHOOL_ORIGIN": "https://c.id",

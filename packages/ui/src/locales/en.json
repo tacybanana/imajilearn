@@ -116,5 +116,22 @@
   "error.CLASSROOM_NOT_FOUND": "Class not found.",
   "error.SCHEDULE_NOT_FOUND": "Schedule entry not found.",
   "error.STUDENT_NOT_FOUND": "Student not found.",
-  "error.STUDENT_LEFT": "The student is no longer enrolled in this class."
+  "error.STUDENT_LEFT": "The student is no longer enrolled in this class.",
+  "error.MATERIAL_NOT_FOUND": "Material not found.",
+  "error.MATERIAL_LIMIT": "You can keep up to 500 materials. Delete an old one first.",
+  "error.MATERIAL_ARCHIVED": "Restore this material first.",
+  "error.MATERIAL_UNREADABLE": "The text in this part can't be read. Choose another part or type the text.",
+  "error.MATERIAL_TOO_LONG": "You can use up to 40,000 characters of text at once. Choose fewer pages or sections.",
+  "error.PAGE_NOT_FOUND": "Page not found.",
+  "error.MEDIA_NOT_FOUND": "Media not found.",
+  "error.MEDIA_INTERRUPTED": "The work was interrupted. Try again.",
+  "error.AI_DAILY_LIMIT": "Today's AI limit has been reached. Try again tomorrow.",
+  "error.AI_OFF": "AI is not active in this app yet.",
+  "error.AI_ACCESS_DENIED": "The AI service can't be used right now. Contact the administrator.",
+  "error.AI_BUSY": "The AI service is busy. Try again later.",
+  "error.AI_UNAVAILABLE": "The AI service can't be reached. Try again later.",
+  "error.AI_REFUSED": "The AI service can't process this material.",
+  "error.AI_ANSWER_TOO_LONG": "The result is too long. Choose fewer sections.",
+  "error.AI_ANSWER_INVALID": "The AI result isn't usable yet. Try again.",
+  "error.AI_REQUEST_UNKNOWN": "The status of this request isn't certain. Contact the administrator before trying again."
 }

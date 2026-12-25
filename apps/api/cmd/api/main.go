@@ -9,12 +9,15 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
 	"time"
 
+	"github.com/tacybanana/imajilearn/apps/api/internal/ai"
 	"github.com/tacybanana/imajilearn/apps/api/internal/config"
 	"github.com/tacybanana/imajilearn/apps/api/internal/db"
 	"github.com/tacybanana/imajilearn/apps/api/internal/mail"
+	"github.com/tacybanana/imajilearn/apps/api/internal/pdf"
 	"github.com/tacybanana/imajilearn/apps/api/internal/server"
 )
 
@@ -32,7 +35,9 @@ func main() {
 	}
 }
 
-func run(ctx context.Context, command string) error {
+func run(parent context.Context, command string) error {
+	ctx, stop := context.WithCancel(parent)
+	defer stop()
 	if command == "openapi" {
 		out, err := server.Contract()
 		if err != nil {
@@ -57,11 +62,17 @@ func run(ctx context.Context, command string) error {
 		if cfg.ResendKey != "" {
 			sender = mail.NewResend(cfg.ResendKey, cfg.MailFrom)
 		}
-		s, err := server.New(cfg, server.Deps{Pool: pool, Mail: sender})
+		s, err := server.New(cfg, server.Deps{Pool: pool, Mail: sender, AI: ai.FromConfig(cfg.AI)})
 		if err != nil {
 			return err
 		}
-		return serve(ctx, cfg.Addr, s)
+		go pdf.Warm()
+		var background sync.WaitGroup
+		background.Go(func() { s.Studio.Run(ctx) })
+		err = serve(ctx, cfg.Addr, s)
+		stop()
+		background.Wait()
+		return err
 	case "migrate":
 		applied, err := db.Migrate(ctx, pool)
 		slog.Info("migrations", "applied", applied)
@@ -72,7 +83,7 @@ func run(ctx context.Context, command string) error {
 }
 
 func serve(ctx context.Context, addr string, h http.Handler) error {
-	srv := &http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: time.Minute, IdleTimeout: 2 * time.Minute}
+	srv := &http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 5 * time.Minute, IdleTimeout: 2 * time.Minute}
 	done := make(chan error, 1)
 	go func() {
 		<-ctx.Done()

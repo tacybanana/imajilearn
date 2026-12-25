@@ -111,3 +111,9 @@ func IsForeignKey(err error) bool {
 	var pg *pgconn.PgError
 	return errors.As(err, &pg) && pg.Code == "23503"
 }
+
+// IsInvalidText reports a value that does not have the form of its column type, such as a broken UUID.
+func IsInvalidText(err error) bool {
+	var e *pgconn.PgError
+	return errors.As(err, &e) && e.Code == "22P02"
+}

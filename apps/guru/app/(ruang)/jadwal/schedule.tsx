@@ -4,6 +4,7 @@ import { api, call, type Schemas } from "@imajilearn/api-client";
 import { SelectField, useI18n, useLoad } from "@imajilearn/ui";
 import { clock } from "@imajilearn/ui/official";
 import { ClockIcon, FolderCogIcon, NotebookPenIcon, PencilLineIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SessionSheet } from "../../classwork/session-sheet";
 import { loadSubjects, Problem, useToday } from "../../classwork/shell";
@@ -157,7 +158,7 @@ function Days({ slots, onEdit, onDelete, onStart }: DaysProps) {
                       <ClockIcon size={17} aria-hidden />
                       {clock(slot.start)}–{clock(slot.end)}
                     </p>
-                    <strong>{slot.subject}</strong>
+                    <Link href={`/buat-media?folder=${slot.subjectId}#materi`}>{slot.subject}</Link>
                     <span>
                       {t("class.class")} {slot.className}
                       {slot.classroomId && <small className="schedule-linked"> {t("class.linkedToAStudentRoster")}</small>}

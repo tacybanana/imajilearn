@@ -689,6 +689,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Semua materi guru, yang disematkan lebih dulu */
+        get: operations["listMaterials"];
+        put?: never;
+        /** Simpan materi dari PDF, TXT, atau teks */
+        post: operations["createMaterial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/materials/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Satu materi beserta teks dan babnya */
+        get: operations["getMaterial"];
+        /** Pindahkan, sematkan, atau arsipkan materi */
+        put: operations["updateMaterial"];
+        post?: never;
+        /** Hapus materi beserta medianya */
+        delete: operations["deleteMaterial"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/materials/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unduh file asli */
+        get: operations["downloadMaterial"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/materials/{id}/pages/{page}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gambar satu halaman PDF */
+        get: operations["previewMaterialPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -735,6 +806,75 @@ export interface paths {
         put?: never;
         /** Ganti kata sandi dan akhiri sesi lain */
         post: operations["changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Draf dan riwayat satu jenis media */
+        get: operations["listMedia"];
+        put?: never;
+        /** Siapkan draf untuk materi dan halaman yang dipilih */
+        post: operations["draftMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Isi media, atau kemajuannya selama dibuat */
+        get: operations["getMedia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media/{id}/generation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mulai membuat media. Permintaan ulang tidak membuatnya dua kali */
+        post: operations["generateMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media/{id}/pictures/{position}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gambar satu bagian */
+        get: operations["getMediaPicture"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1676,6 +1816,13 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        DraftInputBody1: {
+            /** @enum {string} */
+            kind: "reading" | "slides" | "visual" | "song";
+            /** Format: uuid */
+            materialId: string;
+            pages: number[];
+        };
         Error: {
             error: components["schemas"]["ErrorDetail"];
         };
@@ -1898,6 +2045,79 @@ export interface components {
             /** Format: uuid */
             studentId: string;
         };
+        Material: {
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            file: components["schemas"]["MaterialFile"];
+            /** Format: uuid */
+            id: string;
+            /** @description Jenis media yang sudah jadi */
+            media: string[];
+            /**
+             * Format: int64
+             * @description Jumlah halaman PDF, 0 untuk teks
+             */
+            pages: number;
+            pinned: boolean;
+            /**
+             * @description Alasan teks belum bisa dipakai sekaligus
+             * @enum {string}
+             */
+            problem: "" | "UNREADABLE" | "TOO_LONG" | "TOO_MANY_PAGES";
+            /** Format: uuid */
+            subjectId: string | null;
+            title: string;
+            /** Format: int64 */
+            version: number;
+        };
+        MaterialDetail: {
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            file: components["schemas"]["MaterialFile"];
+            /** Format: uuid */
+            id: string;
+            /** @description Jenis media yang sudah jadi */
+            media: string[];
+            /**
+             * Format: int64
+             * @description Jumlah halaman PDF, 0 untuk teks
+             */
+            pages: number;
+            pinned: boolean;
+            /**
+             * @description Alasan teks belum bisa dipakai sekaligus
+             * @enum {string}
+             */
+            problem: "" | "UNREADABLE" | "TOO_LONG" | "TOO_MANY_PAGES";
+            /** @description Bab atau kelompok halaman yang bisa dipilih */
+            sections: components["schemas"]["Section"][];
+            /** Format: uuid */
+            subjectId: string | null;
+            text: string;
+            title: string;
+            /** Format: int64 */
+            version: number;
+        };
+        MaterialFile: {
+            name: string;
+            /** Format: int64 */
+            size: number;
+            /** @enum {string} */
+            type: "application/pdf" | "text/plain";
+        };
+        MaterialList: {
+            items: components["schemas"]["Material"][];
+        };
+        MaterialUpdateInputBody: {
+            archived: boolean;
+            pinned: boolean;
+            /** Format: uuid */
+            subjectId: string | null;
+            /** Format: int64 */
+            version: number;
+        };
         Me: {
             email: string;
             googleLinked: boolean;
@@ -1914,6 +2134,88 @@ export interface components {
             school: string;
             /** @enum {string} */
             timezone: "Asia/Jakarta" | "Asia/Makassar" | "Asia/Jayapura";
+        };
+        Media: {
+            /** Format: int64 */
+            done: number;
+            /** Format: date-time */
+            generatedAt: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "reading" | "slides" | "visual" | "song";
+            /** @description Halaman PDF yang dipilih. Kosong berarti seluruh materi */
+            pages: number[];
+            problem: components["schemas"]["MediaProblem"];
+            source: components["schemas"]["MediaSource"];
+            /** @enum {string} */
+            status: "draft" | "queued" | "running" | "ready" | "failed";
+            title: string;
+            /**
+             * Format: int64
+             * @description 0 selama jumlahnya belum diketahui
+             */
+            total: number;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Menunggu layanan AI sebelum mencoba lagi */
+            waiting: boolean;
+        };
+        MediaCounts: {
+            /** Format: int64 */
+            drafts: number;
+            /** Format: int64 */
+            ready: number;
+        };
+        MediaDetail: {
+            /** Format: int64 */
+            done: number;
+            /** Format: date-time */
+            generatedAt: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "reading" | "slides" | "visual" | "song";
+            /** @description Halaman PDF yang dipilih. Kosong berarti seluruh materi */
+            pages: number[];
+            /** @description Urutan sama dengan bagian. Benar bila bagian itu punya gambar */
+            pictures: boolean[];
+            problem: components["schemas"]["MediaProblem"];
+            reading?: components["schemas"]["Reading"];
+            source: components["schemas"]["MediaSource"];
+            /** @enum {string} */
+            status: "draft" | "queued" | "running" | "ready" | "failed";
+            title: string;
+            /**
+             * Format: int64
+             * @description 0 selama jumlahnya belum diketahui
+             */
+            total: number;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Menunggu layanan AI sebelum mencoba lagi */
+            waiting: boolean;
+        };
+        MediaLibrary: {
+            counts: components["schemas"]["MediaCounts"];
+            items: components["schemas"]["Media"][];
+            /** Format: int64 */
+            page: number;
+            /** Format: int64 */
+            pages: number;
+        };
+        MediaProblem: {
+            code: string;
+            message: string;
+        };
+        MediaSource: {
+            /** @description Nama file, atau kosong untuk teks */
+            file: string;
+            /** Format: uuid */
+            id: string;
+            pdf: boolean;
+            subject: string;
+            title: string;
         };
         MemberList: {
             items: components["schemas"]["MemberView"][];
@@ -2161,6 +2463,24 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        Question: {
+            /** Format: int64 */
+            answerIndex: number;
+            explanation: string;
+            options: string[];
+            question: string;
+            /** Format: int64 */
+            sectionIndex: number;
+        };
+        Reading: {
+            quiz: components["schemas"]["Question"][];
+            sections: components["schemas"]["ReadingSection"][];
+            title: string;
+        };
+        ReadingSection: {
+            heading: string;
+            paragraphs: string[];
+        };
         RecapList: {
             items: components["schemas"]["StudentRecap"][];
         };
@@ -2272,6 +2592,15 @@ export interface components {
             reserved: number;
             /** Format: int64 */
             used: number;
+        };
+        Section: {
+            /** Format: int64 */
+            first: number;
+            /** Format: int64 */
+            last: number;
+            /** @description Kosong bila berupa kelompok halaman tanpa judul */
+            title: string;
+            tooLong: boolean;
         };
         SentInvitation: {
             emailed: boolean;
@@ -4385,6 +4714,243 @@ export interface operations {
             };
         };
     };
+    listMaterials: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialList"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createMaterial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                    /**
+                     * Format: uuid
+                     * @description Dibuat klien, sehingga kiriman ulang tidak menambah materi kedua
+                     */
+                    id: string;
+                    subjectId?: string;
+                    text?: string;
+                    title: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Material"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getMaterial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateMaterial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialUpdateInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Material"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteMaterial: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    downloadMaterial: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    "Content-Type"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    previewMaterialPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                page: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "Content-Type"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getMe: {
         parameters: {
             query?: never;
@@ -4495,6 +5061,170 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SignedIn"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listMedia: {
+        parameters: {
+            query: {
+                kind: "reading" | "slides" | "visual" | "song";
+                tab?: "all" | "drafts" | "ready";
+                materialId?: string;
+                q?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaLibrary"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    draftMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftInputBody1"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Media"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    generateMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Media"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getMediaPicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                position: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "Content-Type"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
             /** @description Error */

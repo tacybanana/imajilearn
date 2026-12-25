@@ -3,6 +3,7 @@
 import { useI18n } from "@imajilearn/ui";
 import { MaximizeIcon } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import "./projector.css";
 
 type Props = {
   children: ReactNode;

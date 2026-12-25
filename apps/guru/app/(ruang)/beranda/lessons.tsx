@@ -3,7 +3,7 @@
 import { api, call, type Schemas } from "@imajilearn/api-client";
 import { dayIn, useAccount, useI18n, useLoad } from "@imajilearn/ui";
 import { clock } from "@imajilearn/ui/official";
-import { CheckIcon, NotebookPenIcon, PlusIcon } from "lucide-react";
+import { ArrowRightIcon, CheckIcon, NotebookPenIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SessionSheet } from "../../classwork/session-sheet";
@@ -75,6 +75,10 @@ export function Lessons({ now }: { now: Date }) {
                       {t(recorded ? "home.viewEditLog" : "home.startClass")}
                     </button>
                   </div>
+                  <Link className="lesson-open" href={`/buat-media?folder=${slot.subjectId}#materi`} aria-label={t("home.openNamedMaterial", { subject: slot.subject, name: slot.className })}>
+                    {t("home.openMaterials")}
+                    <ArrowRightIcon size={17} aria-hidden />
+                  </Link>
                 </li>
               );
             })}

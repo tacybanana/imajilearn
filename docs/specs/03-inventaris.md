@@ -17,7 +17,7 @@ Dibaca dari source lama tanpa mengubahnya. **Nyata** berarti ada penyimpanan ser
 | Arsip XLSX dan JSON | Admin | Nyata | Bangun ulang | Hak unduh dalam masa unduh | T-05 |
 | Kelas pribadi, buku nilai, presensi, jurnal | Guru | Nyata | Bangun ulang | Tetap milik guru | T-06 |
 | Ruang Kelas dan portal siswa | Guru, siswa | Nyata | Bangun ulang | Sesi siswa terpisah | T-06b |
-| Modul Ajar, media, LKPD, ujian | Guru | Nyata | Bangun ulang | Satu dokumen berjenis menggantikan tabel yang tumpang tindih | T-07 |
+| Modul Ajar, media, LKPD, ujian | Guru | Nyata | Bangun ulang | Satu tabel media menggantikan tabel per jenis | T-07a sampai T-07e |
 | Supervisi, laporan, pustaka | Staf | Nyata | Bangun ulang | Salinan beku dan batas agregat | T-08 |
 | Operasional Super Admin | Super Admin | Nyata | Bangun ulang | Batas numerik dan pendapatan nyata | T-09 |
 | Halaman Super Admin lain | Super Admin | Contoh | Tinggalkan | Hanya tersimpan di browser | - |
@@ -46,6 +46,7 @@ Dibaca dari source lama tanpa mengubahnya. **Nyata** berarti ada penyimpanan ser
 | `/masuk`, `/beranda` | Sama | Halaman Guru |
 | `/gabung#undangan=...` | Sama di app Sekolah dan Guru | Bagian setelah tanda pagar tidak terkirim ke server. Undangan lama harus dikirim ulang setelah pindah karena format tokennya berbeda |
 | `/landing`, `/verifikasi-email` di app Sekolah | `/`, `/daftar/cek-email` | Pengalihan sementara di `next.config.ts` |
+| `/buat-media`, `/materi/:id`, `/materi/:id/reading`, `/bacaan` | Sama | `?hasil=` kini memuat ID media. ID salinan bagian materi lama perlu dipetakan saat migrasi data |
 | `/app/`, `/app/beranda` | Sama | Scope PWA |
 | `/api/v1/auth/google/callback` | Sama | Callback OAuth web |
 | `/app/api/v1/auth/google/pwa/callback` | Sama lewat reverse proxy | Callback OAuth PWA |
