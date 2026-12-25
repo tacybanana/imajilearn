@@ -1,0 +1,266 @@
+// Package apitest drives the real HTTP handler against an isolated database.
+package apitest
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/cookiejar"
+	"net/http/httptest"
+	"net/url"
+	"regexp"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/tacybanana/imajilearn/apps/api/internal/config"
+	"github.com/tacybanana/imajilearn/apps/api/internal/mail"
+	"github.com/tacybanana/imajilearn/apps/api/internal/server"
+	"github.com/tacybanana/imajilearn/apps/api/internal/testdb"
+)
+
+const Password = "kata-sandi-uji"
+
+type App struct {
+	T      testing.TB
+	URL    string
+	Pool   *pgxpool.Pool
+	Mail   *mail.Memory
+	Config config.Config
+}
+
+// New starts the API. Configure functions run before start-up.
+func New(t testing.TB, configure ...func(*config.Config)) *App {
+	t.Helper()
+	cfg := config.Contract()
+	cfg.SimulatePayments = true
+	for _, f := range configure {
+		f(&cfg)
+	}
+	app := &App{T: t, Pool: testdb.New(t), Mail: &mail.Memory{}, Config: cfg}
+	s, err := server.New(cfg, server.Deps{Pool: app.Pool, Mail: app.Mail})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ts := httptest.NewServer(s)
+	t.Cleanup(ts.Close)
+	app.URL = ts.URL
+	return app
+}
+
+// Exec runs SQL to arrange state that the API does not expose, such as an expired link.
+func (a *App) Exec(sql string, args ...any) {
+	a.T.Helper()
+	if _, err := a.Pool.Exec(context.Background(), sql, args...); err != nil {
+		a.T.Fatal(err)
+	}
+}
+
+func (a *App) Count(sql string, args ...any) (n int) {
+	a.T.Helper()
+	if err := a.Pool.QueryRow(context.Background(), sql, args...).Scan(&n); err != nil {
+		a.T.Fatal(err)
+	}
+	return n
+}
+
+// Client is one browser with its own cookies.
+type Client struct {
+	app    *App
+	http   *http.Client
+	Origin string
+	Email  string
+	ID     string
+}
+
+func (a *App) Client(origin string) *Client {
+	jar, _ := cookiejar.New(nil)
+	return &Client{app: a, Origin: origin, http: &http.Client{Jar: jar, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
+}
+
+func (a *App) Guru() *Client   { return a.Client(a.Config.GuruOrigin) }
+func (a *App) School() *Client { return a.Client(a.Config.SchoolOrigin) }
+
+// On returns the same browser visiting another app.
+func (c *Client) On(origin string) *Client {
+	d := *c
+	d.Origin = origin
+	return &d
+}
+
+type Response struct {
+	Status int
+	Header http.Header
+	Raw    []byte
+	t      testing.TB
+	call   string
+}
+
+// Do sends a request below /api/v1. body may be nil or any JSON value.
+func (c *Client) Do(method, path string, body any) *Response {
+	c.app.T.Helper()
+	r, err := c.Try(method, path, body)
+	if err != nil {
+		c.app.T.Fatal(err)
+	}
+	return r
+}
+
+// Try is Do without failing the test, for use in other goroutines.
+func (c *Client) Try(method, path string, body any) (*Response, error) {
+	var reader io.Reader
+	if body != nil {
+		b, err := json.Marshal(body)
+		if err != nil {
+			return nil, err
+		}
+		reader = bytes.NewReader(b)
+	}
+	req, err := http.NewRequest(method, c.app.URL+"/api/v1"+path, reader)
+	if err != nil {
+		return nil, err
+	}
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+	req.Header.Set("Origin", c.Origin)
+	res, err := c.http.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer res.Body.Close()
+	raw, err := io.ReadAll(res.Body)
+	return &Response{Status: res.StatusCode, Header: res.Header, Raw: raw, t: c.app.T, call: method + " " + path}, err
+}
+
+func (c *Client) Get(path string) *Response { c.app.T.Helper(); return c.Do("GET", path, nil) }
+func (c *Client) Post(path string, body any) *Response {
+	c.app.T.Helper()
+	return c.Do("POST", path, body)
+}
+
+// OK fails unless the status is 2xx.
+func (r *Response) OK() *Response {
+	r.t.Helper()
+	if r.Status < 200 || r.Status > 299 {
+		r.t.Fatalf("%s: got %d %s", r.call, r.Status, r.Raw)
+	}
+	return r
+}
+
+// Fails checks the status and error code of a refusal.
+func (r *Response) Fails(status int, code string) *Response {
+	r.t.Helper()
+	if r.Status != status || r.Str("error.code") != code {
+		r.t.Fatalf("%s: got %d %s, want %d %s", r.call, r.Status, r.Raw, status, code)
+	}
+	return r
+}
+
+// At reads a value by dotted path, with numbers as array indexes. Missing values are nil.
+func (r *Response) At(path string) any {
+	var v any
+	if json.Unmarshal(r.Raw, &v) != nil {
+		return nil
+	}
+	if path == "" {
+		return v
+	}
+	for _, key := range strings.Split(path, ".") {
+		switch x := v.(type) {
+		case map[string]any:
+			v = x[key]
+		case []any:
+			i, err := strconv.Atoi(key)
+			if err != nil || i >= len(x) {
+				return nil
+			}
+			v = x[i]
+		default:
+			return nil
+		}
+	}
+	return v
+}
+
+func (r *Response) Str(path string) string {
+	if v := r.At(path); v != nil {
+		return fmt.Sprint(v)
+	}
+	return ""
+}
+
+func (r *Response) Len(path string) int {
+	v, _ := r.At(path).([]any)
+	return len(v)
+}
+
+// Is compares the text form of a value.
+func (r *Response) Is(path string, want any) *Response {
+	r.t.Helper()
+	if got := r.Str(path); got != fmt.Sprint(want) {
+		r.t.Fatalf("%s: %s = %q, want %q in %s", r.call, path, got, fmt.Sprint(want), r.Raw)
+	}
+	return r
+}
+
+var linkPattern = regexp.MustCompile(`https?://\S+`)
+
+// Link returns the single link in the only captured message to email.
+func (a *App) Link(email string) *url.URL {
+	a.T.Helper()
+	var found []string
+	for _, m := range a.Mail.Take() {
+		if m.To == email {
+			found = append(found, linkPattern.FindString(m.Text))
+		}
+	}
+	if len(found) != 1 {
+		a.T.Fatalf("expected one message to %s, got %d", email, len(found))
+	}
+	u, err := url.Parse(found[0])
+	if err != nil {
+		a.T.Fatal(err)
+	}
+	return u
+}
+
+func Token(u *url.URL) string { return strings.TrimPrefix(u.Fragment, "token=") }
+
+// SignUp registers and verifies an account, and returns its signed-in browser.
+func (a *App) SignUp(name, email string) *Client {
+	a.T.Helper()
+	c := a.Guru()
+	c.Post("/auth/register", map[string]any{"name": name, "email": email, "password": Password}).OK()
+	c.Post("/auth/verification", map[string]any{"token": Token(a.Link(email))}).OK()
+	c.Email, c.ID = email, c.Get("/me").OK().Str("id")
+	return c
+}
+
+func SchoolBody(name, npsn string) map[string]any {
+	return map[string]any{"name": name, "npsn": npsn, "timezone": "Asia/Jakarta", "academicYear": 2026, "semester": 1, "consentVersion": "2.0"}
+}
+
+// PaidSchool signs up an admin whose school has an active simulated plan.
+func (a *App) PaidSchool(name, email string) *Client {
+	a.T.Helper()
+	c := a.SignUp("Admin "+name, email)
+	c.Post("/schools", SchoolBody(name, "")).OK()
+	c.Post("/invoices/"+c.Post("/school/plan/invoices", nil).OK().Str("id")+"/simulated-payment", nil).OK()
+	return c
+}
+
+// Join signs up a person and brings them into the admin's school through an invitation.
+func (a *App) Join(admin *Client, name, email, role string) *Client {
+	a.T.Helper()
+	link := admin.Post("/school/invitations", map[string]any{"email": email, "role": role, "sendEmail": false}).OK().Str("link")
+	_, token, _ := strings.Cut(link, "#undangan=")
+	c := a.SignUp(name, email)
+	c.Post("/invitations/claim", map[string]any{"token": token, "consentVersion": "2.0"}).OK()
+	return c
+}

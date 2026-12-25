@@ -1,0 +1,25 @@
+{
+  "name": "@imajilearn/school",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3102",
+    "build": "next build",
+    "start": "next start -p 3102",
+    "typecheck": "next typegen && tsc -p ."
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@fontsource-variable/inter-tight": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.1",
+    "@fontsource/ibm-plex-sans": "5.3.1",
+    "@imajilearn/api-client": "*",
+    "@imajilearn/ui": "*",
+    "@paper-design/shaders-react": "0.0.84",
+    "@phosphor-icons/react": "2.1.10",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
