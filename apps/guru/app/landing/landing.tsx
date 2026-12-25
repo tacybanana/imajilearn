@@ -1,6 +1,7 @@
 "use client";
 
 import { useI18n } from "@imajilearn/ui";
+import { SmoothScroll } from "@imajilearn/ui/smooth-scroll";
 import { CircleHelpIcon, CompassIcon, CreditCardIcon, LogInIcon, RouteIcon, ShapesIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -10,7 +11,6 @@ import { InstallCard } from "./install-card";
 import { PhoneTrio, Privacy, Stories } from "./stories";
 import { Capabilities, ClosingCall, Details, Faq, Footer, FormatDetails, Surfaces, Topics, Workflow } from "./sections";
 import { Showcase } from "./showcase";
-import { useSmoothScroll } from "./smooth-scroll";
 import "./landing.css";
 
 const chapters = [
@@ -22,9 +22,9 @@ const chapters = [
 export function Landing() {
   const { t } = useI18n();
   const [paused, setPaused] = useState(false);
-  useSmoothScroll();
   return (
     <div className="landing" id="awal">
+      <SmoothScroll offset={-100} />
       <a className="skip-link" href="#main">
         {t("skip")}
       </a>

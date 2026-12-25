@@ -18,6 +18,7 @@
 | ADR-12 | Tampilan mengikuti produk lama; hanya kode dan logic yang ditulis ulang | Keputusan pemilik produk. Menggantikan desain baru di PR 2, 3, dan 4 |
 | ADR-13 | `packages/ui/src/base.css` memuat gaya Sekolah lama sebagai dasar, lalu `guru.css` menimpa dengan nilai Guru | Satu komponen melayani dua tampilan tanpa cabang di TSX |
 | ADR-14 | Gulir halus landing memakai Lenis dan berhenti saat `prefers-reduced-motion` aktif | Permintaan pemilik produk. Source lama tidak memuat Lenis |
+| ADR-15 | Adegan 3D landing Sekolah memakai WebGL2 langsung dengan titik dari `gl_VertexID` | Tiga adegan cukup dengan satu berkas; pustaka 3D menambah ratusan KB untuk landing |
 
 ## Pelajaran
 
@@ -30,4 +31,4 @@
 
 ### Akun
 
-T-01 sampai T-04b menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-04c, lalu T-05.
+T-01 sampai T-04c menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-05. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.

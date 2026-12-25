@@ -31,16 +31,36 @@ async function register(page, name, email, nameLabel = "Nama lengkap") {
   await page.getByRole("button", { name: "Konfirmasi email" }).click();
 }
 
-test("landing fits every viewport and the demo reports a clash", async () => {
+test("the landing works on every screen, keeps its theme, and answers questions", async () => {
   for (const [name, viewport] of Object.entries(viewports)) {
     const page = await open(viewport);
+    const problems = [];
+    page.on("console", (message) => message.type() === "error" && problems.push(message.text()));
     await page.goto(school);
+    await page.getByRole("heading", { name: "Satu platform untuk semua jenjang sekolah" }).waitFor();
     await inspect(page, `sekolah-landing-${name}`);
-    await page.getByText("Pak Yusuf juga mengajar kelas 4A").waitFor();
-    await page.getByRole("button", { name: "Bu Ratna" }).click();
-    await page.getByText("Pak Yusuf juga mengajar kelas 4A").waitFor({ state: "detached" });
-    await page.getByRole("heading", { name: "Dari bel masuk" }).scrollIntoViewIfNeeded();
-    await inspect(page, `sekolah-hari-${name}`);
+
+    await page.getByRole("button", { name: "Mode Terang" }).click();
+    await page.reload();
+    await page.getByRole("button", { name: "Mode Gelap" }).waitFor();
+    await inspect(page, `sekolah-landing-terang-${name}`);
+
+    await page.getByRole("tab", { name: "MI Anggrek" }).click();
+    await page.getByRole("tabpanel").getByText("kelas pribadi yang terbuka untuk sekolah").waitFor();
+    await page.getByRole("searchbox", { name: "Cari pertanyaan" }).fill("dapodik");
+    await page.getByText("1 pertanyaan", { exact: true }).waitFor();
+    await page.getByText("Apakah ImajiLearn menggantikan Dapodik dan ARKAS?").click();
+    await page.getByText("Pelaporan resmi tetap melalui Dapodik").waitFor();
+
+    const menu = page.getByRole("button", { name: "Buka menu" });
+    if (await menu.isVisible()) {
+      await menu.click();
+      await page.locator("#landing-menu").getByRole("link", { name: "Harga" }).click();
+      await page.locator("#landing-menu").waitFor({ state: "hidden" });
+      await page.waitForURL(`${school}/#harga`);
+    }
+    // A shader that fails to compile only shows up here, because the page falls back to its gradient.
+    assert.deepEqual(problems, []);
     await page.context().close();
   }
 });
@@ -48,7 +68,7 @@ test("landing fits every viewport and the demo reports a clash", async () => {
 test("a school pays, invites a teacher, and the teacher joins from another device", async () => {
   const admin = await open();
   await admin.goto(school);
-  await admin.getByRole("link", { name: "Daftarkan sekolah" }).first().click();
+  await admin.getByRole("link", { name: "Daftarkan Sekolah" }).first().click();
   await register(admin, "Kepala Uji", "kepala@example.test");
   await admin.waitForURL(`${school}/baru`);
   await admin.getByLabel("Nama sekolah").fill("SD Uji Merdeka");

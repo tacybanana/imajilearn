@@ -9,6 +9,9 @@
     "typecheck": "next typegen && tsc -p ."
   },
   "dependencies": {
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@fontsource-variable/inter-tight": "5.3.1",
     "@fontsource/ibm-plex-mono": "5.3.1",
     "@fontsource/ibm-plex-sans": "5.3.1",
     "@imajilearn/api-client": "*",
