@@ -12,6 +12,15 @@ export const calendarDate = (day: string) => new Date(`${day}T00:00:00Z`).toLoca
 /** 25 Des */
 export const shortDate = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", timeZone: "UTC" });
 
+type DayStyle = Intl.DateTimeFormatOptions;
+
+/** A calendar day or month in the language of the screen: 25 Des 2026, or Desember 2026 with { month: "long", year: "numeric" }. */
+export const dayText = (day: string, lang: string, style: DayStyle = { day: "numeric", month: "short", year: "numeric" }) =>
+  new Date(day.length === 7 ? `${day}-01` : day).toLocaleDateString(lang === "en" ? "en" : locale, { ...style, timeZone: "UTC" });
+
+/** Today in a time zone as YYYY-MM-DD. */
+export const dayIn = (timeZone: string, now = new Date()) => now.toLocaleDateString("sv-SE", { timeZone });
+
 /** Today on this device as YYYY-MM-DD, for the default of a date input. */
 export const localDay = () => new Date().toLocaleDateString("sv-SE");
 

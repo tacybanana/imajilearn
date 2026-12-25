@@ -1,7 +1,6 @@
 package official
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -10,13 +9,12 @@ import (
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/jackc/pgx/v5"
-	"github.com/xuri/excelize/v2"
 
 	"github.com/tacybanana/imajilearn/apps/api/internal/db"
+	"github.com/tacybanana/imajilearn/apps/api/internal/httpx"
 	"github.com/tacybanana/imajilearn/apps/api/internal/schools"
+	"github.com/tacybanana/imajilearn/apps/api/internal/xlsx"
 )
-
-const xlsxType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 type archivedMark struct {
 	Day        string `json:"day"`
@@ -86,8 +84,6 @@ func collectArchive(ctx context.Context, q db.Q, m schools.Member) (a archive, e
 }
 
 func (a archive) workbook() ([]byte, error) {
-	f := excelize.NewFile()
-	defer f.Close()
 	states := map[string]string{"H": "Hadir", "S": "Sakit", "I": "Izin", "A": "Alpa"}
 	classes := [][]any{{"Tahun ajaran", "Kelas", "Guru kelas"}}
 	roster := [][]any{{"Tahun ajaran", "Kelas", "Nama siswa", "Nomor absen", "Status"}}
@@ -122,66 +118,30 @@ func (a archive) workbook() ([]byte, error) {
 			notes = append(notes, []any{year, c.Name, j.Day, j.Title, j.Note, j.RecordedBy})
 		}
 	}
-	for i, sheet := range []struct {
-		name string
-		rows [][]any
-	}{{"Kelas", classes}, {"Siswa", roster}, {"Nilai", scores}, {"Presensi", presence}, {"Jurnal", notes}} {
-		if i == 0 {
-			if err := f.SetSheetName("Sheet1", sheet.name); err != nil {
-				return nil, err
-			}
-		} else if _, err := f.NewSheet(sheet.name); err != nil {
-			return nil, err
-		}
-		w, err := f.NewStreamWriter(sheet.name)
-		if err != nil {
-			return nil, err
-		}
-		if err := w.SetColWidth(1, len(sheet.rows[0]), 20); err != nil {
-			return nil, err
-		}
-		// Strings are written as text cells, so a name that starts with "=" never becomes a formula.
-		for n, row := range sheet.rows {
-			if err := w.SetRow(fmt.Sprintf("A%d", n+1), row); err != nil {
-				return nil, err
-			}
-		}
-		if err := w.Flush(); err != nil {
-			return nil, err
-		}
-	}
-	var out bytes.Buffer
-	err := f.Write(&out)
-	return out.Bytes(), err
+	return xlsx.Write([]xlsx.Sheet{{Name: "Kelas", Rows: classes}, {Name: "Siswa", Rows: roster}, {Name: "Nilai", Rows: scores}, {Name: "Presensi", Rows: presence}, {Name: "Jurnal", Rows: notes}})
 }
 
 func (s *Service) registerArchive() {
 	type archiveInput struct {
 		Format string `query:"format" enum:"json,xlsx" default:"xlsx"`
 	}
-	type file struct {
-		Type        string `header:"Content-Type"`
-		Disposition string `header:"Content-Disposition"`
-		Body        []byte
-	}
 	huma.Register(s.api, s.sch.Op("downloadArchive", http.MethodGet, "/school/archive", "Unduh arsip kelas resmi, juga selama masa unduh", schools.Archive),
-		func(ctx context.Context, in *archiveInput) (*file, error) {
-			var out *file
+		func(ctx context.Context, in *archiveInput) (*httpx.File, error) {
+			var out *httpx.File
 			err := s.sch.Share(ctx, schools.Archive, func(tx pgx.Tx, m schools.Member) error {
 				a, err := collectArchive(ctx, tx, m)
 				if err != nil {
 					return err
 				}
-				out = &file{Type: "application/json; charset=utf-8", Disposition: fmt.Sprintf(`attachment; filename="Arsip_Sekolah_%s.%s"`, a.ExportedAt.Format(time.DateOnly), in.Format)}
-				if in.Format == "xlsx" {
-					out.Type = xlsxType
-					out.Body, err = a.workbook()
-				} else {
-					out.Body, err = json.Marshal(a)
+				contentType, render := xlsx.Type, a.workbook
+				if in.Format == "json" {
+					contentType, render = "application/json; charset=utf-8", func() ([]byte, error) { return json.Marshal(a) }
 				}
+				body, err := render()
 				if err != nil {
 					return err
 				}
+				out = httpx.Attachment(fmt.Sprintf("Arsip_Sekolah_%s.%s", a.ExportedAt.Format(time.DateOnly), in.Format), contentType, body)
 				return schools.Log(ctx, tx, m, "archive.downloaded", nil)
 			})
 			return out, err

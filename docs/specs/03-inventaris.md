@@ -16,7 +16,7 @@ Dibaca dari source lama tanpa mengubahnya. **Nyata** berarti ada penyimpanan ser
 | Kelas resmi, jadwal, kartu, QR | Staf | Nyata, belum masuk Git | Bangun ulang | Data resmi dinormalkan ke tabel | T-05 |
 | Arsip XLSX dan JSON | Admin | Nyata | Bangun ulang | Hak unduh dalam masa unduh | T-05 |
 | Kelas pribadi, buku nilai, presensi, jurnal | Guru | Nyata | Bangun ulang | Tetap milik guru | T-06 |
-| Ruang Kelas dan portal siswa | Guru, siswa | Nyata | Bangun ulang | Sesi siswa terpisah | T-06 |
+| Ruang Kelas dan portal siswa | Guru, siswa | Nyata | Bangun ulang | Sesi siswa terpisah | T-06b |
 | Modul Ajar, media, LKPD, ujian | Guru | Nyata | Bangun ulang | Satu dokumen berjenis menggantikan tabel yang tumpang tindih | T-07 |
 | Supervisi, laporan, pustaka | Staf | Nyata | Bangun ulang | Salinan beku dan batas agregat | T-08 |
 | Operasional Super Admin | Super Admin | Nyata | Bangun ulang | Batas numerik dan pendapatan nyata | T-09 |

@@ -60,6 +60,10 @@ func open(ctx context.Context, name string) (*pgxpool.Pool, error) {
 		return nil, err
 	}
 	u.Path = "/" + name
+	// Packages run in parallel against one small cluster, so no single test may take many connections.
+	q := u.Query()
+	q.Set("pool_max_conns", "6")
+	u.RawQuery = q.Encode()
 	return db.Open(ctx, u.String())
 }
 

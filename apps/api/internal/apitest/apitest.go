@@ -262,6 +262,14 @@ func (a *App) PaidSchool(name, email string) *Client {
 	return c
 }
 
+// PaidGuru signs up a teacher with an active simulated Paket Guru.
+func (a *App) PaidGuru(name, email string) *Client {
+	a.T.Helper()
+	c := a.SignUp(name, email)
+	c.Post("/invoices/"+c.Post("/plan/invoices", nil).OK().Str("id")+"/simulated-payment", nil).OK()
+	return c
+}
+
 // Join signs up a person and brings them into the admin's school through an invitation.
 func (a *App) Join(admin *Client, name, email, role string) *Client {
 	a.T.Helper()

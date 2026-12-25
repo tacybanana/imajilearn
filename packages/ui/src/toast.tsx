@@ -1,22 +1,41 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "./i18n";
 import { Icon } from "./icons";
 
-/** Short confirmation that leaves by itself after five seconds. Errors belong next to the form instead. */
-export function Toast({ children, art, onDone }: { children: ReactNode; art?: ReactNode; onDone: () => void }) {
+type ToastProps = { children: ReactNode; tone?: "success" | "delete" | "error"; art?: ReactNode; onDone: () => void };
+
+/** Short confirmation that leaves by itself, unless someone is reading it. A popover, so an open dialog does not cover it. */
+export function Toast({ children, tone = "success", art, onDone }: ToastProps) {
   const { t } = useI18n();
+  const ref = useRef<HTMLDivElement>(null);
+  const [held, setHeld] = useState(false);
   const done = useRef(onDone);
   useEffect(() => {
     done.current = onDone;
   });
   useEffect(() => {
-    const timer = setTimeout(() => done.current(), 5000);
+    ref.current?.showPopover();
+  }, []);
+  useEffect(() => {
+    if (held) return;
+    const timer = setTimeout(() => done.current(), tone === "error" ? 8000 : 5000);
     return () => clearTimeout(timer);
-  }, [children]);
+  }, [held, tone]);
+  const hold = () => setHeld(true);
+  const release = () => setHeld(false);
   return (
-    <div className="toast" role="status">
+    <div
+      ref={ref}
+      popover="manual"
+      className={`toast toast-${tone}`}
+      role={tone === "error" ? "alert" : "status"}
+      onMouseEnter={hold}
+      onMouseLeave={release}
+      onFocus={hold}
+      onBlur={release}
+    >
       <span className="toast-art" aria-hidden>
         {art ?? <Icon name="success" />}
       </span>

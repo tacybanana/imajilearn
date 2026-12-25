@@ -221,6 +221,354 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/classrooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kelas pribadi guru */
+        get: operations["listClassrooms"];
+        put?: never;
+        /** Buat kelas pribadi */
+        post: operations["createClassroom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kelas pribadi beserta siswanya */
+        get: operations["getClassroom"];
+        /** Ubah nama atau tingkat kelas */
+        put: operations["updateClassroom"];
+        post?: never;
+        /** Hapus kelas beserta siswa, nilai, absensi, dan catatannya */
+        delete: operations["deleteClassroom"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rekap absensi per bulan atau semester */
+        get: operations["getAttendanceSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/attendance/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Absensi kelas pada satu tanggal */
+        get: operations["getAttendanceSheet"];
+        /** Simpan absensi satu tanggal */
+        put: operations["saveAttendanceSheet"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/gradebooks/{semester}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Semua buku nilai satu kelas dalam satu semester */
+        get: operations["listGradebooks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/gradebooks/{semester}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Excel semua mapel satu kelas */
+        get: operations["exportClassroom"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/gradebooks/{semester}/{subjectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Buku nilai satu mapel */
+        get: operations["getGradebook"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/gradebooks/{semester}/{subjectId}/assessments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tambah kolom penilaian */
+        post: operations["createGradeColumn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/gradebooks/{semester}/{subjectId}/assessments/{assessmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ubah kolom penilaian. Jenisnya tetap */
+        put: operations["updateGradeColumn"];
+        post?: never;
+        /** Hapus kolom beserta nilainya */
+        delete: operations["deleteGradeColumn"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/gradebooks/{semester}/{subjectId}/assessments/{assessmentId}/scores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Simpan nilai satu kolom */
+        put: operations["saveScores"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/gradebooks/{semester}/{subjectId}/descriptions/{studentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Tulis sendiri deskripsi capaian siswa */
+        put: operations["updateScoreDescription"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/gradebooks/{semester}/{subjectId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Excel satu mapel */
+        get: operations["exportGradebook"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/gradebooks/{semester}/{subjectId}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hitung nilai yang sedang diketik tanpa menyimpannya */
+        post: operations["previewGrades"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/gradebooks/{semester}/{subjectId}/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ubah KKTP, bobot, pengayaan, dan batas remedial */
+        put: operations["updateGradeSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Catatan siswa, terbaru dulu, paling banyak 200 */
+        get: operations["listStudentNotes"];
+        put?: never;
+        /** Tambah catatan siswa */
+        post: operations["createStudentNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/notes/recap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Perkembangan P5 dan catatan terbaru per siswa */
+        get: operations["getNoteRecap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/notes/{noteId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ubah catatan siswa */
+        put: operations["updateStudentNote"];
+        post?: never;
+        /** Hapus catatan siswa */
+        delete: operations["deleteStudentNote"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/roll-numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Tukar No. absen sekaligus */
+        put: operations["renumberStudents"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tambah atau impor siswa */
+        post: operations["addStudents"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/students/{studentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ubah siswa atau tandai keluar */
+        put: operations["updateStudent"];
+        post?: never;
+        /** Hapus siswa yang belum punya catatan apa pun */
+        delete: operations["deleteStudent"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -284,6 +632,58 @@ export interface paths {
         /** Tandai tagihan simulasi sebagai dibayar */
         post: operations["simulatePayment"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/journal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Jurnal mengajar satu bulan */
+        get: operations["getJournal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/journal/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Excel jurnal mengajar satu bulan */
+        get: operations["exportJournal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/journal/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ubah jurnal yang sudah ada */
+        put: operations["updateTeachingLog"];
+        post?: never;
+        /** Hapus jurnal. Absensinya tetap ada */
+        delete: operations["deleteTeachingLog"];
         options?: never;
         head?: never;
         patch?: never;
@@ -369,6 +769,76 @@ export interface paths {
         put?: never;
         /** Buat tagihan Paket Guru */
         post: operations["checkoutPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Jadwal mengajar pribadi satu semester */
+        get: operations["getSchedule"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedule/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tambah jadwal */
+        post: operations["createSlot"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedule/slots/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ubah jadwal atau tautan kelasnya */
+        put: operations["updateSlot"];
+        post?: never;
+        /** Hapus jadwal yang belum punya jurnal */
+        delete: operations["deleteSlot"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedule/slots/{id}/sessions/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Jurnal dan absensi untuk satu jam mengajar */
+        get: operations["getSession"];
+        /** Simpan jurnal dan absensi sekaligus */
+        put: operations["saveSession"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -860,23 +1330,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/subjects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mapel milik guru */
+        get: operations["listSubjects"];
+        put?: never;
+        /** Tambah mapel */
+        post: operations["createSubject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subjects/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ganti nama mapel */
+        put: operations["renameSubject"];
+        post?: never;
+        /** Hapus mapel yang belum dipakai */
+        delete: operations["deleteSubject"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Assessment: {
+            /** Format: date */
+            day: string;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "FORMATIF" | "TUGAS_LKPD" | "SUMATIF_LM" | "PTS" | "PAS";
+            /** Format: int64 */
+            maxScore: number;
+            objective: string;
+            title: string;
+            /** Format: int64 */
+            version: number;
+        };
         AssessmentBody: {
             /** Format: date */
             day: string;
             scores: components["schemas"]["OfficialScore"][];
             title: string;
         };
+        AssessmentCreateInputBody: {
+            /** Format: date */
+            day: string;
+            /**
+             * Format: uuid
+             * @description Dibuat klien, sehingga kiriman ulang tidak menambah kolom kedua
+             */
+            id: string;
+            /** @enum {string} */
+            kind: "FORMATIF" | "TUGAS_LKPD" | "SUMATIF_LM" | "PTS" | "PAS";
+            /** Format: int64 */
+            maxScore: number;
+            objective: string;
+            title: string;
+        };
         AssessmentList: {
             items: components["schemas"]["OfficialAssessment"][];
+        };
+        AssessmentStats: {
+            /** Format: uuid */
+            assessmentId: string;
+            /** Format: int64 */
+            count: number;
+            /** Format: double */
+            deviation: number | null;
+            /** Format: int64 */
+            enrichment: number;
+            /** Format: double */
+            max: number | null;
+            /** Format: double */
+            mean: number | null;
+            /** Format: double */
+            min: number | null;
+            /** Format: double */
+            passRate: number | null;
+            /**
+             * Format: int64
+             * @description Termasuk pengayaan
+             */
+            passed: number;
+            /** Format: int64 */
+            remedial: number;
         };
         AssessmentUpdateInputBody: {
             /** Format: date */
             day: string;
             scores: components["schemas"]["OfficialScore"][];
+            title: string;
+            /** Format: int64 */
+            version: number;
+        };
+        AssessmentUpdateInputBody1: {
+            /** Format: date */
+            day: string;
+            /** @enum {string} */
+            kind: "FORMATIF" | "TUGAS_LKPD" | "SUMATIF_LM" | "PTS" | "PAS";
+            /** Format: int64 */
+            maxScore: number;
+            objective: string;
             title: string;
             /** Format: int64 */
             version: number;
@@ -933,10 +1505,54 @@ export interface components {
             /** Format: uuid */
             studentId: string;
         };
+        AttendanceRow: {
+            /** Format: int64 */
+            A: number;
+            /** Format: int64 */
+            H: number;
+            /** Format: int64 */
+            I: number;
+            /** Format: int64 */
+            S: number;
+            /** Format: int64 */
+            days: number;
+            /** Format: double */
+            presentRate: number | null;
+            /** Format: uuid */
+            studentId: string;
+        };
         AttendanceSession: {
             /** Format: date-time */
             expiresAt: string;
             token: string;
+        };
+        AttendanceSummary: {
+            attention: components["schemas"]["Attention"][];
+            /**
+             * Format: double
+             * @description Rata-rata persen hadir per siswa
+             */
+            averageRate: number | null;
+            /** Format: date */
+            from: string;
+            /** Format: int64 */
+            recordedDays: number;
+            roster: components["schemas"]["Student"][];
+            /** @description Urutan sama dengan roster */
+            students: components["schemas"]["AttendanceRow"][];
+            /** Format: int64 */
+            threshold: number;
+            /** Format: date */
+            to: string;
+        };
+        Attention: {
+            /** Format: int64 */
+            absences: number;
+            /** @description YYYY-MM */
+            month: string;
+            name: string;
+            /** Format: uuid */
+            studentId: string;
         };
         CardSheet: {
             cards: components["schemas"]["AttendanceCard"][];
@@ -970,6 +1586,55 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        Classroom: {
+            /** Format: int64 */
+            academicYear: number;
+            /** Format: int64 */
+            grade: number;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int64 */
+            studentCount: number;
+            /** Format: int64 */
+            version: number;
+        };
+        ClassroomCreateInputBody: {
+            /** Format: int64 */
+            academicYear: number;
+            /** Format: int64 */
+            grade: number;
+            name: string;
+        };
+        ClassroomDetail: {
+            /** Format: int64 */
+            academicYear: number;
+            /** Format: int64 */
+            grade: number;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: int64 */
+            studentCount: number;
+            students: components["schemas"]["Student"][];
+            /** Format: int64 */
+            version: number;
+        };
+        ClassroomList: {
+            items: components["schemas"]["Classroom"][];
+        };
+        ClassroomUpdateInputBody: {
+            /** Format: int64 */
+            grade: number;
+            name: string;
+            /** Format: int64 */
+            version: number;
+        };
+        ColumnDraft: {
+            /** Format: uuid */
+            assessmentId: string;
+            scores: components["schemas"]["ScoreEntry"][];
+        };
         ConfirmInputBody: {
             password: string;
         };
@@ -993,6 +1658,12 @@ export interface components {
             semester: 1 | 2;
             /** @enum {string} */
             timezone: "Asia/Jakarta" | "Asia/Makassar" | "Asia/Jayapura";
+        };
+        DescriptionInputBody: {
+            /** @description Kosong untuk kembali ke deskripsi otomatis */
+            text: string;
+            /** Format: int64 */
+            version: number;
         };
         DraftInputBody: {
             daysOff: string[];
@@ -1022,6 +1693,44 @@ export interface components {
         ForgotInputBody: {
             /** Format: email */
             email: string;
+        };
+        GradeCell: {
+            /**
+             * Format: double
+             * @description Skala 0 sampai 100, dua desimal, sebelum pembulatan
+             */
+            effective: number | null;
+            excused: boolean;
+            /** Format: double */
+            remedial: number | null;
+            /** Format: int64 */
+            rounded: number | null;
+            /** Format: double */
+            score: number | null;
+        };
+        Gradebook: {
+            assessments: components["schemas"]["Assessment"][];
+            classroom: components["schemas"]["Classroom"];
+            /** @description Urutan sama dengan students */
+            grades: components["schemas"]["StudentGrade"][];
+            perColumn: components["schemas"]["AssessmentStats"][];
+            /**
+             * Format: int64
+             * @enum {integer}
+             */
+            semester: 1 | 2;
+            settings: components["schemas"]["Settings"];
+            stats: components["schemas"]["Stats"];
+            students: components["schemas"]["Student"][];
+            subject: components["schemas"]["Subject"];
+            /**
+             * Format: int64
+             * @description Versi pengaturan. 0 selama memakai bawaan
+             */
+            version: number;
+        };
+        GradebookList: {
+            items: components["schemas"]["Gradebook"][];
         };
         GuruPlan: {
             /** @description Paket pribadi atau sekolah sedang aktif */
@@ -1074,6 +1783,14 @@ export interface components {
             /** @enum {string} */
             status: "pending" | "paid" | "cancelled";
         };
+        Journal: {
+            logs: components["schemas"]["TeachingLog"][];
+            /** @description Jadwal yang sudah lewat tanpa jurnal */
+            missing: components["schemas"]["MissingLesson"][];
+            month: string;
+            /** Format: date */
+            today: string;
+        };
         JournalBody: {
             /** Format: date */
             day: string;
@@ -1090,6 +1807,21 @@ export interface components {
             title: string;
             /** Format: int64 */
             version: number;
+        };
+        KindShare: {
+            /** Format: double */
+            average: number | null;
+            /** Format: int64 */
+            count: number;
+            /** @enum {string} */
+            kind: "FORMATIF" | "TUGAS_LKPD" | "SUMATIF_LM" | "PTS" | "PAS";
+            /**
+             * Format: double
+             * @description Bobot setelah jenis yang kosong dibagi rata ke jenis lain
+             */
+            share: number;
+            /** Format: int64 */
+            weight: number;
         };
         Lesson: {
             /** Format: uuid */
@@ -1138,11 +1870,33 @@ export interface components {
             start: number;
             subject: string;
         };
+        LogBody: {
+            implementation: string;
+            reason: string;
+            reflection: string;
+            /** @description Refleksi hanya dibagikan bila guru memilihnya */
+            shareReflection: boolean;
+            /** @enum {string} */
+            status: "TAUGHT" | "NOT_TAUGHT" | "REPLACED";
+            topic: string;
+            /**
+             * Format: int64
+             * @description 0 bila jurnal belum ada
+             */
+            version: number;
+        };
         LoginInputBody: {
             /** Format: email */
             email: string;
             password: string;
             returnTo?: string;
+        };
+        Mark: {
+            note: string;
+            /** @enum {string} */
+            status: "H" | "S" | "I" | "A";
+            /** Format: uuid */
+            studentId: string;
         };
         Me: {
             email: string;
@@ -1180,10 +1934,81 @@ export interface components {
             /** @enum {string} */
             status: "ok";
         };
+        MissingLesson: {
+            className: string;
+            /** Format: date */
+            day: string;
+            /** Format: int64 */
+            end: number;
+            /** Format: uuid */
+            slotId: string;
+            /** Format: int64 */
+            start: number;
+            subject: string;
+            /** Format: int64 */
+            weekday: number;
+        };
         NewStudent: {
             name: string;
             /** Format: int64 */
             rollNumber: number;
+        };
+        Note: {
+            /** @enum {string} */
+            category: "POSITIF" | "PERLU_BIMBINGAN" | "P5";
+            /** Format: date */
+            day: string;
+            /** @enum {string|null} */
+            dimension: "BERIMAN" | "MANDIRI" | "GOTONG_ROYONG" | "BERNALAR_KRITIS" | "KREATIF" | "BERKEBINEKAAN" | null;
+            /** Format: uuid */
+            id: string;
+            /** @enum {string|null} */
+            level: "MB" | "B" | "BSH" | "SB" | null;
+            /** @description Boleh tampil di mini rapor dan pesan wali */
+            shareable: boolean;
+            /** Format: uuid */
+            studentId: string;
+            text: string;
+            /** Format: int64 */
+            version: number;
+        };
+        NoteCreateInputBody: {
+            /** @enum {string} */
+            category: "POSITIF" | "PERLU_BIMBINGAN" | "P5";
+            /** Format: date */
+            day: string;
+            /** @enum {string|null} */
+            dimension: "BERIMAN" | "MANDIRI" | "GOTONG_ROYONG" | "BERNALAR_KRITIS" | "KREATIF" | "BERKEBINEKAAN" | null;
+            /**
+             * Format: uuid
+             * @description Dibuat klien, sehingga kiriman ulang tidak menambah catatan kedua
+             */
+            id: string;
+            /** @enum {string|null} */
+            level: "MB" | "B" | "BSH" | "SB" | null;
+            shareable: boolean;
+            /** Format: uuid */
+            studentId: string;
+            text: string;
+        };
+        NoteList: {
+            items: components["schemas"]["Note"][];
+            /** Format: int64 */
+            total: number;
+        };
+        NoteUpdateInputBody: {
+            /** @enum {string} */
+            category: "POSITIF" | "PERLU_BIMBINGAN" | "P5";
+            /** Format: date */
+            day: string;
+            /** @enum {string|null} */
+            dimension: "BERIMAN" | "MANDIRI" | "GOTONG_ROYONG" | "BERNALAR_KRITIS" | "KREATIF" | "BERKEBINEKAAN" | null;
+            /** @enum {string|null} */
+            level: "MB" | "B" | "BSH" | "SB" | null;
+            shareable: boolean;
+            text: string;
+            /** Format: int64 */
+            version: number;
         };
         OfficialAssessment: {
             /** Format: date */
@@ -1275,6 +2100,14 @@ export interface components {
             /** Format: int64 */
             rollNumber: number;
         };
+        P5Progress: {
+            /** Format: date */
+            day: string;
+            /** @enum {string} */
+            dimension: "BERIMAN" | "MANDIRI" | "GOTONG_ROYONG" | "BERNALAR_KRITIS" | "KREATIF" | "BERKEBINEKAAN";
+            /** @enum {string} */
+            level: "MB" | "B" | "BSH" | "SB";
+        };
         PasswordInputBody: {
             currentPassword: string;
             newPassword: string;
@@ -1297,6 +2130,16 @@ export interface components {
             /** @enum {string} */
             phase: "unpaid" | "active" | "grace" | "ended";
         };
+        Presence: {
+            /** Format: int64 */
+            A: number;
+            /** Format: int64 */
+            H: number;
+            /** Format: int64 */
+            I: number;
+            /** Format: int64 */
+            S: number;
+        };
         Preview: {
             consentVersion: string;
             email: string;
@@ -1309,9 +2152,17 @@ export interface components {
         PreviewInputBody: {
             token: string;
         };
+        PreviewInputBody1: {
+            drafts: components["schemas"]["ColumnDraft"][];
+            /** @description Pengaturan yang sedang dicoba. Kosong berarti memakai yang tersimpan */
+            settings?: components["schemas"]["Settings"];
+        };
         PublishInputBody: {
             /** Format: int64 */
             version: number;
+        };
+        RecapList: {
+            items: components["schemas"]["StudentRecap"][];
         };
         RegisterInputBody: {
             /** Format: email */
@@ -1323,6 +2174,12 @@ export interface components {
         RenewInputBody: {
             sendEmail: boolean;
         };
+        RenumberInputBody: {
+            /** @description Setiap siswa kelas satu kali */
+            order: components["schemas"]["RollNumber"][];
+            /** Format: int64 */
+            version: number;
+        };
         ResetInputBody: {
             password: string;
             token: string;
@@ -1332,6 +2189,12 @@ export interface components {
             role: "ADMIN" | "OPERATOR" | "TEACHER";
             /** Format: int64 */
             version: number;
+        };
+        RollNumber: {
+            /** Format: int64 */
+            rollNumber: number;
+            /** Format: uuid */
+            studentId: string;
         };
         ScanInputBody: {
             card: string;
@@ -1384,6 +2247,21 @@ export interface components {
             /** @enum {string} */
             phase: "unpaid" | "active" | "grace" | "ended";
         };
+        ScoreEntry: {
+            excused: boolean;
+            /** Format: double */
+            remedial: number | null;
+            /** Format: double */
+            score: number | null;
+            /** Format: uuid */
+            studentId: string;
+        };
+        ScoresInputBody: {
+            /** @description Seluruh kolom. Siswa yang tidak dikirim menjadi kosong */
+            scores: components["schemas"]["ScoreEntry"][];
+            /** Format: int64 */
+            version: number;
+        };
         Seats: {
             /** Format: int64 */
             limit: number;
@@ -1401,9 +2279,218 @@ export interface components {
             /** @description Hanya tampil sekali */
             link: string;
         };
+        Session: {
+            classroom: components["schemas"]["Classroom"];
+            /** Format: date */
+            day: string;
+            log: components["schemas"]["TeachingLog"];
+            sheet: components["schemas"]["Sheet"];
+            slot: components["schemas"]["Slot"];
+        };
+        SessionInputBody: {
+            attendance?: components["schemas"]["SheetBody"];
+            log: components["schemas"]["LogBody"];
+        };
+        Settings: {
+            /**
+             * Format: int64
+             * @description Kosong bila pengayaan tidak dipakai
+             */
+            enrichmentMin: number | null;
+            /** Format: int64 */
+            kktp: number;
+            /** @description Nilai remedial paling tinggi sebesar KKTP */
+            remedialCapped: boolean;
+            weights: components["schemas"]["Weights"];
+        };
+        SettingsInputBody: {
+            /**
+             * Format: int64
+             * @description Kosong bila pengayaan tidak dipakai
+             */
+            enrichmentMin: number | null;
+            /** Format: int64 */
+            kktp: number;
+            /** @description Nilai remedial paling tinggi sebesar KKTP */
+            remedialCapped: boolean;
+            /** Format: int64 */
+            version: number;
+            weights: components["schemas"]["Weights"];
+        };
+        Sheet: {
+            /** Format: date */
+            day: string;
+            /** @description Urutan sama dengan students. Bawaannya Hadir */
+            marks: components["schemas"]["Mark"][];
+            /** @description Siswa aktif pada tanggal ini, dan yang sudah tercatat */
+            students: components["schemas"]["Student"][];
+            /**
+             * Format: int64
+             * @description 0 selama absensi tanggal ini belum disimpan
+             */
+            version: number;
+        };
+        SheetBody: {
+            marks: components["schemas"]["Mark"][];
+            /**
+             * Format: int64
+             * @description Versi yang dilihat guru. 0 bila belum ada
+             */
+            version: number;
+        };
         SignedIn: {
             /** @description Path tujuan setelah masuk */
             returnTo: string;
+        };
+        Slot: {
+            /** Format: int64 */
+            academicYear: number;
+            className: string;
+            /**
+             * Format: uuid
+             * @description Kelas pribadi yang ditautkan untuk absensi
+             */
+            classroomId: string | null;
+            /** Format: int64 */
+            end: number;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int64
+             * @enum {integer}
+             */
+            semester: 1 | 2;
+            /**
+             * Format: int64
+             * @description Menit sejak tengah malam
+             */
+            start: number;
+            subject: string;
+            /** Format: uuid */
+            subjectId: string;
+            /** Format: int64 */
+            version: number;
+            /** Format: int64 */
+            weekday: number;
+        };
+        SlotCreateInputBody: {
+            /** Format: int64 */
+            academicYear: number;
+            className: string;
+            /** Format: uuid */
+            classroomId: string | null;
+            /** Format: int64 */
+            end: number;
+            /** @description Membuat mapel sekaligus, sebagai ganti subjectId */
+            newSubject?: string;
+            /**
+             * Format: int64
+             * @enum {integer}
+             */
+            semester: 1 | 2;
+            /** Format: int64 */
+            start: number;
+            /** Format: uuid */
+            subjectId?: string;
+            /** Format: int64 */
+            weekday: number;
+        };
+        SlotList: {
+            items: components["schemas"]["Slot"][];
+        };
+        SlotUpdateInputBody: {
+            className: string;
+            /** Format: uuid */
+            classroomId: string | null;
+            /** Format: int64 */
+            end: number;
+            /** Format: int64 */
+            start: number;
+            /** Format: uuid */
+            subjectId?: string;
+            /** Format: int64 */
+            version: number;
+            /** Format: int64 */
+            weekday: number;
+        };
+        Stats: {
+            /** Format: int64 */
+            count: number;
+            /** Format: double */
+            deviation: number | null;
+            /** Format: int64 */
+            enrichment: number;
+            /** Format: double */
+            max: number | null;
+            /** Format: double */
+            mean: number | null;
+            /** Format: double */
+            min: number | null;
+            /** Format: double */
+            passRate: number | null;
+            /**
+             * Format: int64
+             * @description Termasuk pengayaan
+             */
+            passed: number;
+            /** Format: int64 */
+            remedial: number;
+        };
+        Student: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: date
+             * @description Mulai tanggal ini siswa tidak aktif
+             */
+            leftOn: string | null;
+            name: string;
+            nisn: string | null;
+            /** Format: int64 */
+            rollNumber: number;
+        };
+        StudentBody: {
+            name: string;
+            nisn: string | null;
+            /** Format: int64 */
+            rollNumber: number;
+        };
+        StudentGrade: {
+            /** @description Kunci berupa ID penilaian */
+            cells: {
+                [key: string]: components["schemas"]["GradeCell"];
+            };
+            description: string;
+            /**
+             * Format: int64
+             * @description 0 selama deskripsi masih otomatis
+             */
+            descriptionVersion: number;
+            /** Format: double */
+            exact: number | null;
+            kinds: components["schemas"]["KindShare"][];
+            /** @description Jenis berbobot yang belum punya nilai. Nilai akhir masih sementara bila terisi */
+            missingKinds: string[];
+            /** @enum {string} */
+            reason: "" | "NO_SCORES" | "ONLY_ZERO_WEIGHT";
+            /** Format: int64 */
+            rounded: number | null;
+            /** @enum {string} */
+            status: "BELUM_ADA_NILAI" | "PERLU_REMEDIAL" | "TUNTAS" | "PENGAYAAN";
+            /** @description Tujuan pembelajaran dengan capaian terbaik */
+            strongest: string;
+            /** Format: uuid */
+            studentId: string;
+            /** @description Tujuan pembelajaran yang perlu bimbingan */
+            weakest: string;
+        };
+        StudentRecap: {
+            /** @description Predikat terbaru tiap dimensi */
+            p5: components["schemas"]["P5Progress"][];
+            /** @description Tiga catatan terbaru selain P5 */
+            recent: components["schemas"]["Note"][];
+            /** Format: uuid */
+            studentId: string;
         };
         StudentUpdateInputBody: {
             active: boolean;
@@ -1411,8 +2498,62 @@ export interface components {
             /** Format: int64 */
             rollNumber: number;
         };
+        StudentUpdateInputBody1: {
+            /** Format: date */
+            leftOn: string | null;
+            name: string;
+            nisn: string | null;
+            /** Format: int64 */
+            rollNumber: number;
+            /** Format: int64 */
+            version: number;
+        };
         StudentsCreateInputBody: {
             students: components["schemas"]["NewStudent"][];
+        };
+        StudentsInputBody: {
+            students: components["schemas"]["StudentBody"][];
+            /** Format: int64 */
+            version: number;
+        };
+        Subject: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        SubjectBody: {
+            name: string;
+        };
+        SubjectList: {
+            items: components["schemas"]["Subject"][];
+        };
+        TeachingLog: {
+            className: string;
+            /** Format: uuid */
+            classroomId: string | null;
+            /** Format: date */
+            day: string;
+            /** Format: int64 */
+            end: number;
+            /** Format: uuid */
+            id: string;
+            implementation: string;
+            presence: components["schemas"]["Presence"];
+            reason: string;
+            reflection: string;
+            shareReflection: boolean;
+            /** Format: uuid */
+            slotId: string;
+            /** Format: int64 */
+            start: number;
+            /** @enum {string} */
+            status: "TAUGHT" | "NOT_TAUGHT" | "REPLACED";
+            subject: string;
+            topic: string;
+            /** Format: int64 */
+            version: number;
+            /** Format: int64 */
+            weekday: number;
         };
         Timetable: {
             /** Format: int64 */
@@ -1504,6 +2645,18 @@ export interface components {
         };
         VerifyInputBody: {
             token: string;
+        };
+        Weights: {
+            /** Format: int64 */
+            FORMATIF: number;
+            /** Format: int64 */
+            PAS: number;
+            /** Format: int64 */
+            PTS: number;
+            /** Format: int64 */
+            SUMATIF_LM: number;
+            /** Format: int64 */
+            TUGAS_LKPD: number;
         };
     };
     responses: never;
@@ -1998,6 +3151,980 @@ export interface operations {
             };
         };
     };
+    listClassrooms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassroomList"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createClassroom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassroomCreateInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassroomDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getClassroom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassroomDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateClassroom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassroomUpdateInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassroomDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteClassroom: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getAttendanceSummary: {
+        parameters: {
+            query?: {
+                month?: string;
+                semester?: 0 | 1 | 2;
+                threshold?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceSummary"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getAttendanceSheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sheet"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    saveAttendanceSheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SheetBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Sheet"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listGradebooks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                semester: 1 | 2;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradebookList"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    exportClassroom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                semester: 1 | 2;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    "Content-Type"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getGradebook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                subjectId: string;
+                semester: 1 | 2;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Gradebook"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createGradeColumn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                subjectId: string;
+                semester: 1 | 2;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssessmentCreateInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Gradebook"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateGradeColumn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                subjectId: string;
+                semester: 1 | 2;
+                assessmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssessmentUpdateInputBody1"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Gradebook"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteGradeColumn: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+                subjectId: string;
+                semester: 1 | 2;
+                assessmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Gradebook"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    saveScores: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                subjectId: string;
+                semester: 1 | 2;
+                assessmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScoresInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Gradebook"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateScoreDescription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                subjectId: string;
+                semester: 1 | 2;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DescriptionInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Gradebook"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    exportGradebook: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                subjectId: string;
+                semester: 1 | 2;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    "Content-Type"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    previewGrades: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                subjectId: string;
+                semester: 1 | 2;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewInputBody1"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Gradebook"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateGradeSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                subjectId: string;
+                semester: 1 | 2;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Gradebook"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listStudentNotes: {
+        parameters: {
+            query?: {
+                studentId?: string;
+                semester?: 0 | 1 | 2;
+                /** @description Hanya catatan yang boleh dibagikan */
+                shareable?: boolean;
+                category?: "" | "POSITIF" | "PERLU_BIMBINGAN" | "P5";
+                dimension?: "" | "BERIMAN" | "MANDIRI" | "GOTONG_ROYONG" | "BERNALAR_KRITIS" | "KREATIF" | "BERKEBINEKAAN";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteList"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createStudentNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteCreateInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Note"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getNoteRecap: {
+        parameters: {
+            query?: {
+                studentId?: string;
+                semester?: 0 | 1 | 2;
+                /** @description Hanya catatan yang boleh dibagikan */
+                shareable?: boolean;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecapList"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateStudentNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteUpdateInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Note"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteStudentNote: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+                noteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    renumberStudents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RenumberInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassroomDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    addStudents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentsInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassroomDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateStudent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentUpdateInputBody1"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassroomDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteStudent: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassroomDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getHealth: {
         parameters: {
             query?: never;
@@ -2112,6 +4239,140 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Invoice"];
                 };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getJournal: {
+        parameters: {
+            query: {
+                month: string;
+                classroomId?: string;
+                subjectId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Journal"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    exportJournal: {
+        parameters: {
+            query: {
+                month: string;
+                classroomId?: string;
+                subjectId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    "Content-Type"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateTeachingLog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LogBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeachingLog"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteTeachingLog: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error */
             default: {
@@ -2292,6 +4553,205 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Invoice"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getSchedule: {
+        parameters: {
+            query: {
+                year: number;
+                semester: 1 | 2;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlotList"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createSlot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SlotCreateInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Slot"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateSlot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SlotUpdateInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Slot"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteSlot: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    saveSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Session"];
                 };
             };
             /** @description Error */
@@ -3485,6 +5945,132 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["School"];
                 };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listSubjects: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubjectList"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createSubject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubjectBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subject"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    renameSubject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubjectBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subject"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteSubject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error */
             default: {

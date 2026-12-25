@@ -10,6 +10,7 @@ import (
 
 	"github.com/tacybanana/imajilearn/apps/api/internal/accounts"
 	"github.com/tacybanana/imajilearn/apps/api/internal/billing"
+	"github.com/tacybanana/imajilearn/apps/api/internal/classroom"
 	"github.com/tacybanana/imajilearn/apps/api/internal/config"
 	"github.com/tacybanana/imajilearn/apps/api/internal/httpx"
 	"github.com/tacybanana/imajilearn/apps/api/internal/mail"
@@ -52,6 +53,7 @@ func New(cfg config.Config, d Deps) (*Server, error) {
 	sch := schools.New(cfg, d.Pool, d.Mail, api, acc, bill)
 	sch.Register()
 	official.New(d.Pool, api, sch).Register()
+	classroom.New(d.Pool, api, acc, bill).Register()
 
 	h, err := httpx.Wrap(mux, cfg.Origins(), cfg.TrustProxy)
 	if err != nil {

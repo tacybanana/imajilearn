@@ -1,7 +1,7 @@
 "use client";
 
 import type { ApiError } from "@imajilearn/api-client";
-import { useEffect, useId, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { useAction } from "./hooks";
 import { useI18n } from "./i18n";
 import { Icon } from "./icons";
@@ -137,31 +137,59 @@ export function Form({ onSubmit, children, className = "form" }: FormProps) {
 
 export const text = (data: FormData, name: string) => String(data.get(name) ?? "").trim();
 
-/** Modal built on the native dialog element. It closes through onClose only, so the parent owns the open state. */
-export function Dialog({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+type DialogProps = {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+  wide?: boolean;
+  className?: string;
+  art?: ReactNode;
+  /** Follows the title inside the header. */ intro?: ReactNode;
+  locked?: boolean;
+};
+
+/**
+ * Modal built on the native dialog element. Escape, the backdrop, the close button and Dismiss all close the element first,
+ * and onClose runs once it has faded out. A locked dialog waits for the request it is sending.
+ */
+export function Dialog({ title, onClose, children, wide, className = "", art, intro, locked }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   const { t } = useI18n();
-  useEffect(() => {
+  // A layout effect cleans up while the element is still in the page, so the browser can give focus back.
+  useLayoutEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
-    // React focuses autoFocus elements before the dialog opens, so the browser would land on the close button.
-    dialog?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    // React focuses autoFocus elements before the dialog opens, and the browser would then pick whatever comes first.
+    (dialog?.querySelector<HTMLElement>("[data-autofocus]") ?? dialog?.querySelector<HTMLElement>("header > .icon-btn"))?.focus();
     return () => dialog?.close();
   }, []);
+  const closed = async (dialog: HTMLDialogElement) => {
+    await Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished));
+    if (dialog.isConnected && !dialog.open) onClose();
+  };
+  const outside = (event: MouseEvent<HTMLDialogElement>) => {
+    const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+    return event.target === event.currentTarget && (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom);
+  };
   return (
     <dialog
       ref={ref}
-      className={wide ? "dialog dialog-wide" : "dialog"}
+      className={`dialog${wide ? " dialog-wide" : ""}${art ? " dialog-ask" : ""} ${className}`.trim()}
       aria-labelledby={id}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
+      onCancel={(event) => locked && event.preventDefault()}
+      onClose={(event) => void closed(event.currentTarget)}
+      onClick={(event) => !locked && outside(event) && event.currentTarget.close()}
     >
+      {art && (
+        <div className="dialog-art" aria-hidden>
+          {art}
+        </div>
+      )}
       <header>
         <h2 id={id}>{title}</h2>
-        <button type="button" className="icon-btn" aria-label={t("closeDialog")} onClick={onClose}>
+        {intro}
+        <button type="button" className="icon-btn" aria-label={t("closeDialog")} disabled={locked} onClick={(event) => event.currentTarget.closest("dialog")?.close()}>
           <Icon name="close" />
         </button>
       </header>
@@ -170,21 +198,39 @@ export function Dialog({ title, onClose, children, wide }: { title: string; onCl
   );
 }
 
-type ConfirmProps = { title: string; body: ReactNode; action: string; danger?: boolean; onConfirm: () => Promise<unknown>; onClose: () => void };
-
-export function Confirm({ title, body, action, danger, onConfirm, onClose }: ConfirmProps) {
+/** The Batal button of the dialog around it. */
+export function Dismiss({ children, ...button }: ComponentProps<"button">) {
   const { t } = useI18n();
+  return (
+    <button type="button" className="btn" {...button} onClick={(event) => event.currentTarget.closest("dialog")?.close()}>
+      {children ?? t("cancel")}
+    </button>
+  );
+}
+
+type ConfirmProps = {
+  title: string;
+  body: ReactNode;
+  action: string;
+  pending?: string;
+  danger?: boolean;
+  /** Keeps the action off until the body has what it needs, such as a typed name. */
+  blocked?: boolean;
+  art?: ReactNode;
+  onConfirm: () => Promise<unknown>;
+  onClose: () => void;
+};
+
+export function Confirm({ title, body, action, pending, danger, blocked, art, onConfirm, onClose }: ConfirmProps) {
   const { run, busy, error } = useAction();
   return (
-    <Dialog title={title} onClose={onClose}>
+    <Dialog title={title} onClose={onClose} art={art} locked={busy}>
       <div className="dialog-body">{body}</div>
       <FormError error={error} />
       <footer>
-        <button type="button" className="btn" data-autofocus onClick={onClose}>
-          {t("cancel")}
-        </button>
-        <button type="button" className={danger ? "btn btn-danger" : "btn btn-primary"} disabled={busy} onClick={() => run(onConfirm).then((ok) => ok && onClose())}>
-          {action}
+        <Dismiss data-autofocus disabled={busy} />
+        <button type="button" className={danger ? "btn btn-danger" : "btn btn-primary"} disabled={busy || blocked} onClick={() => run(onConfirm).then((ok) => ok && onClose())}>
+          {busy && pending ? pending : action}
         </button>
       </footer>
     </Dialog>

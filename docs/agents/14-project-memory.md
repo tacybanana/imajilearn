@@ -20,16 +20,26 @@
 | ADR-14 | Gulir halus landing memakai Lenis dan berhenti saat `prefers-reduced-motion` aktif | Permintaan pemilik produk. Source lama tidak memuat Lenis |
 | ADR-15 | Adegan 3D landing Sekolah memakai WebGL2 langsung dengan titik dari `gl_VertexID` | Tiga adegan cukup dengan satu berkas; pustaka 3D menambah ratusan KB untuk landing |
 | ADR-16 | Guru membuka Kelas Resmi di app Guru, bukan di app Sekolah | App Sekolah hanya melayani staf. Alamat `/kelas-resmi`, `/kalender`, dan `/presensi-kelas` tetap dipakai |
+| ADR-17 | Paket Guru yang berakhir hanya menutup perubahan. Membaca, mencetak, dan mengunduh kelas pribadi tetap terbuka | Data kelas milik guru, sehingga guru harus bisa mengambilnya |
+| ADR-18 | Nilai yang belum disimpan dihitung server lewat endpoint preview | Satu rumus untuk layar, Excel, dan cetakan. Pecahan eksak tidak perlu ditulis dua kali |
 
 ## Pelajaran
 
 - Bandingkan tampilan memakai app lama yang berjalan dengan data sintetis. Membaca CSS lama saja melewatkan urutan penimpaan.
 - Data operasional terbaru produk lama hanya ada sebagai perubahan lokal, bukan di remote. Jangan menganggap skema produksi sama dengan source lokal.
 - Huma melewati struct tertanam yang namanya tidak diekspor, sehingga cookie di dalamnya selalu kosong.
+- Dialog native baru lepas dari halaman setelah animasi tutup selesai. Uji browser harus menunggu elemen `dialog` hilang, bukan atribut `open`.
 - Uji lama mencatat 855 lulus, 1 gagal karena harapan menu usang, dan 14 dilewati karena tanpa PostgreSQL.
 
 ## Handoff
 
+### Kelas pribadi (T-06, 26 Desember 2026)
+
+- Kelas pribadi selesai di branch `feat/personal-classes`. Ruang Kelas dan portal siswa pindah ke T-06b.
+- Komponen yang dipakai lintas layar ada di `apps/guru/app/classwork/`. Gayanya di `classwork.css`, berasal dari nilai produk lama dan dibatasi oleh pembungkus `.classwork` dan `.schedule`.
+- T-07 mengembalikan tautan yang sengaja ditinggalkan: materi pada kartu jadwal dan beranda, "Terakhir dibuka", tombol soal remedial, tautan naskah pada kolom nilai, dan materi pada lembar sesi. T-06b mengembalikan tab Ruang Kelas.
+- Teks layar kelas memakai awalan `class.` dan teks cetak memakai `print.` di `apps/guru/locales`.
+
 ### Akun
 
-T-01 sampai T-05 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-06. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.
+T-01 sampai T-06 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-06b. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.

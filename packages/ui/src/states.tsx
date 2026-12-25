@@ -62,7 +62,7 @@ export function ErrorNotice({ error }: { error?: ApiError }) {
 type Loaded<T> = { data?: T; error?: ApiError; loading: boolean; reload: () => void };
 
 /** Shows exactly one of loading, failed or ready, so a screen cannot mistake a failure for an empty list. */
-export function Ready<T>({ state, children }: { state: Loaded<T>; children: (data: T) => ReactNode }) {
+export function Ready<T>({ state, loading = <Loading />, children }: { state: Loaded<T>; loading?: ReactNode; children: (data: T) => ReactNode }) {
   const { t } = useI18n();
   const errorText = useErrorText();
   if (state.data !== undefined) {
@@ -77,5 +77,5 @@ export function Ready<T>({ state, children }: { state: Loaded<T>; children: (dat
       </>
     );
   }
-  return state.error ? <Failure error={state.error} retry={state.reload} /> : <Loading />;
+  return state.error ? <Failure error={state.error} retry={state.reload} /> : loading;
 }
