@@ -1,0 +1,36 @@
+# Tracker
+
+Status: Planned, In progress, In review (PR terbuka), Blocked, Done (sudah masuk `dev`).
+
+| ID | Pekerjaan | Status | PR | Bukti |
+|---|---|---|---|---|
+| T-01 | Bootstrap | In review | [PR 1](https://github.com/tacybanana/imajilearn/pull/1) | Uji Go 4 paket lulus, lint, typecheck, kontrak |
+| T-01b | Workflow CI GitHub Actions | Blocked | - | Branch lokal `chore/ci-workflow`; token GitHub belum punya scope `workflow` |
+| T-02 | Landing utama | In review | [PR 2](https://github.com/tacybanana/imajilearn/pull/2) | 4 uji browser, 2 uji konfigurasi, [tangkapan layar](../evidence/T-02/laptop.png) |
+| T-03 | Akun | In review | [PR 3](https://github.com/tacybanana/imajilearn/pull/3) | 14 uji integrasi, 3 uji browser, [tangkapan layar](../evidence/T-03/landing.png) |
+| T-04 | Langganan, sekolah, undangan | In review | [PR 4](https://github.com/tacybanana/imajilearn/pull/4) | 10 uji integrasi baru, 3 uji browser, [tangkapan layar](../evidence/T-04/landing.png) |
+| T-04b | Samakan tampilan dengan produk lama (REQ-UI-01) | In review | [PR 5](https://github.com/tacybanana/imajilearn/pull/5) | Perbandingan [Guru](../evidence/T-04b/akun.png) dan [Sekolah](../evidence/T-04b/sekolah.png), 10 uji browser |
+| T-04c | Landing Sekolah dengan tampilan lama | In review | [PR 6](https://github.com/tacybanana/imajilearn/pull/6) | [Tangkapan layar](../evidence/T-04c/gelap.png), 6 uji browser |
+| T-05 | Kelas resmi, jadwal, presensi, ekspor | In review | [PR 7](https://github.com/tacybanana/imajilearn/pull/7) | [Tangkapan layar](../evidence/T-05/siswa.png), uji Go, 8 uji browser |
+| T-06 | Kelas pribadi | In review | [PR 8](https://github.com/tacybanana/imajilearn/pull/8) | [Tangkapan layar](../evidence/T-06/nilai.png), [perbandingan](../evidence/T-06/perbandingan.png), uji Go, 29 uji unit, 17 uji browser |
+| T-07a | Studio: materi, bacaan bergambar, mesin AI | In review | [PR 9](https://github.com/tacybanana/imajilearn/pull/9) | [Tangkapan layar](../evidence/T-07a/bacaan.png), [perbandingan](../evidence/T-07a/perbandingan.png), uji Go, 32 uji unit, 23 uji browser |
+| T-07b | Studio: slide dan lagu | In review | [PR 10](https://github.com/tacybanana/imajilearn/pull/10) | [Slide](../evidence/T-07b/slide.png), [lagu](../evidence/T-07b/lagu.png), uji Go, 33 uji unit, 17 uji browser |
+| T-07f | Studio: visual interaktif dan demo | Planned | - | - |
+| T-07c | Modul Ajar | Planned | - | - |
+| T-07d | LKPD | Planned | - | - |
+| T-07e | Soal dan ujian | Planned | - | - |
+| T-06b | Ruang Kelas dan portal siswa | Planned | - | - |
+| T-08 | Supervisi, laporan, pustaka | Planned | - | - |
+| T-09 | Operasional platform | Planned | - | - |
+| T-10 | PWA, uji akhir, rencana migrasi | Planned | - | - |
+
+## Butuh keputusan pemilik produk
+
+| ID | Pertanyaan | Dampak bila belum diputuskan |
+|---|---|---|
+| D-01 | Harga paket, gateway pembayaran, format invoice | Pembayaran tetap simulasi |
+| D-02 | Bukti kepemilikan NPSN dan penanganan sengketa | Sengketa ditangani manual |
+| D-03 | Angka bawaan kuota AI harian | Memakai nilai awal yang ditandai sementara |
+| D-04 | Retensi data setelah langganan berakhir | Tidak ada penghapusan otomatis |
+| D-05 | Penjadwal pengingat di produksi dan domain pengirim | Perintah pengingat dijalankan manual |
+| D-06 | Backlog di bagian akhir spec produk | Tidak dikerjakan |
