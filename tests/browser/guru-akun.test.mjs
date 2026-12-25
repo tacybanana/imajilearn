@@ -81,6 +81,8 @@ test("phone: wrong password, reset link and menu", async () => {
   await page.getByText("Email atau kata sandi salah.").waitFor();
   await inspect(page, "guru-masuk-ponsel");
   await page.getByRole("link", { name: "Lupa kata sandi" }).click();
+  // The sign-in page has an email field too.
+  await page.waitForURL("**/lupa-sandi");
   await page.getByLabel("Email").fill("sari@example.test");
   await page.getByRole("button", { name: "Kirim tautan" }).click();
   await page.getByRole("heading", { name: "Cek emailmu" }).waitFor();
