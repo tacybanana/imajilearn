@@ -5,6 +5,7 @@ const config = [
   {
     ignores: [
       "**/.next/**",
+      "**/out/**",
       ".local/**",
       "graphify-out/**",
       "docs/local/**",

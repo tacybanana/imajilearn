@@ -20,9 +20,11 @@
     "contract": "node scripts/contract.mjs",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
-    "build": "npm run build --workspaces --if-present"
+    "build": "npm run build --workspaces --if-present",
+    "test:unit": "node --test \"apps/*/**/*.test.ts\" \"packages/*/**/*.test.ts\""
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",

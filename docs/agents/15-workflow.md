@@ -12,6 +12,8 @@
 |---|---|
 | PostgreSQL uji lokal | `npm run testdb` dan `npm run testdb:stop` |
 | Uji Go | `npm run test:api` |
+| Uji TypeScript | `npm run test:unit` |
+| Uji browser | `node --test tests/browser/<app>.test.mjs` dengan app sudah berjalan |
 | Perbarui kontrak dan klien | `npm run contract` |
 | Tipe dan lint | `npm run typecheck` dan `npm run lint` |
 | Build semua app | `npm run build` |

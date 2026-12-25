@@ -11,6 +11,7 @@ AGENTS.local.md
 node_modules/
 .next/
 dist/
+out/
 coverage/
 graphify-out/
 test-results/
@@ -19,3 +20,4 @@ package-lock.json
 apps/api/go.sum
 packages/api-client/src/schema.d.ts
 **/public/
+docs/evidence/
