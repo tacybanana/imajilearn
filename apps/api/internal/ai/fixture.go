@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"hash/fnv"
 	"image"
 	"image/color"
@@ -29,6 +30,10 @@ func (fixtureWriter) Write(_ context.Context, r Request) (json.RawMessage, []Usa
 	var data struct{ Title, Text string }
 	if err := json.Unmarshal(raw, &data); err != nil {
 		return nil, used, err
+	}
+	if r.Feature == "exam" {
+		out, err := fixtureExam(raw)
+		return out, used, err
 	}
 	answer, ok := fixtures[r.Feature]
 	if !ok {
@@ -141,4 +146,39 @@ func (fixturePainter) Paint(_ context.Context, prompt, _ string, _ func(string) 
 	var out bytes.Buffer
 	err := png.Encode(&out, img)
 	return out.Bytes(), Usage{Provider: "fixture", Model: "fixture"}, err
+}
+
+// fixtureExam answers every slot it was given.
+func fixtureExam(raw json.RawMessage) (json.RawMessage, error) {
+	var data struct {
+		Subject, Summary string
+		Sources          []struct{ Text string }
+		Slots            []struct {
+			Number, OptionCount int
+			Form                string
+		}
+	}
+	if err := json.Unmarshal(raw, &data); err != nil {
+		return nil, err
+	}
+	text := data.Summary
+	for _, s := range data.Sources {
+		text += "\n" + s.Text
+	}
+	facts := sentences(text)
+	questions := []any{}
+	for _, slot := range data.Slots {
+		fact := cut(facts[(slot.Number-1)%len(facts)], 300)
+		q := map[string]any{"number": slot.Number, "prompt": fmt.Sprintf("Soal %d. Apa yang benar menurut materi?", slot.Number), "options": []string{}, "answer": fact,
+			"explanation": "Materi menyebutkan: " + fact, "topic": cut(data.Subject, 100), "outcome": "Memahami isi materi.", "indicator": "Siswa menyebutkan fakta dari materi.", "level": "C2", "rubric": ""}
+		switch slot.Form {
+		case "multipleChoice":
+			options := []string{cut(fact, 180), "Pernyataan ini tidak ada di materi.", "Materi menyebutkan sebaliknya.", "Tidak satu pun benar."}
+			q["options"], q["answer"] = options[:slot.OptionCount], "A"
+		case "essay":
+			q["rubric"] = "Skor penuh jika lengkap; setengah jika sebagian; 0 jika salah."
+		}
+		questions = append(questions, q)
+	}
+	return json.Marshal(map[string]any{"questions": questions})
 }

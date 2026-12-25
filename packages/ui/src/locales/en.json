@@ -135,5 +135,8 @@
   "error.AI_ANSWER_INVALID": "The AI result isn't usable yet. Try again.",
   "error.AI_REQUEST_UNKNOWN": "The status of this request isn't certain. Contact the administrator before trying again.",
   "error.PICTURE_LIMIT": "You have already regenerated 3 illustrations for this media.",
-  "error.VISUAL_UNSUPPORTED": "There is no interactive model for this topic yet."
+  "error.VISUAL_UNSUPPORTED": "There is no interactive model for this topic yet.",
+  "error.DOCUMENT_NOT_FOUND": "Document not found.",
+  "error.DOCUMENT_LIMIT": "The library is full. Delete an old document first.",
+  "error.DOCUMENT_BUSY": "The content is being created. Wait until it is done, or stop it first."
 }

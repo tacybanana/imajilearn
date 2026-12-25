@@ -46,6 +46,13 @@ var failures = map[string]string{
 
 const interrupted = "MEDIA_INTERRUPTED"
 
+func failureText(code string) string {
+	if text, ok := failures[code]; ok {
+		return text
+	}
+	return failures[interrupted]
+}
+
 type MediaProblem struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
@@ -98,11 +105,7 @@ func scanMedia(row pgx.CollectableRow) (v Media, err error) {
 	err = row.Scan(&v.ID, &v.Kind, &v.Title, &v.Pages, &v.Status, &v.Done, &v.Total, &v.Waiting, &problem, &v.UpdatedAt, &v.GeneratedAt,
 		&v.Source.ID, &v.Source.Title, &v.Source.File, &v.Source.PDF, &v.Source.Subject)
 	if problem != "" {
-		text, ok := failures[problem]
-		if !ok {
-			text = failures[interrupted]
-		}
-		v.Problem = &MediaProblem{Code: problem, Message: text}
+		v.Problem = &MediaProblem{Code: problem, Message: failureText(problem)}
 	}
 	return v, err
 }
@@ -319,13 +322,8 @@ func (s *Service) registerMedia() {
 				if s.kit == nil || v.Kind == "song" && s.kit.Musician == nil {
 					return errOff
 				}
-				switch _, problem, err := sourceText(ctx, tx, materialID, v.Pages); {
-				case err != nil:
+				if _, err := usableText(ctx, tx, materialID, v.Pages); err != nil {
 					return err
-				case problem == tooLong:
-					return errTooMuch
-				case problem != "":
-					return errUnreadable
 				}
 				unit, err := ai.Reserve(ctx, tx, me, v.Kind)
 				if err != nil {
@@ -424,11 +422,4 @@ func (s *Service) registerMedia() {
 		}
 		return httpx.Playable("audio/mpeg", body), nil
 	})
-}
-
-func (s *Service) nudge() {
-	select {
-	case s.wake <- struct{}{}:
-	default:
-	}
 }

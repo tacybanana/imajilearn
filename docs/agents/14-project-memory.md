@@ -23,6 +23,7 @@
 | ADR-17 | Paket Guru yang berakhir hanya menutup perubahan. Membaca, mencetak, dan mengunduh kelas pribadi tetap terbuka | Data kelas milik guru, sehingga guru harus bisa mengambilnya |
 | ADR-18 | Nilai yang belum disimpan dihitung server lewat endpoint preview | Satu rumus untuk layar, Excel, dan cetakan. Pecahan eksak tidak perlu ditulis dua kali |
 | ADR-19 | Media Studio dibuat worker di server. Baris media sekaligus baris antrean | Produk lama membuat media lewat permintaan browser yang berulang, sehingga berhenti saat halaman ditutup |
+| ADR-22 | Ujian, LKPD, dan Modul Ajar memakai satu mesin dokumen generik | Pustaka, versi, salinan, antrean, dan batasnya sama. Ujian dikerjakan lebih dulu karena Modul Ajar melampirkan keduanya |
 | ADR-21 | Satu adegan 3D dengan dua perender: WebGL, atau SVG bila WebGL tidak ada | Produk lama memelihara gambar cadangan terpisah untuk setiap model |
 | ADR-20 | Studio dikerjakan sebelum Ruang Kelas dan dipecah menjadi T-07a sampai T-07e | Tugas Ruang Kelas mengambil isi dari bacaan, LKPD, dan ujian |
 
@@ -43,6 +44,7 @@
 - Mesin AI ada di `apps/api/internal/ai`, pembaca PDF di `internal/pdf`, dan antrean di `internal/studio/worker.go`. Jenis media baru cukup menambah generator, fixture, lalu satu entri di `apps/guru/app/studio/kinds.ts`.
 - Tab dan kartu Studio hanya menampilkan jenis yang sudah punya halaman. Tambahkan bersama fiturnya.
 - Model baru butuh aturan di `internal/studio/visual.go`, adegan di `apps/guru/app/studio/visual/`, dan satu baris di `scenes.ts`.
+- Jenis dokumen baru cukup menambah satu `docKind` di `internal/studio` dan mendaftarkannya di `studio.go`. Di layar, `useDocument` sudah menangani simpan otomatis, bentrok versi, dan kemajuan.
 - Media yang pernah selesai dikenali dari `generated_at`, bukan `status`. Status kembali `queued` selama satu gambarnya dibuat ulang.
 - Penyedia AI sungguhan belum pernah dipanggil. Uji memakai server tiruan dan `AI=fixture`.
 - Belum dikembalikan: tombol soal remedial, tautan naskah pada kolom nilai, materi pada lembar sesi (T-07d dan T-07e), "Bagikan ke kelas" (T-06b), "Ajukan ke sekolah" (T-08).
@@ -56,4 +58,4 @@
 
 ### Akun
 
-T-01 sampai T-07b dan T-07f menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-07c. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.
+T-01 sampai T-07b T-07e, dan T-07f menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-07d. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.

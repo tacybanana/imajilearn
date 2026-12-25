@@ -344,8 +344,8 @@ func collide(a, b VisualPart) bool {
 
 func flat(text string) string { return strings.Join(strings.Fields(text), " ") }
 
-func (j *job) visual(ctx context.Context) error {
-	v, err := ask(ctx, j, ai.Request{Feature: "visual", System: visualRules, Data: map[string]string{"title": j.title, "text": j.text}},
+func (j *mediaJob) visual(ctx context.Context) error {
+	v, err := ask(ctx, j.job, ai.Request{Feature: "visual", System: visualRules, Data: map[string]string{"title": j.title, "text": j.text}},
 		func(raw json.RawMessage) (Visual, string) {
 			var v Visual
 			more := struct {

@@ -569,6 +569,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/exams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pustaka, terbaru lebih dulu */
+        get: operations["listExams"];
+        put?: never;
+        /** Siapkan dokumen dari materi atau teks. Permintaan ulang dengan ID yang sama tidak membuat dokumen kedua */
+        post: operations["createExam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exams/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Satu dokumen beserta isinya */
+        get: operations["getExam"];
+        /** Simpan perubahan guru */
+        put: operations["updateExam"];
+        post?: never;
+        /** Hapus dokumen */
+        delete: operations["deleteExam"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exams/{id}/copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Duplikat dokumen */
+        post: operations["copyExam"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/exams/{id}/generation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Isi dokumen dengan AI */
+        post: operations["generateExam"];
+        /** Hentikan pembuatan. Bagian yang sudah jadi tetap ada */
+        delete: operations["stopExam"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1847,6 +1919,109 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        DocumentCopyBody: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            variant?: "remedial";
+        };
+        DocumentCreateExamBody: {
+            body: components["schemas"]["Exam"];
+            /** Format: int64 */
+            grade: number;
+            /** Format: uuid */
+            id: string;
+            sources: components["schemas"]["SourceInput"][];
+            subject: string;
+            /** @description Kosong memakai nama bawaan */
+            title: string;
+        };
+        DocumentExam: {
+            body: components["schemas"]["Exam"];
+            /** Format: int64 */
+            done: number;
+            /** Format: date-time */
+            generatedAt: string | null;
+            /** Format: int64 */
+            grade: number;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int64
+             * @description Jumlah soal atau butir
+             */
+            items: number;
+            problem: components["schemas"]["MediaProblem"];
+            sources: components["schemas"]["DocumentSource"][];
+            /** @enum {string} */
+            status: "draft" | "queued" | "running" | "ready" | "failed";
+            subject: string;
+            title: string;
+            /** Format: int64 */
+            total: number;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Jenis ujian atau jenis LKPD */
+            variety: string;
+            /** Format: int64 */
+            version: number;
+            /** @description Menunggu layanan AI sebelum mencoba lagi */
+            waiting: boolean;
+        };
+        DocumentGenerationBody: {
+            /** Format: int64 */
+            version: number;
+        };
+        DocumentInfo: {
+            /** Format: int64 */
+            done: number;
+            /** Format: date-time */
+            generatedAt: string | null;
+            /** Format: int64 */
+            grade: number;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int64
+             * @description Jumlah soal atau butir
+             */
+            items: number;
+            problem: components["schemas"]["MediaProblem"];
+            sources: components["schemas"]["DocumentSource"][];
+            /** @enum {string} */
+            status: "draft" | "queued" | "running" | "ready" | "failed";
+            subject: string;
+            title: string;
+            /** Format: int64 */
+            total: number;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Jenis ujian atau jenis LKPD */
+            variety: string;
+            /** Format: int64 */
+            version: number;
+            /** @description Menunggu layanan AI sebelum mencoba lagi */
+            waiting: boolean;
+        };
+        DocumentList: {
+            items: components["schemas"]["DocumentInfo"][];
+            /** Format: int64 */
+            limit: number;
+        };
+        DocumentSource: {
+            materialId?: string;
+            pages: number[];
+            title: string;
+        };
+        DocumentUpdateExamBody: {
+            body: components["schemas"]["Exam"];
+            /** Format: int64 */
+            grade: number;
+            subject: string;
+            title: string;
+            /** Format: int64 */
+            version: number;
+        };
         DraftInputBody: {
             daysOff: string[];
             lessons: components["schemas"]["LessonInput"][];
@@ -1878,6 +2053,51 @@ export interface components {
             /** @description Pesan yang boleh ditampilkan */
             message: string;
             requestId?: string;
+        };
+        Exam: {
+            counts: components["schemas"]["QuestionCounts"];
+            /** @enum {string} */
+            difficulty: "easy" | "medium" | "hard" | "mixed";
+            header: components["schemas"]["ExamHeader"];
+            /** Format: int64 */
+            minutes: number;
+            /** @description Kosong saat dokumen dibuat */
+            questions: components["schemas"]["ExamQuestion"][];
+            /**
+             * Format: int64
+             * @enum {integer}
+             */
+            semester: 1 | 2;
+            summary: string;
+            /** @enum {string} */
+            type: "daily" | "midterm" | "final" | "remedial";
+        };
+        ExamHeader: {
+            district: string;
+            grade: string;
+            minutes: string;
+            school: string;
+            semester: string;
+            subject: string;
+        };
+        ExamQuestion: {
+            answer: string;
+            /** @enum {string} */
+            difficulty: "easy" | "medium" | "hard";
+            explanation: string;
+            /** @enum {string} */
+            form: "multipleChoice" | "shortAnswer" | "essay";
+            id: string;
+            indicator: string;
+            /** @enum {string} */
+            level: "C1" | "C2" | "C3" | "C4";
+            options: string[];
+            outcome: string;
+            prompt: string;
+            rubric: string;
+            /** Format: double */
+            score: number;
+            topic: string;
         };
         ForgotInputBody: {
             /** Format: email */
@@ -2527,6 +2747,14 @@ export interface components {
             /** Format: int64 */
             sectionIndex: number;
         };
+        QuestionCounts: {
+            /** Format: int64 */
+            essay: number;
+            /** Format: int64 */
+            multipleChoice: number;
+            /** Format: int64 */
+            shortAnswer: number;
+        };
         Reading: {
             quiz: components["schemas"]["Question"][];
             sections: components["schemas"]["ReadingSection"][];
@@ -2821,6 +3049,13 @@ export interface components {
             cues: components["schemas"]["Cue"][];
             /** Format: int64 */
             number: number;
+        };
+        SourceInput: {
+            /** Format: uuid */
+            materialId?: string;
+            pages?: number[];
+            text?: string;
+            title?: string;
         };
         Stats: {
             /** Format: int64 */
@@ -4556,6 +4791,266 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ClassroomDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listExams: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentList"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentCreateExamBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentExam"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentExam"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentUpdateExamBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentExam"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteExam: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    copyExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentCopyBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentExam"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    generateExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentGenerationBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentExam"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stopExam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentExam"];
                 };
             };
             /** @description Error */

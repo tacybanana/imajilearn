@@ -38,7 +38,7 @@ type part[T any] struct {
 }
 
 // lesson writes the text in parts, joins them, and then draws a picture for each page.
-func lesson[T lessonContent](ctx context.Context, j *job, rules string, check func(json.RawMessage) (T, string), join func(title string, parts []T) T) error {
+func lesson[T lessonContent](ctx context.Context, j *mediaJob, rules string, check func(json.RawMessage) (T, string), join func(title string, parts []T) T) error {
 	var content T
 	if j.content == nil {
 		var err error
@@ -54,7 +54,7 @@ func lesson[T lessonContent](ctx context.Context, j *job, rules string, check fu
 	return j.put(ctx, `status = 'ready', done = total, generated_at = coalesce(generated_at, now()), updated_at = now(), work = null`)
 }
 
-func lessonText[T lessonContent](ctx context.Context, j *job, rules string, check func(json.RawMessage) (T, string), join func(string, []T) T) (content T, err error) {
+func lessonText[T lessonContent](ctx context.Context, j *mediaJob, rules string, check func(json.RawMessage) (T, string), join func(string, []T) T) (content T, err error) {
 	var parts []part[T]
 	if j.work != nil {
 		if err := json.Unmarshal(j.work, &parts); err != nil {
@@ -84,7 +84,7 @@ func lessonText[T lessonContent](ctx context.Context, j *job, rules string, chec
 				if many {
 					r.System += "\nIni potongan berurutan dari materi yang lebih panjang. Jelaskan konsep di potongan ini saja. Lewati pengantar dan penutup umum."
 				}
-				results[n], errs[n] = ask(ctx, j, r, check)
+				results[n], errs[n] = ask(ctx, j.job, r, check)
 			})
 		}
 		group.Wait()

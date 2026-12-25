@@ -18,7 +18,7 @@ import (
 const firstPainterLimit = 13
 
 // illustrate gives every page a picture, or marks it as better without one. Pages that are done stay as they are.
-func illustrate(ctx context.Context, j *job, scenes []scene) error {
+func illustrate(ctx context.Context, j *mediaJob, scenes []scene) error {
 	done := map[int]bool{}
 	rows, err := j.s.pool.Query(ctx, `select position from media_pictures where media_id = $1 and (body is not null or skipped) and not redraw`, j.id)
 	if err != nil {
@@ -58,7 +58,7 @@ func illustrate(ctx context.Context, j *job, scenes []scene) error {
 }
 
 // save finishes a picture. A second drawing that came to nothing leaves the first one in place.
-func (j *job) save(ctx context.Context, position int, body []byte, page *int) error {
+func (j *mediaJob) save(ctx context.Context, position int, body []byte, page *int) error {
 	if body == nil {
 		kept, err := j.s.pool.Exec(ctx, `update media_pictures set redraw = false, task = '' where media_id = $1 and position = $2 and redraw`, j.id, position)
 		if err != nil || kept.RowsAffected() > 0 {
@@ -71,7 +71,7 @@ func (j *job) save(ctx context.Context, position int, body []byte, page *int) er
 	return err
 }
 
-func (j *job) picture(ctx context.Context, scenes []scene, i int) error {
+func (j *mediaJob) picture(ctx context.Context, scenes []scene, i int) error {
 	if len(j.s.kit.Painters) == 0 {
 		return j.save(ctx, i, nil, nil)
 	}
@@ -147,14 +147,14 @@ func (j *job) picture(ctx context.Context, scenes []scene, i int) error {
 }
 
 // mark notes which painter holds a paid task for a picture.
-func (j *job) mark(ctx context.Context, i, painter int, task string) error {
+func (j *mediaJob) mark(ctx context.Context, i, painter int, task string) error {
 	_, err := j.s.pool.Exec(ctx, `update media_pictures set task = $3, painter = $4 where media_id = $1 and position = $2`, j.id, i, task, painter)
 	return err
 }
 
 // draw asks the painters one after the other, starting with the given one. It returns nothing when none of them can,
 // because the lesson matters more than the picture.
-func (j *job) draw(ctx context.Context, i, painter int, prompt string) ([]byte, error) {
+func (j *mediaJob) draw(ctx context.Context, i, painter int, prompt string) ([]byte, error) {
 	if painter == 0 && len(j.s.kit.Painters) > 1 {
 		var first int
 		if err := j.s.pool.QueryRow(ctx, `select count(*) from media_pictures where media_id = $1 and position <> $2 and painter = 0 and (task <> '' or body is not null)`, j.id, i).Scan(&first); err != nil {
@@ -173,7 +173,7 @@ func (j *job) draw(ctx context.Context, i, painter int, prompt string) ([]byte, 
 }
 
 // paint asks one painter. It returns nothing when that painter cannot help, and an error when a later try might work.
-func (j *job) paint(ctx context.Context, i, painter int, prompt, task string) ([]byte, error) {
+func (j *mediaJob) paint(ctx context.Context, i, painter int, prompt, task string) ([]byte, error) {
 	body, used, err := j.s.kit.Painters[painter].Paint(ctx, prompt, task, func(task string) error { return j.mark(ctx, i, painter, task) })
 	ai.Record(ctx, j.s.pool, j.unit, []ai.Usage{used}, err != nil)
 	if err == nil {
@@ -209,7 +209,7 @@ var (
 	negated    = regexp.MustCompile(`(?i)\b(no|without|avoid)\s+(labels?|captions?|legends?|annotations?|arrows?|callouts?|insets?|text|lettering)\b`)
 )
 
-func (j *job) plan(ctx context.Context, scenes []scene, i int, figures []pdf.Figure, again bool) (drawing, error) {
+func (j *mediaJob) plan(ctx context.Context, scenes []scene, i int, figures []pdf.Figure, again bool) (drawing, error) {
 	type candidate struct {
 		ID      int    `json:"id"`
 		Page    int    `json:"page"`
@@ -231,7 +231,7 @@ func (j *job) plan(ctx context.Context, scenes []scene, i int, figures []pdf.Fig
 	if again {
 		r.System += "\nThe teacher wants another picture. Set generate to true and choose a clearly different composition of the same facts."
 	}
-	return ask(ctx, j, r, func(raw json.RawMessage) (d drawing, problem string) {
+	return ask(ctx, j.job, r, func(raw json.RawMessage) (d drawing, problem string) {
 		if json.Unmarshal(raw, &d) != nil {
 			return d, "Return figureId, generate, subject, composition and details in the described types."
 		}

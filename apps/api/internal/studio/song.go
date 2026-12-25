@@ -198,7 +198,7 @@ func (s Song) cuesOf(words []ai.Word) []Cue {
 }
 
 // song writes lyrics, orders the recording once, and collects it when it is finished.
-func (j *job) song(ctx context.Context) error {
+func (j *mediaJob) song(ctx context.Context) error {
 	music := j.s.kit.Musician
 	if music == nil {
 		return &ai.Error{Code: ai.Off}
@@ -206,7 +206,7 @@ func (j *job) song(ctx context.Context) error {
 	var song Song
 	if j.content == nil {
 		var err error
-		song, err = ask(ctx, j, ai.Request{Feature: "song", System: songRules, Data: map[string]string{"title": j.title, "text": j.text}}, songOf)
+		song, err = ask(ctx, j.job, ai.Request{Feature: "song", System: songRules, Data: map[string]string{"title": j.title, "text": j.text}}, songOf)
 		if err != nil {
 			return err
 		}
@@ -259,7 +259,7 @@ func (j *job) song(ctx context.Context) error {
 	return j.put(ctx, `status = 'ready', generated_at = now(), updated_at = now()`)
 }
 
-func (j *job) order(ctx context.Context, song Song) (string, error) {
+func (j *mediaJob) order(ctx context.Context, song Song) (string, error) {
 	if err := j.put(ctx, `task = $3`, ai.Sending); err != nil {
 		return "", err
 	}
@@ -277,7 +277,7 @@ func (j *job) order(ctx context.Context, song Song) (string, error) {
 }
 
 // collect stores one recording with the times of its lines.
-func (j *job) collect(ctx context.Context, song Song, task string, position int, track ai.Track) error {
+func (j *mediaJob) collect(ctx context.Context, song Song, task string, position int, track ai.Track) error {
 	var aligned, stored bool
 	if err := j.s.pool.QueryRow(ctx, `insert into media_songs (media_id, position, track) values ($1, $2, $3)
 		on conflict (media_id, position) do update set position = excluded.position returning aligned, body is not null`, j.id, position, track.ID).Scan(&aligned, &stored); err != nil {

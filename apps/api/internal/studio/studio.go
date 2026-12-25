@@ -24,16 +24,19 @@ type Service struct {
 	kit  *ai.Kit
 	// wake tells an idle worker about new work, so it does not wait for its next look at the queue.
 	wake chan struct{}
+	// generators fill documents, by kind.
+	generators map[string]func(context.Context, *job) error
 }
 
 // New takes a nil kit while AI is switched off. Material and finished media still work then.
 func New(pool *pgxpool.Pool, api huma.API, acc *accounts.Service, bill *billing.Service, kit *ai.Kit) *Service {
-	return &Service{pool: pool, api: api, acc: acc, bill: bill, kit: kit, wake: make(chan struct{}, 1)}
+	return &Service{pool: pool, api: api, acc: acc, bill: bill, kit: kit, wake: make(chan struct{}, 1), generators: map[string]func(context.Context, *job) error{}}
 }
 
 func (s *Service) Register() {
 	s.registerMaterials()
 	s.registerMedia()
+	registerDocuments(s, exams)
 }
 
 // reading stays open after a plan ends, so a teacher never loses their own work.
@@ -51,6 +54,15 @@ func (s *Service) change(ctx context.Context, fn func(tx pgx.Tx, me string) erro
 
 // oneLine trims what someone typed to a single line of at most limit characters.
 func oneLine(value string, limit int) string {
-	r := []rune(strings.Join(strings.Fields(value), " "))
-	return strings.TrimSpace(string(r[:min(len(r), limit)]))
+	return strings.TrimSpace(cutRunes(strings.Join(strings.Fields(value), " "), limit))
+}
+
+func cutRunes(value string, limit int) string {
+	r := []rune(value)
+	return string(r[:min(len(r), limit)])
+}
+
+// cleanText keeps the lines of a longer text. PostgreSQL cannot store a zero character.
+func cleanText(value string) string {
+	return strings.TrimSpace(strings.ReplaceAll(value, "\x00", ""))
 }

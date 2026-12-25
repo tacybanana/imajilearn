@@ -390,3 +390,17 @@ func sourceText(ctx context.Context, q db.Q, materialID string, pages []int) (te
 	}
 	return text, "", nil
 }
+
+// usableText returns the chosen text, or tells the teacher why it cannot be used.
+func usableText(ctx context.Context, q db.Q, materialID string, pages []int) (string, error) {
+	text, problem, err := sourceText(ctx, q, materialID, pages)
+	switch {
+	case err != nil:
+		return "", err
+	case problem == tooLong:
+		return "", errTooMuch
+	case problem != "":
+		return "", errUnreadable
+	}
+	return text, nil
+}
