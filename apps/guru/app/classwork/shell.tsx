@@ -3,7 +3,7 @@
 import type { ApiError, Schemas } from "@imajilearn/api-client";
 import { api, call } from "@imajilearn/api-client";
 import { dayIn, useAccount, useErrorText, useI18n } from "@imajilearn/ui";
-import { BookOpenCheckIcon, NotebookPenIcon, RefreshCwIcon, ShuffleIcon, UsersIcon } from "lucide-react";
+import { BookOpenCheckIcon, DoorOpenIcon, NotebookPenIcon, RefreshCwIcon, ShuffleIcon, UsersIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -20,6 +20,7 @@ export const classYear = ({ academicYear }: Pick<Schemas["Classroom"], "academic
 const sections = [
   { href: "/kelas", label: "class.classesStudentRosters", Icon: UsersIcon },
   { href: "/nilai", label: "class.gradebook", Icon: BookOpenCheckIcon },
+  { href: "/ruang-kelas", label: "class.classroom", Icon: DoorOpenIcon },
   { href: "/jurnal", label: "class.teachingJournal", Icon: NotebookPenIcon },
   { href: "/toolkit", label: "class.toolkit", Icon: ShuffleIcon },
 ];

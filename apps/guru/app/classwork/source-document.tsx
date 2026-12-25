@@ -11,7 +11,8 @@ export type SourceKind = "exam" | "worksheet";
 
 const loadExams = () => call(api.GET("/api/v1/exams")).then(({ items }) => items);
 const loadWorksheets = () => call(api.GET("/api/v1/worksheets")).then(({ items }) => items);
-const loadLessonLinks = () =>
+/** Everything a teacher can point a lesson or an assignment at. */
+export const loadSources = () =>
   Promise.all([call(api.GET("/api/v1/materials")).then(({ items }) => items.filter(({ archived }) => !archived)), loadWorksheets(), loadExams()]).then(
     ([materials, worksheets, exams]) => ({
       materials,
@@ -113,7 +114,7 @@ export function LessonLinks(props: LinksProps) {
 
 function LinkFields({ draft, subject, subjectId, disabled, onChange }: LinksProps) {
   const { t } = useI18n();
-  const { data, loading } = useLoad("lesson-links", loadLessonLinks);
+  const { data, loading } = useLoad("lesson-links", loadSources);
   // Items of the same subject come alone when there are any.
   const near = <T,>(items: T[] = [], fits: (item: T) => boolean) => (items.some(fits) ? items.filter(fits) : items);
   const field = (name: "materialId" | "worksheetId" | "examId", label: string, items: { id: string; title: string }[]) => {

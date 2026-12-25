@@ -6,6 +6,7 @@ import { ArrowLeftIcon, CopyIcon, EyeIcon, EyeOffIcon, LoaderCircleIcon, Printer
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Mascot } from "../../mascot";
+import { ShareLink } from "../../classwork/share-link";
 import { useNotify } from "../../notify";
 import { Projector } from "../../projector";
 import type { useDocument } from "../documents/use-document";
@@ -116,6 +117,7 @@ export function WorksheetViewer({ editor, onBack, onDuplicate, onDelete }: Props
             <Trash2Icon size={17} aria-hidden />
             {t("studio.delete")}
           </button>
+          {written && !generating && <ShareLink source="LKPD" id={worksheet.id} />}
           {written && <PrintButtons foldable={foldable} disabled={generating} />}
         </div>
       </div>

@@ -12,7 +12,7 @@ const links = [
   { href: "/beranda", label: "nav.home", Icon: HouseIcon },
   { href: "/buat-media", label: "nav.media", Icon: SparklesIcon, within: ["/materi"] },
   { href: "/jadwal", label: "nav.schedule", Icon: CalendarDaysIcon },
-  { href: "/kelas", label: "nav.classesGrades", Icon: GraduationCapIcon, within: ["/nilai", "/jurnal", "/toolkit"] },
+  { href: "/kelas", label: "nav.classesGrades", Icon: GraduationCapIcon, within: ["/nilai", "/ruang-kelas", "/jurnal", "/toolkit"] },
 ];
 
 export function Workspace({ children }: { children: ReactNode }) {

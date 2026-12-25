@@ -603,6 +603,22 @@
 .material-output-page .format-detail {
   margin: 0;
 }
+.material-output-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.material-output-bar .btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 15px;
+}
+.material-output-bar .material-history-return {
+  margin-bottom: 0;
+}
 .material-history-return {
   display: inline-flex;
   align-items: center;

@@ -8,6 +8,7 @@ import { useDeferredValue, useState } from "react";
 import { Mascot } from "../../../mascot";
 import { progressText, studioOf, type Kind, type Media } from "../../../studio/kinds";
 import { Progress } from "../../../studio/media-jobs";
+import { ShareLink } from "../../../classwork/share-link";
 import { MediaList } from "../../../studio/media-list";
 import { Result, SearchBox } from "../../../studio/media-studio";
 import { pageText } from "../../../studio/pages";
@@ -33,10 +34,13 @@ export function MaterialMedia({ material, kind }: { material: Detail; kind: Kind
   if (resultId) {
     return (
       <div className="material-panel material-output-page">
-        <button type="button" className="material-history-return" onClick={() => router.push(`${href}?riwayat=1`, { scroll: false })}>
-          <HistoryIcon size={18} aria-hidden />
-          {t("studio.mediaHistory", { name })}
-        </button>
+        <div className="material-output-bar">
+          <button type="button" className="material-history-return" onClick={() => router.push(`${href}?riwayat=1`, { scroll: false })}>
+            <HistoryIcon size={18} aria-hidden />
+            {t("studio.mediaHistory", { name })}
+          </button>
+          <ShareLink source="MATERIAL" id={material.id} kind={kind} mediaId={resultId} size={16} />
+        </div>
         <Result key={resultId} id={resultId} name={name} />
       </div>
     );

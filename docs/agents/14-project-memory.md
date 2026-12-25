@@ -23,6 +23,7 @@
 | ADR-17 | Paket Guru yang berakhir hanya menutup perubahan. Membaca, mencetak, dan mengunduh kelas pribadi tetap terbuka | Data kelas milik guru, sehingga guru harus bisa mengambilnya |
 | ADR-18 | Nilai yang belum disimpan dihitung server lewat endpoint preview | Satu rumus untuk layar, Excel, dan cetakan. Pecahan eksak tidak perlu ditulis dua kali |
 | ADR-19 | Media Studio dibuat worker di server. Baris media sekaligus baris antrean | Produk lama membuat media lewat permintaan browser yang berulang, sehingga berhenti saat halaman ditutup |
+| ADR-24 | Nomor percobaan siswa menggantikan kunci idempotensi, dan mengakhiri sesi berarti menghapus barisnya | Tidak perlu tabel kunci, nomor epoch, atau versi PIN. Unik per siswa dan tugas sudah dijamin database |
 | ADR-23 | Kisi teka-teki silang hanya dihitung di Go | Produk lama menghitungnya di browser dan server dengan kode yang sama. Dua bahasa berarti dua salinan yang bisa berbeda |
 | ADR-22 | Ujian, LKPD, dan Modul Ajar memakai satu mesin dokumen generik | Pustaka, versi, salinan, antrean, dan batasnya sama. Ujian dikerjakan lebih dulu karena Modul Ajar melampirkan keduanya |
 | ADR-21 | Satu adegan 3D dengan dua perender: WebGL, atau SVG bila WebGL tidak ada | Produk lama memelihara gambar cadangan terpisah untuk setiap model |
@@ -41,6 +42,14 @@
 
 ## Handoff
 
+### Ruang Kelas dan portal siswa (T-06b, 26 Desember 2026)
+
+- Server ada di `apps/api/internal/portal`. Layar guru di `apps/guru/app/(ruang)/ruang-kelas/`, layar siswa di `apps/guru/app/ruang/` tanpa akun dewasa.
+- Isi baru yang boleh dilihat siswa harus ditambahkan ke `StudentQuestion`, `StudentWorksheet`, atau `StudentMedia`. Jangan mengirim tipe Studio langsung.
+- `ShareLink` di `apps/guru/app/classwork/share-link.tsx` membuka form bagikan dengan isi yang sudah terpilih.
+- Produksi menolak mulai tanpa `STUDENT_PIN_SECRET`. Menggantinya membatalkan semua PIN.
+- Teks layar guru memakai awalan `portal.`, teks siswa memakai `room.`.
+
 ### Studio: materi dan bacaan (T-07a, 26 Desember 2026)
 
 - Mesin AI ada di `apps/api/internal/ai`, pembaca PDF di `internal/pdf`, dan antrean di `internal/studio/worker.go`. Jenis media baru cukup menambah generator, fixture, lalu satu entri di `apps/guru/app/studio/kinds.ts`.
@@ -51,15 +60,14 @@
 - `useDocument(..., { manual: true })` dipakai layar yang punya tombol Simpan, seperti LKPD dan Modul Ajar.
 - Media yang pernah selesai dikenali dari `generated_at`, bukan `status`. Status kembali `queued` selama satu gambarnya dibuat ulang.
 - Penyedia AI sungguhan belum pernah dipanggil. Uji memakai server tiruan dan `AI=fixture`.
-- Belum dikembalikan: "Bagikan ke kelas" (T-06b), "Ajukan ke sekolah" (T-08).
+- Belum dikembalikan: "Ajukan ke sekolah" (T-08).
 
 ### Kelas pribadi (T-06, 26 Desember 2026)
 
 - Kelas pribadi selesai di branch `feat/personal-classes`. Ruang Kelas dan portal siswa pindah ke T-06b.
 - Komponen yang dipakai lintas layar ada di `apps/guru/app/classwork/`. Gayanya di `classwork.css`, berasal dari nilai produk lama dan dibatasi oleh pembungkus `.classwork` dan `.schedule`.
-- T-06b mengembalikan tab Ruang Kelas.
 - Teks layar kelas memakai awalan `class.` dan teks cetak memakai `print.` di `apps/guru/locales`.
 
 ### Akun
 
-T-01 sampai T-07 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-06b. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.
+T-01 sampai T-07 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-08. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.

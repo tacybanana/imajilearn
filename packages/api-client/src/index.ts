@@ -12,6 +12,7 @@ export class ApiError extends Error {
     message: string,
     readonly fields: Record<string, string> = {},
     readonly requestId?: string,
+    /** A number for texts that the screen writes itself, such as the tries that are left. */ readonly count = 0,
   ) {
     super(message);
     this.name = "ApiError";
@@ -30,11 +31,5 @@ export async function call<T>(request: Promise<Result<T>>): Promise<T> {
   }
   if (result.response.ok) return result.data as T;
   const detail = (result.error as Partial<Schemas["Error"]> | undefined)?.error;
-  throw new ApiError(
-    result.response.status,
-    detail?.code ?? "UNKNOWN",
-    detail?.message ?? "Permintaan gagal. Coba lagi.",
-    detail?.fields,
-    detail?.requestId,
-  );
+  throw new ApiError(result.response.status, detail?.code ?? "UNKNOWN", detail?.message ?? "Permintaan gagal. Coba lagi.", detail?.fields, detail?.requestId, detail?.count);
 }

@@ -433,7 +433,7 @@ func (s *Service) registerWorksheets() {
 		})
 
 	huma.Register(s.api, s.reading("getWorksheetPicture", "/worksheets/{id}/picture", "Sampul atau gambar yang dilabeli"),
-		func(ctx context.Context, in *DocumentPath) (*picture, error) {
+		func(ctx context.Context, in *DocumentPath) (*Picture, error) {
 			var body []byte
 			err := s.pool.QueryRow(ctx, `select p.body from document_pictures p join documents d on d.id = p.document_id
 				where d.id = $1 and d.account_id = $2 and p.body is not null`, in.ID, accounts.From(ctx).ID).Scan(&body)

@@ -10,7 +10,8 @@ Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pa
 | `billing`     | Paket, tagihan, pembayaran, hak akses paket          |
 | `schools`     | Sekolah, anggota, undangan, persetujuan data         |
 | `official`    | Kelas resmi, penugasan, jadwal, presensi, arsip      |
-| `classroom`   | Kelas pribadi, buku nilai, ruang kelas, portal siswa |
+| `classroom`   | Kelas pribadi dan buku nilai                         |
+| `portal`      | Ruang Kelas: kode, PIN, sesi siswa, tugas, penilaian |
 | `studio`      | Modul ajar, media, LKPD, ujian                       |
 | `supervision` | Pengajuan, catatan, laporan, pustaka                 |
 | `ops`         | Pengaturan platform, kuota AI, pemakaian, audit      |
@@ -49,6 +50,15 @@ Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pa
 - QR sesi hidup paling lama lima menit atau sampai pelajaran selesai. Versi jadwal, pelajaran, dan hak guru diperiksa lagi saat siswa mencatat hadir, sehingga terbit ulang dan pencabutan hak langsung menggugurkannya.
 - Satu status per siswa, kelas, dan tanggal. Pindai hanya menyisipkan Hadir bila belum ada status. Pengisian manual mengirim status yang dilihat guru, dan ditolak bila status itu sudah berubah.
 - Kode kartu dan kode pribadi hanya keluar lewat halaman cetak admin. Arsip XLSX dan JSON tidak memuatnya.
+
+## Ruang Kelas dan siswa
+
+- Siswa tidak punya akun. Kode kelas membuka daftar nama pendek, lalu PIN empat angka membuka sesi. Cookie, tabel, dan guard sesi siswa terpisah dari sesi dewasa, dan setiap permintaan memeriksa lagi bahwa kelas terbuka serta siswa masih aktif.
+- PIN disimpan sebagai HMAC dengan `STUDENT_PIN_SECRET` dan hanya dikirim satu kali saat diterbitkan. PIN baru dan "Keluar Semua Perangkat" menghapus sesi yang ada. Satu siswa paling banyak masuk di tiga perangkat.
+- Soal dan LKPD dibekukan saat dibagikan. Materi menunjuk media tertentu, sehingga media yang dibuat kemudian tidak mengganti bacaan yang sudah dibagikan.
+- Isi untuk siswa disalin per kolom yang diizinkan. Kunci, pembahasan, rubrik, dan catatan guru tidak pernah ikut sebelum waktunya, dan rubrik tidak pernah ikut sama sekali.
+- Nomor percobaan menjadi kunci pengiriman (`PUT /student/assignments/{id}/attempts/{n}`). Kiriman ulang dengan jawaban yang sama menemukan percobaan yang sudah ada, sedangkan jawaban lain ditolak.
+- Nilai masuk Buku Nilai hanya setelah guru menyetujui. Sel yang sudah diubah dengan tangan, dikecualikan, atau punya remedial tidak ditimpa; guru memilih nilai mana yang dipakai.
 
 ## Studio dan AI
 

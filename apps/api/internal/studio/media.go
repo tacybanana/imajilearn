@@ -81,16 +81,20 @@ type Media struct {
 	Source      MediaSource   `json:"source"`
 }
 
-// MediaDetail carries the finished content. Only the field of its own kind is set.
+// MediaContent is what a reader sees, teacher or student. Only the field of its own kind is set.
+type MediaContent struct {
+	Reading  *Reading `json:"reading,omitempty"`
+	Slides   *Slides  `json:"slides,omitempty"`
+	Song     *Song    `json:"song,omitempty"`
+	Visual   *Visual  `json:"visual,omitempty"`
+	Pictures []bool   `json:"pictures" doc:"Urutan sama dengan bagian. Benar bila bagian itu punya gambar"`
+}
+
 type MediaDetail struct {
 	Media
-	Reading   *Reading `json:"reading,omitempty"`
-	Slides    *Slides  `json:"slides,omitempty"`
-	Song      *Song    `json:"song,omitempty"`
-	Visual    *Visual  `json:"visual,omitempty"`
-	Pictures  []bool   `json:"pictures" doc:"Urutan sama dengan bagian. Benar bila bagian itu punya gambar"`
-	Redraws   int      `json:"redraws" doc:"Sisa kesempatan membuat ulang gambar"`
-	Redrawing *int     `json:"redrawing" doc:"Gambar yang sedang dibuat ulang"`
+	MediaContent
+	Redraws   int  `json:"redraws" doc:"Sisa kesempatan membuat ulang gambar"`
+	Redrawing *int `json:"redrawing" doc:"Gambar yang sedang dibuat ulang"`
 }
 
 // redrawLimit is how many pictures of one media a teacher can have drawn again.
@@ -122,7 +126,8 @@ func ownMedia(ctx context.Context, q db.Q, me, id string) (Media, error) {
 	return v, err
 }
 
-func mediaDetail(ctx context.Context, q db.Q, me, id string) (v MediaDetail, err error) {
+// MediaOf returns media only for its owner, without the hints that are meant for the illustrator.
+func MediaOf(ctx context.Context, q db.Q, me, id string) (v MediaDetail, err error) {
 	if v.Media, err = ownMedia(ctx, q, me, id); err != nil {
 		return v, err
 	}
@@ -295,7 +300,7 @@ func (s *Service) registerMedia() {
 	}
 	huma.Register(s.api, s.reading("getMedia", "/media/{id}", "Isi media, atau kemajuannya selama dibuat"),
 		func(ctx context.Context, in *MediaPath) (*httpx.Out[MediaDetail], error) {
-			v, err := mediaDetail(ctx, s.pool, accounts.From(ctx).ID, in.ID)
+			v, err := MediaOf(ctx, s.pool, accounts.From(ctx).ID, in.ID)
 			return httpx.OK(v), err
 		})
 
@@ -346,17 +351,8 @@ func (s *Service) registerMedia() {
 		Position int `path:"position" minimum:"0" maximum:"1000"`
 	}
 	huma.Register(s.api, s.reading("getMediaPicture", "/media/{id}/pictures/{position}", "Gambar satu bagian"),
-		func(ctx context.Context, in *PicturePath) (*picture, error) {
-			var body []byte
-			err := s.pool.QueryRow(ctx, `select p.body from media_pictures p join media m on m.id = p.media_id
-				where m.id = $1 and m.account_id = $2 and p.position = $3 and p.body is not null`, in.ID, accounts.From(ctx).ID, in.Position).Scan(&body)
-			if errors.Is(err, pgx.ErrNoRows) {
-				return nil, errMedia
-			}
-			if err != nil {
-				return nil, err
-			}
-			return pictureOf(ai.PictureType(body), body), nil
+		func(ctx context.Context, in *PicturePath) (*Picture, error) {
+			return PictureOf(ctx, s.pool, accounts.From(ctx).ID, in.ID, in.Position)
 		})
 
 	huma.Register(s.api, s.writing("redrawMediaPicture", http.MethodPost, "/media/{id}/pictures/{position}/redraw", "Buat ulang satu gambar. Gambar lama tetap tampil sampai gantinya selesai"),
@@ -409,17 +405,40 @@ func (s *Service) registerMedia() {
 		Number int `path:"number" minimum:"1" maximum:"8"`
 	}
 	song := s.reading("getMediaSong", "/media/{id}/songs/{number}", "Rekaman satu versi lagu. Mendukung permintaan sebagian")
-	song.Responses = map[string]*huma.Response{"200": {Description: "Rekaman MP3", Content: map[string]*huma.MediaType{"audio/mpeg": {Schema: &huma.Schema{Type: "string", Format: "binary"}}}}}
+	song.Responses = SongResponse()
 	huma.Register(s.api, song, func(ctx context.Context, in *SongPath) (*huma.StreamResponse, error) {
-		var body []byte
-		err := s.pool.QueryRow(ctx, `select v.body from media_songs v join media m on m.id = v.media_id
-			where m.id = $1 and m.account_id = $2 and v.position = $3 and v.body is not null`, in.ID, accounts.From(ctx).ID, in.Number-1).Scan(&body)
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, errMedia
-		}
-		if err != nil {
-			return nil, err
-		}
-		return httpx.Playable("audio/mpeg", body), nil
+		return SongOf(ctx, s.pool, accounts.From(ctx).ID, in.ID, in.Number)
 	})
+}
+
+// SongResponse describes a recording in the contract.
+func SongResponse() map[string]*huma.Response {
+	return map[string]*huma.Response{"200": {Description: "Rekaman MP3", Content: map[string]*huma.MediaType{"audio/mpeg": {Schema: &huma.Schema{Type: "string", Format: "binary"}}}}}
+}
+
+// PictureOf and SongOf serve the files of media that belongs to the given teacher.
+func PictureOf(ctx context.Context, q db.Q, owner, mediaID string, position int) (*Picture, error) {
+	var body []byte
+	err := q.QueryRow(ctx, `select p.body from media_pictures p join media m on m.id = p.media_id
+		where m.id = $1 and m.account_id = $2 and p.position = $3 and p.body is not null`, mediaID, owner, position).Scan(&body)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, errMedia
+	}
+	if err != nil {
+		return nil, err
+	}
+	return pictureOf(ai.PictureType(body), body), nil
+}
+
+func SongOf(ctx context.Context, q db.Q, owner, mediaID string, number int) (*huma.StreamResponse, error) {
+	var body []byte
+	err := q.QueryRow(ctx, `select v.body from media_songs v join media m on m.id = v.media_id
+		where m.id = $1 and m.account_id = $2 and v.position = $3 and v.body is not null`, mediaID, owner, number-1).Scan(&body)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, errMedia
+	}
+	if err != nil {
+		return nil, err
+	}
+	return httpx.Playable("audio/mpeg", body), nil
 }

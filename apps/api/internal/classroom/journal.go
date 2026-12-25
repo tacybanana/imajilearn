@@ -117,7 +117,7 @@ func readSession(ctx context.Context, q db.Q, me accounts.Account, slotID, day s
 	if v.Slot, err = ownSlot(ctx, q, me.ID, slotID); err != nil {
 		return v, err
 	}
-	if day > today(me) {
+	if day > Today(me) {
 		return v, errFuture
 	}
 	if year, semester := termOf(day); year != v.Slot.AcademicYear || semester != v.Slot.Semester {
@@ -127,7 +127,7 @@ func readSession(ctx context.Context, q db.Q, me accounts.Account, slotID, day s
 		return v, err
 	}
 	if v.Slot.ClassroomID != nil {
-		c, err := own(ctx, q, me.ID, *v.Slot.ClassroomID)
+		c, err := Own(ctx, q, me.ID, *v.Slot.ClassroomID)
 		if err != nil {
 			return v, err
 		}
@@ -185,7 +185,7 @@ func null(s string) *string {
 }
 
 func journal(ctx context.Context, q db.Q, me accounts.Account, f JournalFilter) (v Journal, err error) {
-	v = Journal{Month: f.Month, Today: today(me)}
+	v = Journal{Month: f.Month, Today: Today(me)}
 	from, to := monthRange(f.Month)
 	rows, err := q.Query(ctx, logSQL+`and l.day between $2::date and $3::date and ($4::uuid is null or l.classroom_id = $4) and ($5::uuid is null or s.subject_id = $5)
 		order by l.day, l.start_minute, l.id`, me.ID, from, to, null(f.ClassroomID), null(f.SubjectID))

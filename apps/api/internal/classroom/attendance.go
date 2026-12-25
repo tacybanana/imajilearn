@@ -225,7 +225,7 @@ func (s *Service) registerAttendance() {
 		func(ctx context.Context, in *DayPath) (*httpx.Out[Sheet], error) {
 			var v Sheet
 			err := s.snapshot(ctx, func(tx pgx.Tx, me accounts.Account) error {
-				if _, err := own(ctx, tx, me.ID, in.ID); err != nil {
+				if _, err := Own(ctx, tx, me.ID, in.ID); err != nil {
 					return err
 				}
 				var err error
@@ -243,7 +243,7 @@ func (s *Service) registerAttendance() {
 		func(ctx context.Context, in *sheetInput) (*httpx.Out[Sheet], error) {
 			var v Sheet
 			err := s.change(ctx, func(tx pgx.Tx, me accounts.Account) error {
-				c, err := own(ctx, tx, me.ID, in.ID)
+				c, err := Own(ctx, tx, me.ID, in.ID)
 				if err != nil {
 					return err
 				}

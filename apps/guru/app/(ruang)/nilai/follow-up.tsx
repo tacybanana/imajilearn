@@ -91,6 +91,12 @@ export function FollowUp({ view, semester }: { view: Book; semester: Semester })
                   {t(id === "final" ? "class.createRemedialQuestions" : "class.openExamStudio")}
                   {id !== "final" && <ExternalLinkIcon size={14} aria-hidden />}
                 </Link>
+                {exam && (
+                  <Link className="btn btn-row" href={`/ruang-kelas?kelas=${view.classroom.id}&bagikan=EXAM&sumber=${exam}`}>
+                    {t("class.shareToClassroom")}
+                    <ExternalLinkIcon size={14} aria-hidden />
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

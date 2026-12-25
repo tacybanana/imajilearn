@@ -189,7 +189,7 @@ type BookPath struct {
 }
 
 func openBook(ctx context.Context, q db.Q, me string, p BookPath) (*Gradebook, error) {
-	c, err := own(ctx, q, me, p.ID)
+	c, err := Own(ctx, q, me, p.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -224,18 +224,52 @@ func books(ctx context.Context, q db.Q, c Classroom, students []Student, semeste
 	return list, nil
 }
 
-// changeBook creates the book on its first write and returns it computed again.
+// ensureBook creates the book on its first write.
+func ensureBook(ctx context.Context, tx pgx.Tx, me string, p BookPath) (*Gradebook, error) {
+	b, err := openBook(ctx, tx, me, p)
+	if err == nil && b.id == "" {
+		err = tx.QueryRow(ctx, `insert into gradebooks (classroom_id, subject_id, semester) values ($1, $2, $3) returning id`, p.ID, p.SubjectID, p.Semester).Scan(&b.id)
+	}
+	return b, err
+}
+
+// AddColumn adds an assessment under the ID that the client chose. The same ID again changes nothing.
+func AddColumn(ctx context.Context, tx pgx.Tx, me string, p BookPath, id string, a AssessmentBody) error {
+	b, err := ensureBook(ctx, tx, me, p)
+	if err != nil {
+		return err
+	}
+	return b.add(ctx, tx, me, id, a)
+}
+
+func (b *Gradebook) add(ctx context.Context, tx pgx.Tx, me, id string, a AssessmentBody) error {
+	if err := a.clean(); err != nil {
+		return err
+	}
+	if _, err := b.find(id); err == nil {
+		return nil
+	}
+	if len(b.Assessments) >= assessmentLimit {
+		return errAssessmentLimit
+	}
+	if err := ownDocument(ctx, tx, me, a.DocumentID, nil, "exam", "worksheet"); err != nil {
+		return err
+	}
+	_, err := tx.Exec(ctx, `insert into assessments (id, gradebook_id, kind, title, objective, max_score, day, document_id) values ($1, $2, $3, $4, $5, $6, $7::date, $8)`,
+		id, b.id, a.Kind, a.Title, a.Objective, a.MaxScore, a.Day, a.DocumentID)
+	if db.IsUnique(err, "assessments_pkey") {
+		return errAssessment
+	}
+	return err
+}
+
+// changeBook returns the book computed again.
 func (s *Service) changeBook(ctx context.Context, p BookPath, fn func(tx pgx.Tx, b *Gradebook) error) (*httpx.Out[Gradebook], error) {
 	var out *Gradebook
 	err := s.change(ctx, func(tx pgx.Tx, me accounts.Account) error {
-		b, err := openBook(ctx, tx, me.ID, p)
+		b, err := ensureBook(ctx, tx, me.ID, p)
 		if err != nil {
 			return err
-		}
-		if b.id == "" {
-			if err := tx.QueryRow(ctx, `insert into gradebooks (classroom_id, subject_id, semester) values ($1, $2, $3) returning id`, p.ID, p.SubjectID, p.Semester).Scan(&b.id); err != nil {
-				return err
-			}
 		}
 		if err := fn(tx, b); err != nil {
 			return err
@@ -418,26 +452,8 @@ func (s *Service) registerGradebooks() {
 	}
 	huma.Register(s.api, s.writing("createGradeColumn", http.MethodPost, "/classrooms/{id}/gradebooks/{semester}/{subjectId}/assessments", "Tambah kolom penilaian"),
 		func(ctx context.Context, in *assessmentCreateInput) (*httpx.Out[Gradebook], error) {
-			a := in.Body.AssessmentBody
-			if err := a.clean(); err != nil {
-				return nil, err
-			}
 			return s.changeBook(ctx, in.BookPath, func(tx pgx.Tx, b *Gradebook) error {
-				if _, err := b.find(in.Body.ID); err == nil {
-					return nil
-				}
-				if len(b.Assessments) >= assessmentLimit {
-					return errAssessmentLimit
-				}
-				if err := ownDocument(ctx, tx, accounts.From(ctx).ID, a.DocumentID, nil, "exam", "worksheet"); err != nil {
-					return err
-				}
-				_, err := tx.Exec(ctx, `insert into assessments (id, gradebook_id, kind, title, objective, max_score, day, document_id) values ($1, $2, $3, $4, $5, $6, $7::date, $8)`,
-					in.Body.ID, b.id, a.Kind, a.Title, a.Objective, a.MaxScore, a.Day, a.DocumentID)
-				if db.IsUnique(err, "assessments_pkey") {
-					return errAssessment
-				}
-				return err
+				return b.add(ctx, tx, accounts.From(ctx).ID, in.Body.ID, in.Body.AssessmentBody)
 			})
 		})
 

@@ -4,6 +4,7 @@ import { asApiError, useErrorText, useI18n } from "@imajilearn/ui";
 import { ArrowLeftIcon, CopyIcon, FileTextIcon, KeyRoundIcon, PrinterIcon, TablePropertiesIcon } from "lucide-react";
 import { startTransition, useState, ViewTransition, type KeyboardEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { ShareLink } from "../../classwork/share-link";
 import { useNotify } from "../../notify";
 import { difficultyNames, formNames, forms, gradeOf, isBlank, isPrintable, letter, levelNames, numbered, paperNames, type Exam, type Part, type Question } from "./exam";
 
@@ -79,6 +80,7 @@ export function ExamPaper({ exam, saved, generating, edit, generate, stop, onBac
               </button>
             )
           )}
+          {saved && !generating && <ShareLink source="EXAM" id={exam.id} size={18} />}
           {body.type !== "remedial" && (
             <button
               type="button"

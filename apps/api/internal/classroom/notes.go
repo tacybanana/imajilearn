@@ -129,7 +129,7 @@ func (s *Service) registerNotes() {
 		func(ctx context.Context, in *noteListInput) (*httpx.Out[noteList], error) {
 			v := noteList{}
 			err := s.snapshot(ctx, func(tx pgx.Tx, me accounts.Account) error {
-				if _, err := own(ctx, tx, me.ID, in.ID); err != nil {
+				if _, err := Own(ctx, tx, me.ID, in.ID); err != nil {
 					return err
 				}
 				const more = noteFilterSQL + `and ($5 = '' or n.category = $5) and ($6 = '' or n.dimension = $6) `
@@ -267,7 +267,7 @@ func (s *Service) registerNotes() {
 	huma.Register(s.api, s.writing("deleteStudentNote", http.MethodDelete, "/classrooms/{id}/notes/{noteId}", "Hapus catatan siswa"),
 		func(ctx context.Context, in *noteDeleteInput) (*struct{}, error) {
 			return nil, s.change(ctx, func(tx pgx.Tx, me accounts.Account) error {
-				if _, err := own(ctx, tx, me.ID, in.ID); err != nil {
+				if _, err := Own(ctx, tx, me.ID, in.ID); err != nil {
 					return err
 				}
 				if _, err := oneNote(ctx, tx, in.ID, in.NoteID); err != nil {

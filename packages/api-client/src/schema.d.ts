@@ -258,6 +258,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/classrooms/{id}/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bagikan soal, LKPD, atau materi ke kelas */
+        post: operations["shareAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/assignments/{assignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Kemajuan siswa, jawaban, dan analisis soal */
+        get: operations["getAssignment"];
+        put?: never;
+        post?: never;
+        /** Hapus tugas yang belum dijawab siapa pun */
+        delete: operations["deleteAssignment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/assignments/{assignmentId}/approval": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Setujui skor dan masukkan ke Buku Nilai. Yang sudah disetujui dilewati */
+        post: operations["approveSubmissions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/assignments/{assignmentId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Tutup, buka lagi, atau arsipkan tugas */
+        put: operations["setAssignmentStatus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/assignments/{assignmentId}/submissions/{submissionId}/marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Simpan skor dan catatan guru. Buku Nilai baru berubah setelah disetujui */
+        put: operations["gradeSubmission"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/assignments/{assignmentId}/submissions/{submissionId}/resolution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Pilih nilai tugas atau nilai di Buku Nilai saat keduanya berbeda */
+        put: operations["resolveScoreConflict"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/classrooms/{id}/attendance": {
         parameters: {
             query?: never;
@@ -512,6 +615,92 @@ export interface paths {
         post?: never;
         /** Hapus catatan siswa */
         delete: operations["deleteStudentNote"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/portal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ruang Kelas beserta tugasnya */
+        get: operations["getRoom"];
+        /** Buka atau tutup Ruang Kelas */
+        put: operations["openPortal"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/portal/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ganti kode. Kode dan tautan lama langsung berhenti */
+        post: operations["changePortalCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/portal/locks/{studentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Buka PIN yang terkunci karena salah berulang kali */
+        delete: operations["unlockPin"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/portal/pins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Terbitkan kartu PIN siswa */
+        post: operations["issuePins"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classrooms/{id}/portal/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Keluarkan semua siswa dari semua perangkat */
+        delete: operations["signOutStudents"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1093,6 +1282,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rooms/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Daftar nama pendek untuk memilih diri sendiri */
+        get: operations["getRoster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/{code}/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Masuk dengan nama dan PIN */
+        post: operations["signInStudent"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schedule": {
         parameters: {
             query?: never;
@@ -1648,6 +1871,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/student/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tugas dan materi untuk siswa yang masuk */
+        get: operations["listStudentTasks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/assignments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Isi satu tugas dan hasil siswa sendiri */
+        get: operations["getStudentTask"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/assignments/{id}/attempts/{attempt}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Kirim jawaban atau tandai selesai. Kiriman ulang yang sama tidak dihitung dua kali */
+        put: operations["submitAttempt"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/assignments/{id}/media/{mediaId}/pictures/{position}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gambar satu bagian media yang dibagikan */
+        get: operations["getStudentPicture"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/assignments/{id}/media/{mediaId}/songs/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rekaman satu versi lagu yang dibagikan */
+        get: operations["getStudentSong"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/student/session": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Siswa yang sedang masuk */
+        get: operations["getStudentSession"];
+        put?: never;
+        post?: never;
+        /** Keluar dari perangkat ini */
+        delete: operations["signOutStudent"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/subjects": {
         parameters: {
             query?: never;
@@ -1794,6 +2120,46 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Analysis: {
+            /**
+             * Format: double
+             * @description Rata-rata kelas dalam persen
+             */
+            average: number | null;
+            items: components["schemas"]["QuestionAnalysis"][];
+            /** Format: int64 */
+            students: number;
+        };
+        Answer: {
+            /**
+             * Format: int64
+             * @description Urutan pilihan pada naskah asli, mulai 0
+             */
+            option?: number;
+            text?: string;
+        };
+        AnswerMark: {
+            auto: boolean;
+            comment: string;
+            /** @description Guru mengganti skor otomatis */
+            overridden: boolean;
+            /** Format: double */
+            score: number | null;
+        };
+        Approval: {
+            /** Format: int64 */
+            approved: number;
+            assignment: components["schemas"]["AssignmentDetail"];
+            /**
+             * Format: int64
+             * @description Disetujui, tetapi buku nilai sudah berisi nilai lain
+             */
+            conflicts: number;
+        };
+        ApprovalInputBody: {
+            /** @description Kosong berarti semua yang siap */
+            submissionIds: string[];
+        };
         Assessment: {
             /** Format: date */
             day: string;
@@ -1885,6 +2251,114 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        Assignment: {
+            /** Format: date-time */
+            dueAt: string | null;
+            /** Format: uuid */
+            id: string;
+            instructions: string;
+            /** @enum {string} */
+            mode: "BACA" | "LATIHAN" | "NILAI";
+            /** @enum {string} */
+            source: "EXAM" | "LKPD" | "MATERIAL";
+            /** @enum {string} */
+            status: "PUBLISHED" | "CLOSED" | "ARCHIVED";
+            /**
+             * Format: int64
+             * @description Semua jawaban yang masuk
+             */
+            submissions: number;
+            title: string;
+        };
+        AssignmentCounts: {
+            /** Format: int64 */
+            approved: number;
+            /** Format: int64 */
+            needsReview: number;
+            /**
+             * Format: int64
+             * @description Siap disetujui
+             */
+            ready: number;
+            /** Format: int64 */
+            submitted: number;
+        };
+        AssignmentDetail: {
+            /** @description Hanya untuk ujian */
+            analysis: components["schemas"]["Analysis"];
+            /** @description Null pada mode NILAI berarti kolomnya sudah dihapus */
+            column: components["schemas"]["ColumnInfo"];
+            counts: components["schemas"]["AssignmentCounts"];
+            /** Format: date-time */
+            dueAt: string | null;
+            /** Format: uuid */
+            id: string;
+            instructions: string;
+            /** @enum {string} */
+            mode: "BACA" | "LATIHAN" | "NILAI";
+            /** @description Naskah lengkap beserta kunci, hanya untuk guru */
+            questions: components["schemas"]["ExamQuestion"][];
+            /** @description Siswa aktif, urut nomor absen */
+            rows: components["schemas"]["AssignmentRow"][];
+            /** @enum {string} */
+            source: "EXAM" | "LKPD" | "MATERIAL";
+            /** @enum {string} */
+            status: "PUBLISHED" | "CLOSED" | "ARCHIVED";
+            /**
+             * Format: int64
+             * @description Semua jawaban yang masuk
+             */
+            submissions: number;
+            title: string;
+        };
+        AssignmentInput: {
+            allowLate: boolean;
+            /** @description Wajib untuk mode NILAI */
+            column?: components["schemas"]["ColumnTarget"];
+            /** Format: date-time */
+            dueAt: string | null;
+            /**
+             * Format: uuid
+             * @description Dibuat klien, sehingga kiriman ulang tidak membagikan dua kali
+             */
+            id: string;
+            instructions: string;
+            /**
+             * Format: int64
+             * @description Selain latihan selalu satu kali
+             */
+            maxAttempts: number;
+            /**
+             * Format: uuid
+             * @description Media yang dipilih untuk jenisnya. Selain itu dipakai yang terbaru
+             */
+            mediaId?: string;
+            /** @description Hanya untuk materi */
+            mediaKinds: ("reading" | "slides" | "song" | "visual")[];
+            /** @enum {string} */
+            mode: "BACA" | "LATIHAN" | "NILAI";
+            /** @enum {string} */
+            place: "KELAS" | "RUMAH";
+            /**
+             * @description Kapan kunci dan pembahasan tampil
+             * @enum {string}
+             */
+            reveal: "SETELAH_KIRIM" | "SETELAH_TENGGAT" | "SETELAH_APPROVE" | "TIDAK";
+            /** @enum {string} */
+            source: "EXAM" | "LKPD" | "MATERIAL";
+            /** Format: uuid */
+            sourceId: string;
+            title: string;
+        };
+        AssignmentRow: {
+            name: string;
+            /** Format: int64 */
+            rollNumber: number;
+            /** Format: uuid */
+            studentId: string;
+            /** @description Percobaan terakhir */
+            submission: components["schemas"]["Submission"];
+        };
         Attachment: {
             /** Format: uuid */
             id: string;
@@ -1892,6 +2366,40 @@ export interface components {
             kind: "worksheet" | "exam";
             /** @description Diisi server */
             title: string;
+        };
+        AttemptInputBody: {
+            /** @description Menurut id soal. Kosong untuk materi dan LKPD */
+            answers: {
+                [key: string]: components["schemas"]["Answer"];
+            };
+            /**
+             * Format: uuid
+             * @description Siswa yang mengerjakan, karena perangkat bisa dipakai bergantian
+             */
+            studentId: string;
+        };
+        AttemptResult: {
+            /** Format: int64 */
+            attempt: number;
+            /**
+             * Format: double
+             * @description Nilai yang disetujui guru
+             */
+            finalScore: number | null;
+            late: boolean;
+            /** Format: double */
+            maxScore: number | null;
+            /** @description Pembahasan, kosong selama belum boleh tampil */
+            review: components["schemas"]["ReviewItem"][];
+            /**
+             * Format: double
+             * @description Null selama guru belum menampilkannya
+             */
+            score: number | null;
+            /** @enum {string} */
+            status: "COMPLETED" | "AUTO_GRADED" | "NEEDS_REVIEW" | "REVIEWED" | "APPROVED" | "REGRADE_PENDING";
+            /** Format: date-time */
+            submittedAt: string;
         };
         AttendanceCard: {
             /** @description Isi QR kartu untuk dipindai guru */
@@ -2075,6 +2583,29 @@ export interface components {
             assessmentId: string;
             scores: components["schemas"]["ScoreEntry"][];
         };
+        ColumnInfo: {
+            /** Format: int64 */
+            maxScore: number;
+            title: string;
+        };
+        ColumnTarget: {
+            /**
+             * Format: uuid
+             * @description Kolom yang sudah ada
+             */
+            assessmentId?: string;
+            /** @enum {string} */
+            kind: "FORMATIF" | "TUGAS_LKPD" | "SUMATIF_LM";
+            /** @description Kolom baru, bila assessmentId kosong */
+            new?: components["schemas"]["NewColumn"];
+            /**
+             * Format: int64
+             * @enum {integer}
+             */
+            semester: 1 | 2;
+            /** Format: uuid */
+            subjectId: string;
+        };
         ConfirmInputBody: {
             password: string;
         };
@@ -2154,6 +2685,14 @@ export interface components {
             text: string;
             /** Format: int64 */
             version: number;
+        };
+        Distractor: {
+            /** Format: int64 */
+            count: number;
+            letter: string;
+            /** Format: int64 */
+            percent: number;
+            text: string;
         };
         DocumentCopyBody: {
             /** Format: uuid */
@@ -2386,6 +2925,11 @@ export interface components {
         ErrorDetail: {
             /** @description Kode stabil untuk klien */
             code: string;
+            /**
+             * Format: int64
+             * @description Angka untuk pesan yang ditulis klien, misalnya sisa percobaan atau menit
+             */
+            count?: number;
             /** @description Pesan per isian */
             fields?: {
                 [key: string]: string;
@@ -2704,6 +3248,19 @@ export interface components {
             /** Format: uuid */
             studentId: string;
         };
+        MarkInput: {
+            comment: string;
+            /** Format: double */
+            score: number | null;
+        };
+        MarksInputBody: {
+            /** @description Semua soal, menurut id */
+            marks: {
+                [key: string]: components["schemas"]["MarkInput"];
+            };
+            /** Format: int64 */
+            version: number;
+        };
         Matching: {
             pairs: components["schemas"]["MatchingPair"][];
         };
@@ -2930,6 +3487,13 @@ export interface components {
             /** Format: int64 */
             weekday: number;
         };
+        NewColumn: {
+            /** Format: int64 */
+            maxScore: number;
+            objective: string;
+            /** @description Kosong memakai judul tugas */
+            title: string;
+        };
         NewStudent: {
             name: string;
             /** Format: int64 */
@@ -3106,6 +3670,19 @@ export interface components {
             /** @enum {string} */
             level: "MB" | "B" | "BSH" | "SB";
         };
+        PINCard: {
+            name: string;
+            pin: string;
+            /** Format: int64 */
+            rollNumber: number;
+            /** Format: uuid */
+            studentId: string;
+        };
+        PINCards: {
+            /** @description PIN hanya dikirim satu kali */
+            cards: components["schemas"]["PINCard"][];
+            portal: components["schemas"]["Portal"];
+        };
         PasswordInputBody: {
             currentPassword: string;
             newPassword: string;
@@ -3118,6 +3695,10 @@ export interface components {
             answer: string;
             clue: string;
             id: string;
+        };
+        PinInputBody: {
+            /** @description Siswa yang PIN-nya dibuat ulang. Kosong berarti hanya siswa yang belum punya PIN */
+            studentIds: string[];
         };
         Plan: {
             /** Format: date-time */
@@ -3154,6 +3735,34 @@ export interface components {
             /** @description Kegiatan inti untuk siswa yang perlu bimbingan */
             support: string[];
             topic: string;
+        };
+        Portal: {
+            code: string;
+            open: boolean;
+            students: components["schemas"]["PortalStudent"][];
+        };
+        PortalInputBody: {
+            /** @description Wajib benar saat pertama kali dibuka */
+            notice: boolean;
+            open: boolean;
+        };
+        PortalStudent: {
+            active: boolean;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /**
+             * @description LOCKED terbuka sendiri, BLOCKED hanya dibuka guru
+             * @enum {string}
+             */
+            pin: "NONE" | "ACTIVE" | "LOCKED" | "BLOCKED";
+            /** Format: int64 */
+            rollNumber: number;
+            /**
+             * Format: int64
+             * @description Jumlah perangkat yang sedang masuk
+             */
+            sessions: number;
         };
         Presence: {
             /** Format: int64 */
@@ -3195,6 +3804,35 @@ export interface components {
             /** Format: int64 */
             sectionIndex: number;
         };
+        QuestionAnalysis: {
+            /** Format: int64 */
+            answered: number;
+            /** Format: double */
+            averageScore: number | null;
+            /**
+             * Format: int64
+             * @description Jumlah siswa dengan skor penuh
+             */
+            correct: number;
+            /**
+             * Format: int64
+             * @description Null selama belum ada yang dinilai
+             */
+            correctPercent: number | null;
+            /** @description Pilihan salah yang paling banyak dipilih */
+            distractor: components["schemas"]["Distractor"];
+            /** @enum {string} */
+            form: "multipleChoice" | "shortAnswer" | "essay";
+            /** Format: int64 */
+            graded: number;
+            /** @description Termasuk tiga soal tersulit di bawah 75% */
+            hardest: boolean;
+            /** Format: double */
+            maxScore: number;
+            /** Format: int64 */
+            number: number;
+            prompt: string;
+        };
         QuestionCounts: {
             /** Format: int64 */
             essay: number;
@@ -3202,6 +3840,11 @@ export interface components {
             multipleChoice: number;
             /** Format: int64 */
             shortAnswer: number;
+        };
+        QuestionOption: {
+            text: string;
+            /** Format: int64 */
+            value: number;
         };
         Reading: {
             quiz: components["schemas"]["Question"][];
@@ -3235,6 +3878,24 @@ export interface components {
             password: string;
             token: string;
         };
+        ResolutionInputBody: {
+            /** @enum {string} */
+            use: "ASSIGNMENT" | "GRADEBOOK";
+            /** Format: int64 */
+            version: number;
+        };
+        ReviewItem: {
+            /** @description Kunci jawaban */
+            answer: string;
+            comment: string;
+            explanation: string;
+            id: string;
+            /** Format: int64 */
+            number: number;
+            prompt: string;
+            /** Format: double */
+            score: number | null;
+        };
         RoleInputBody: {
             /** @enum {string} */
             role: "ADMIN" | "OPERATOR" | "TEACHER";
@@ -3246,6 +3907,26 @@ export interface components {
             rollNumber: number;
             /** Format: uuid */
             studentId: string;
+        };
+        Room: {
+            /** @description Terbaru lebih dulu */
+            assignments: components["schemas"]["Assignment"][];
+            /** @description Null selama Ruang Kelas belum pernah dibuka */
+            portal: components["schemas"]["Portal"];
+        };
+        Roster: {
+            /** @description Nama kelas */
+            classroom: string;
+            code: string;
+            students: components["schemas"]["RosterEntry"][];
+        };
+        RosterEntry: {
+            /** Format: uuid */
+            id: string;
+            /** @description Nama pendek, misalnya Budi S. */
+            name: string;
+            /** Format: int64 */
+            rollNumber: number;
         };
         ScanInputBody: {
             card: string;
@@ -3398,6 +4079,11 @@ export interface components {
              */
             version: number;
         };
+        SignInInputBody: {
+            pin: string;
+            /** Format: uuid */
+            studentId: string;
+        };
         SignedIn: {
             /** @description Path tujuan setelah masuk */
             returnTo: string;
@@ -3528,6 +4214,10 @@ export interface components {
             /** Format: int64 */
             remedial: number;
         };
+        StatusInputBody: {
+            /** @enum {string} */
+            status: "PUBLISHED" | "CLOSED" | "ARCHIVED";
+        };
         Student: {
             /** Format: uuid */
             id: string;
@@ -3546,6 +4236,14 @@ export interface components {
             nisn: string | null;
             /** Format: int64 */
             rollNumber: number;
+        };
+        StudentClue: {
+            clue: string;
+            down: boolean;
+            /** Format: int64 */
+            length: number;
+            /** Format: int64 */
+            number: number;
         };
         StudentGrade: {
             /** @description Kunci berupa ID penilaian */
@@ -3576,6 +4274,44 @@ export interface components {
             /** @description Tujuan pembelajaran yang perlu bimbingan */
             weakest: string;
         };
+        StudentMedia: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "reading" | "slides" | "visual" | "song";
+            /** @description Urutan sama dengan bagian. Benar bila bagian itu punya gambar */
+            pictures: boolean[];
+            reading?: components["schemas"]["Reading"];
+            slides?: components["schemas"]["Slides"];
+            song?: components["schemas"]["Song"];
+            title: string;
+            visual?: components["schemas"]["Visual"];
+        };
+        StudentObservation: {
+            columns: string[];
+            objective: string;
+            questions: string[];
+            /** Format: int64 */
+            rows: number;
+            steps: string[];
+            supplies: string[];
+        };
+        StudentPanel: {
+            frontPrompt: string;
+            frontTitle: string;
+            insideTitle: string;
+        };
+        StudentQuestion: {
+            /** @enum {string} */
+            form: "multipleChoice" | "shortAnswer" | "essay";
+            id: string;
+            /** Format: double */
+            maxScore: number;
+            /** Format: int64 */
+            number: number;
+            options: components["schemas"]["QuestionOption"][];
+            prompt: string;
+        };
         StudentRecap: {
             /** @description Predikat terbaru tiap dimensi */
             p5: components["schemas"]["P5Progress"][];
@@ -3583,6 +4319,78 @@ export interface components {
             recent: components["schemas"]["Note"][];
             /** Format: uuid */
             studentId: string;
+        };
+        StudentSession: {
+            /** @description Nama kelas */
+            classroom: string;
+            code: string;
+            student: components["schemas"]["RosterEntry"];
+        };
+        StudentTask: {
+            /**
+             * Format: int64
+             * @description Yang sudah dikirim
+             */
+            attempts: number;
+            /** @description Tenggat lewat dan guru tidak menerima yang terlambat */
+            closed: boolean;
+            /** Format: date-time */
+            dueAt: string | null;
+            /** Format: uuid */
+            id: string;
+            instructions: string;
+            /** Format: int64 */
+            maxAttempts: number;
+            /** @enum {string} */
+            mode: "BACA" | "LATIHAN" | "NILAI";
+            /** @enum {string} */
+            place: "KELAS" | "RUMAH";
+            /** @enum {string} */
+            source: "EXAM" | "LKPD" | "MATERIAL";
+            /**
+             * @description Pengiriman terakhir, kosong bila belum ada
+             * @enum {string}
+             */
+            status: "" | "COMPLETED" | "AUTO_GRADED" | "NEEDS_REVIEW" | "REVIEWED" | "APPROVED" | "REGRADE_PENDING";
+            title: string;
+        };
+        StudentTaskDetail: {
+            /**
+             * Format: int64
+             * @description Yang sudah dikirim
+             */
+            attempts: number;
+            /** @description Tenggat lewat dan guru tidak menerima yang terlambat */
+            closed: boolean;
+            /** Format: date-time */
+            dueAt: string | null;
+            /** Format: uuid */
+            id: string;
+            instructions: string;
+            /** Format: int64 */
+            maxAttempts: number;
+            /** @description Media yang sudah dihapus guru tidak ikut */
+            media: components["schemas"]["StudentMedia"][];
+            /** @enum {string} */
+            mode: "BACA" | "LATIHAN" | "NILAI";
+            /** @enum {string} */
+            place: "KELAS" | "RUMAH";
+            /** @description Kosong bila tidak bisa dikerjakan lagi */
+            questions: components["schemas"]["StudentQuestion"][];
+            /** @description Urut percobaan */
+            results: components["schemas"]["AttemptResult"][];
+            /** @enum {string} */
+            source: "EXAM" | "LKPD" | "MATERIAL";
+            /**
+             * @description Pengiriman terakhir, kosong bila belum ada
+             * @enum {string}
+             */
+            status: "" | "COMPLETED" | "AUTO_GRADED" | "NEEDS_REVIEW" | "REVIEWED" | "APPROVED" | "REGRADE_PENDING";
+            title: string;
+            worksheet: components["schemas"]["StudentWorksheet"];
+        };
+        StudentTasks: {
+            items: components["schemas"]["StudentTask"][];
         };
         StudentUpdateInputBody: {
             active: boolean;
@@ -3599,6 +4407,29 @@ export interface components {
             rollNumber: number;
             /** Format: int64 */
             version: number;
+        };
+        StudentWorksheet: {
+            caption: string;
+            /** @description Teka-teki silang */
+            clues: components["schemas"]["StudentClue"][];
+            instruction: string;
+            /** @description Petunjuk label, urut nomor */
+            labels: string[];
+            /** @description Menjodohkan */
+            left: string[];
+            observation: components["schemas"]["StudentObservation"];
+            /** @description Lipat-lipatan */
+            panels: components["schemas"]["StudentPanel"][];
+            /** @description Sudah diacak */
+            right: string[];
+            /** @description Langkah melipat */
+            steps: string[];
+            /** @description Judul gambar yang dilabeli */
+            title: string;
+            /** @enum {string} */
+            type: "crossword" | "foldable" | "matching" | "labeling" | "observation";
+            /** @description Urut abjad, kosong bila guru tidak menampilkannya */
+            wordBank: string[];
         };
         StudentsCreateInputBody: {
             students: components["schemas"]["NewStudent"][];
@@ -3618,6 +4449,43 @@ export interface components {
         };
         SubjectList: {
             items: components["schemas"]["Subject"][];
+        };
+        Submission: {
+            answers: {
+                [key: string]: components["schemas"]["Answer"];
+            };
+            /** Format: int64 */
+            attempt: number;
+            /**
+             * Format: double
+             * @description Nilai di buku saat berbeda, null bila siswa dikecualikan
+             */
+            conflictScore: number | null;
+            /**
+             * Format: double
+             * @description Nilai yang disetujui, dalam skala kolom
+             */
+            finalScore: number | null;
+            /** Format: uuid */
+            id: string;
+            late: boolean;
+            marks: {
+                [key: string]: components["schemas"]["AnswerMark"];
+            };
+            /** Format: double */
+            maxScore: number | null;
+            /** Format: double */
+            score: number | null;
+            /** @enum {string} */
+            status: "COMPLETED" | "AUTO_GRADED" | "NEEDS_REVIEW" | "REVIEWED" | "APPROVED" | "REGRADE_PENDING";
+            /** Format: uuid */
+            studentId: string;
+            /** Format: date-time */
+            submittedAt: string;
+            /** @enum {string} */
+            sync: "NONE" | "SYNCED" | "CONFLICT" | "KEPT" | "LINK_MISSING";
+            /** Format: int64 */
+            version: number;
         };
         TeachingLog: {
             className: string;
@@ -4471,6 +5339,249 @@ export interface operations {
             };
         };
     };
+    shareAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    approveSubmissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApprovalInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Approval"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    setAssignmentStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StatusInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    gradeSubmission: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarksInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    resolveScoreConflict: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                assignmentId: string;
+                submissionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolutionInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssignmentDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getAttendanceSummary: {
         parameters: {
             query?: {
@@ -5134,6 +6245,201 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getRoom: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Room"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    openPortal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortalInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Portal"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    changePortalCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Portal"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    unlockPin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                studentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Portal"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    issuePins: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PinInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PINCards"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    signOutStudents: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Portal"];
+                };
             };
             /** @description Error */
             default: {
@@ -6712,6 +8018,76 @@ export interface operations {
             };
         };
     };
+    getRoster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Roster"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    signInStudent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: {
+                "__Host-student_session"?: string;
+                student_session?: string;
+            };
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Set-Cookie"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentSession"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getSchedule: {
         parameters: {
             query: {
@@ -8091,6 +9467,230 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["School"];
                 };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listStudentTasks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentTasks"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getStudentTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentTaskDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    submitAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                attempt: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttemptInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentTaskDetail"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getStudentPicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                mediaId: string;
+                position: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "Content-Type"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getStudentSong: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                mediaId: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Rekaman MP3 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": string;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getStudentSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentSession"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    signOutStudent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                "__Host-student_session"?: string;
+                student_session?: string;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    "Set-Cookie"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error */
             default: {

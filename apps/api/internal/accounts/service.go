@@ -63,6 +63,24 @@ func (s *Service) Require(ctx huma.Context, next func(huma.Context)) {
 	next(huma.WithValue(ctx, ctxKey{}, a))
 }
 
+// Change runs the writes of one account one after another, so limits, overlaps and versions cannot race.
+func Change(ctx context.Context, pool *pgxpool.Pool, fn func(tx pgx.Tx, me Account) error) error {
+	me := From(ctx)
+	return pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
+		if _, err := tx.Exec(ctx, `select 1 from accounts where id = $1 for no key update`, me.ID); err != nil {
+			return err
+		}
+		return fn(tx, me)
+	})
+}
+
+// Snapshot gives several reads one consistent view.
+func Snapshot(ctx context.Context, pool *pgxpool.Pool, fn func(tx pgx.Tx, me Account) error) error {
+	return pgx.BeginTxFunc(ctx, pool, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
+		return fn(tx, From(ctx))
+	})
+}
+
 func readCookie(ctx huma.Context, name string) string {
 	c, err := huma.ReadCookie(ctx, name)
 	if err != nil {
@@ -144,6 +162,7 @@ func safeReturn(path, fallback string) string {
 func (s *Service) Sweep(ctx context.Context) error {
 	for _, sql := range []string{
 		`delete from sessions where expires_at < now() or last_seen_at < now() - interval '24 hours'`,
+		`delete from student_sessions where expires_at < now() or last_seen_at < now() - interval '7 days'`,
 		`delete from registrations where expires_at < now()`,
 		`delete from password_resets where expires_at < now()`,
 		`delete from oauth_states where expires_at < now()`,

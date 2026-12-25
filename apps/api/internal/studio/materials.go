@@ -325,7 +325,7 @@ func (s *Service) registerMaterials() {
 		Page int `path:"page" minimum:"1" maximum:"100"`
 	}
 	huma.Register(s.api, s.reading("previewMaterialPage", "/materials/{id}/pages/{page}", "Gambar satu halaman PDF"),
-		func(ctx context.Context, in *pageInput) (*picture, error) {
+		func(ctx context.Context, in *pageInput) (*Picture, error) {
 			m, err := ownMaterial(ctx, s.pool, accounts.From(ctx).ID, in.ID)
 			if err != nil {
 				return nil, err
@@ -354,15 +354,15 @@ func fileOf(ctx context.Context, q db.Q, m Material) (body []byte, err error) {
 	return body, err
 }
 
-type picture struct {
+type Picture struct {
 	Type  string `header:"Content-Type"`
 	Cache string `header:"Cache-Control"`
 	Body  []byte
 }
 
 // pictureOf lets the browser keep a picture, because its address never points to another one.
-func pictureOf(contentType string, body []byte) *picture {
-	return &picture{Type: contentType, Cache: "private, max-age=86400, immutable", Body: body}
+func pictureOf(contentType string, body []byte) *Picture {
+	return &Picture{Type: contentType, Cache: "private, max-age=86400, immutable", Body: body}
 }
 
 // sourceText returns the text of the chosen pages, or of the whole material when no page is named.

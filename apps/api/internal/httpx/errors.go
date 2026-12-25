@@ -20,6 +20,7 @@ type ErrorDetail struct {
 	Code      string            `json:"code" doc:"Kode stabil untuk klien"`
 	Message   string            `json:"message" doc:"Pesan yang boleh ditampilkan"`
 	Fields    map[string]string `json:"fields,omitempty" doc:"Pesan per isian"`
+	Count     int               `json:"count,omitempty" doc:"Angka untuk pesan yang ditulis klien, misalnya sisa percobaan atau menit"`
 	RequestID string            `json:"requestId,omitempty"`
 }
 
@@ -34,6 +35,13 @@ func FailField(field, message string) *Error {
 	e := Fail(http.StatusUnprocessableEntity, "VALIDATION_FAILED", message)
 	e.Detail.Fields = map[string]string{field: message}
 	return e
+}
+
+// WithCount returns a copy, because errors are shared between requests.
+func (e *Error) WithCount(n int) *Error {
+	c := *e
+	c.Detail.Count = n
+	return &c
 }
 
 var (

@@ -17,6 +17,7 @@ Dibaca dari source lama tanpa mengubahnya. **Nyata** berarti ada penyimpanan ser
 | Arsip XLSX dan JSON | Admin | Nyata | Bangun ulang | Hak unduh dalam masa unduh | T-05 |
 | Kelas pribadi, buku nilai, presensi, jurnal | Guru | Nyata | Bangun ulang | Tetap milik guru | T-06 |
 | Ruang Kelas dan portal siswa | Guru, siswa | Nyata | Bangun ulang | Sesi siswa terpisah | T-06b |
+| Tugas berstatus draf, waktu mulai tampil, jawaban isian alternatif, ubah judul dan pemetaan setelah dibagikan, kedaluwarsa portal | Guru | API ada, tidak ada layar yang memakainya | Tinggalkan | Tidak pernah dapat dijangkau guru | - |
 | Modul Ajar, media, LKPD, ujian | Guru | Nyata | Bangun ulang | Satu tabel media menggantikan tabel per jenis | T-07a sampai T-07e |
 | Supervisi, laporan, pustaka | Staf | Nyata | Bangun ulang | Salinan beku dan batas agregat | T-08 |
 | Operasional Super Admin | Super Admin | Nyata | Bangun ulang | Batas numerik dan pendapatan nyata | T-09 |
@@ -36,6 +37,8 @@ Dibaca dari source lama tanpa mengubahnya. **Nyata** berarti ada penyimpanan ser
 | Nilai, presensi, dan jurnal resmi tersimpan sebagai JSON gabungan | Perbaikan internal | Rawan menimpa data | Tabel per catatan dengan constraint | Uji tulis bersamaan |
 | Hari berjalan dihitung dengan zona berbeda | Perbaikan internal | Presensi masuk tanggal salah | Zona sekolah untuk data resmi, zona akun untuk kelas pribadi | Uji pergantian hari |
 | Panggilan AI gagal tetap menghabiskan kuota | Perbaikan internal | Kuota hilang tanpa hasil | Reservasi dilepas saat provider gagal | Uji kegagalan provider |
+| Dialog koreksi jawaban selalu galat (`QUESTION_FORMS is not defined`) | Wajib | Soal uraian tidak bisa dinilai, sehingga nilainya tidak pernah masuk Buku Nilai | Dialog ditulis ulang | Uji browser menilai sampai Buku Nilai |
+| Nomor soal pada pembahasan mengikuti acakan percobaan berikutnya | Perbaikan internal | Siswa melihat nomor yang berbeda dari saat mengerjakan | Pembahasan memakai urutan percobaannya sendiri | Uji nomor pembahasan |
 | Pendaftar pertama memegang NPSN tanpa bukti | Butuh keputusan | Sekolah asli dapat tertahan | Sengketa tidak diputuskan otomatis | Kebijakan pemilik produk |
 | Angka bawaan kuota AI belum pernah ditetapkan | Butuh keputusan | Biaya provider tidak terbatas | Nilai awal konservatif yang dapat diubah Super Admin | Angka disetujui |
 
@@ -47,6 +50,7 @@ Dibaca dari source lama tanpa mengubahnya. **Nyata** berarti ada penyimpanan ser
 | `/gabung#undangan=...` | Sama di app Sekolah dan Guru | Bagian setelah tanda pagar tidak terkirim ke server. Undangan lama harus dikirim ulang setelah pindah karena format tokennya berbeda |
 | `/landing`, `/verifikasi-email` di app Sekolah | `/`, `/daftar/cek-email` | Pengalihan sementara di `next.config.ts` |
 | `/buat-media`, `/materi/:id`, `/materi/:id/{reading,slides,song,visual}`, `/bacaan`, `/slide`, `/lagu`, `/visual`, `/ujian?hasil=`, `/lkpd?hasil=&materi=`, `/materi/:id/lkpd`, `/modul-ajar?hasil=&materi=`, `/cetak/modul-ajar?id=`, `/demo?media=` | Sama | `?hasil=` kini memuat ID media. ID salinan bagian materi lama perlu dipetakan saat migrasi data |
+| `/ruang`, `/ruang/:kode`, `/ruang/:kode/tugas/:id`, `/ruang-kelas?kelas=&bagikan=&sumber=&media=` | Sama | Kode dan id tugas lama hanya tetap berlaku bila ikut dipindahkan (T-10) |
 | `/app/`, `/app/beranda` | Sama | Scope PWA |
 | `/api/v1/auth/google/callback` | Sama | Callback OAuth web |
 | `/app/api/v1/auth/google/pwa/callback` | Sama lewat reverse proxy | Callback OAuth PWA |

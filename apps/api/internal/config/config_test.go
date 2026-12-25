@@ -42,7 +42,7 @@ func TestLoadProductionRejectsUnsafeOrigins(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected an error")
 	}
-	for _, key := range []string{"DATABASE_URL", "SITE_ORIGIN", "GURU_ORIGIN", "PWA_ORIGIN"} {
+	for _, key := range []string{"DATABASE_URL", "SITE_ORIGIN", "GURU_ORIGIN", "PWA_ORIGIN", "STUDENT_PIN_SECRET"} {
 		if !strings.Contains(err.Error(), key) {
 			t.Errorf("error does not mention %s: %v", key, err)
 		}

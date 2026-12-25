@@ -84,7 +84,7 @@ func (b *SlotBody) check(ctx context.Context, tx pgx.Tx, me string, year, semest
 		return errClockOrder
 	}
 	if b.ClassroomID != nil {
-		c, err := own(ctx, tx, me, *b.ClassroomID)
+		c, err := Own(ctx, tx, me, *b.ClassroomID)
 		if err != nil {
 			return err
 		}

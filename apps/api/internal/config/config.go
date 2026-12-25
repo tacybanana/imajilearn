@@ -33,6 +33,9 @@ type Config struct {
 	ResendKey string
 	MailFrom  string
 
+	// StudentPINSecret keys the stored PINs, which are far too short to stay safe without it. Changing it voids every PIN.
+	StudentPINSecret string
+
 	AI AI
 }
 
@@ -97,6 +100,12 @@ func Load(get func(string) string) (Config, error) {
 	}
 	if c.ResendKey != "" && c.MailFrom == "" {
 		r.fail("MAIL_FROM", "wajib diisi bersama RESEND_API_KEY")
+	}
+	c.StudentPINSecret = r.or("STUDENT_PIN_SECRET", "")
+	if c.StudentPINSecret == "" && !c.Production {
+		c.StudentPINSecret = "only-for-development"
+	} else if len(c.StudentPINSecret) < 32 {
+		r.fail("STUDENT_PIN_SECRET", "isi paling sedikit 32 karakter acak")
 	}
 	c.AI = r.ai(c.Production)
 	return c, errors.Join(r.errs...)

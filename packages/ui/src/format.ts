@@ -30,4 +30,8 @@ export const localDay = () => new Date().toLocaleDateString("sv-SE");
 /** 25 Des 2026, 14.05 */
 export const dateTime = (iso: string) => new Date(iso).toLocaleString(locale, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
+/** 25 Des, 14.05, on the clock of this device and in the language of the screen. */
+export const momentText = (iso: string, lang: string) =>
+  new Date(iso).toLocaleString(lang === "en" ? "en" : locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
 export const rupiah = (amount: number) => new Intl.NumberFormat(locale, { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(amount);

@@ -54,22 +54,12 @@ func (s *Service) writing(id, method, path, summary string) huma.Operation {
 	return httpx.Op(id, method, path, summary, s.acc.Require, s.bill.RequireGuru)
 }
 
-// change runs the writes of one teacher one after another, so limits, overlaps and versions cannot race.
 func (s *Service) change(ctx context.Context, fn func(tx pgx.Tx, me accounts.Account) error) error {
-	me := accounts.From(ctx)
-	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, `select 1 from accounts where id = $1 for no key update`, me.ID); err != nil {
-			return err
-		}
-		return fn(tx, me)
-	})
+	return accounts.Change(ctx, s.pool, fn)
 }
 
-// snapshot gives several reads one consistent view.
 func (s *Service) snapshot(ctx context.Context, fn func(tx pgx.Tx, me accounts.Account) error) error {
-	return pgx.BeginTxFunc(ctx, s.pool, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, func(tx pgx.Tx) error {
-		return fn(tx, accounts.From(ctx))
-	})
+	return accounts.Snapshot(ctx, s.pool, fn)
 }
 
 var (
@@ -105,9 +95,12 @@ func line(field, value string) (string, error) {
 // Indonesia has no daylight saving, so fixed offsets avoid a time zone database on the host.
 var offsets = map[string]time.Duration{"Asia/Jakarta": 7 * time.Hour, "Asia/Makassar": 8 * time.Hour, "Asia/Jayapura": 9 * time.Hour}
 
-func today(me accounts.Account) string {
-	return time.Now().UTC().Add(offsets[me.Timezone]).Format(time.DateOnly)
+// DayAt returns the calendar day of a moment where the teacher lives.
+func DayAt(me accounts.Account, t time.Time) string {
+	return t.UTC().Add(offsets[me.Timezone]).Format(time.DateOnly)
 }
+
+func Today(me accounts.Account) string { return DayAt(me, time.Now()) }
 
 // termOf returns the academic year and semester of a day that Huma already validated.
 func termOf(day string) (year, semester int) {
@@ -119,7 +112,7 @@ func termOf(day string) (year, semester int) {
 }
 
 func checkDay(me accounts.Account, c Classroom, day string) error {
-	if day > today(me) {
+	if day > Today(me) {
 		return errFuture
 	}
 	if year, _ := termOf(day); year != c.AcademicYear {
@@ -281,7 +274,8 @@ func classrooms(ctx context.Context, q db.Q, me string) ([]Classroom, error) {
 	return pgx.CollectRows(rows, pgx.RowToStructByPos[Classroom])
 }
 
-func own(ctx context.Context, q db.Q, me, id string) (Classroom, error) {
+// Own returns the class only to its teacher.
+func Own(ctx context.Context, q db.Q, me, id string) (Classroom, error) {
 	rows, err := q.Query(ctx, classroomSQL+`and c.id = $2`, me, id)
 	if err != nil {
 		return Classroom{}, err
@@ -302,7 +296,7 @@ func roster(ctx context.Context, q db.Q, classroomID string) ([]Student, error) 
 }
 
 func detail(ctx context.Context, q db.Q, me, id string) (v ClassroomDetail, err error) {
-	if v.Classroom, err = own(ctx, q, me, id); err != nil {
+	if v.Classroom, err = Own(ctx, q, me, id); err != nil {
 		return v, err
 	}
 	v.Students, err = roster(ctx, q, id)
@@ -313,7 +307,7 @@ func detail(ctx context.Context, q db.Q, me, id string) (v ClassroomDetail, err 
 func (s *Service) changeClassroom(ctx context.Context, id string, version int, fn func(tx pgx.Tx, c Classroom) error) (*httpx.Out[ClassroomDetail], error) {
 	var v ClassroomDetail
 	err := s.change(ctx, func(tx pgx.Tx, me accounts.Account) error {
-		c, err := own(ctx, tx, me.ID, id)
+		c, err := Own(ctx, tx, me.ID, id)
 		if err != nil {
 			return err
 		}
@@ -426,7 +420,7 @@ func (s *Service) registerClassrooms() {
 	huma.Register(s.api, s.writing("deleteClassroom", http.MethodDelete, "/classrooms/{id}", "Hapus kelas beserta siswa, nilai, absensi, dan catatannya"),
 		func(ctx context.Context, in *classroomDeleteInput) (*struct{}, error) {
 			return nil, s.change(ctx, func(tx pgx.Tx, me accounts.Account) error {
-				if _, err := own(ctx, tx, me.ID, in.ID); err != nil {
+				if _, err := Own(ctx, tx, me.ID, in.ID); err != nil {
 					return err
 				}
 				err := updated(ctx, tx, `delete from classrooms where id = $1 and version = $2`, in.ID, in.Version)
@@ -501,6 +495,7 @@ func (s *Service) registerClassrooms() {
 				var recorded bool
 				err := tx.QueryRow(ctx, `select exists (select 1 from scores where student_id = s.id) or exists (select 1 from attendance_marks where student_id = s.id)
 						or exists (select 1 from student_notes where student_id = s.id) or exists (select 1 from score_descriptions where student_id = s.id)
+						or exists (select 1 from class_submissions where student_id = s.id)
 					from students s where s.id = $1 and s.classroom_id = $2`, in.StudentID, c.ID).Scan(&recorded)
 				if errors.Is(err, pgx.ErrNoRows) {
 					return errStudent

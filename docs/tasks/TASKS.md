@@ -20,7 +20,7 @@ Status: Planned, In progress, In review (PR terbuka), Blocked, Done (sudah masuk
 | T-07d | LKPD | In review | [PR 13](https://github.com/tacybanana/imajilearn/pull/13) | [Teka-teki silang](../evidence/T-07d/silang.png), [perbandingan](../evidence/T-07d/perbandingan.png), uji Go, 41 uji unit, 20 uji browser |
 | T-07g | Naskah dan materi pada kelas | In review | [PR 14](https://github.com/tacybanana/imajilearn/pull/14) | [Perbandingan](../evidence/T-07g/perbandingan.png), uji Go, 41 uji unit, 9 uji browser |
 | T-07c | Modul Ajar | In review | [PR 15](https://github.com/tacybanana/imajilearn/pull/15) | [Halaman cetak](../evidence/T-07c/cetak.png), [perbandingan](../evidence/T-07c/perbandingan.png), uji Go, 43 uji unit, 11 uji browser |
-| T-06b | Ruang Kelas dan portal siswa | Planned | - | - |
+| T-06b | Ruang Kelas dan portal siswa | In review | [PR 16](https://github.com/tacybanana/imajilearn/pull/16) | [Perbandingan](../evidence/T-06b/perbandingan.png), [portal siswa](../evidence/T-06b/siswa.png), uji Go, 47 uji unit, 42 uji browser |
 | T-08 | Supervisi, laporan, pustaka | Planned | - | - |
 | T-09 | Operasional platform | Planned | - | - |
 | T-10 | PWA, uji akhir, rencana migrasi | Planned | - | - |

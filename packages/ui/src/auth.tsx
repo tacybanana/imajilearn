@@ -78,10 +78,10 @@ function readEmail() {
 
 const never = () => () => {};
 
-/** `beside` sits next to the Google button. */
-type EntryProps = AuthProps & { beside?: ReactNode };
+/** `beside` sits next to the Google button, `tabs` below the title and `below` at the end of the card. */
+type EntryProps = AuthProps & { beside?: ReactNode; tabs?: ReactNode; below?: ReactNode };
 
-function GoogleOptions({ beside, ...props }: EntryProps & { returnTo: string }) {
+function GoogleOptions({ beside, ...props }: AuthProps & { beside?: ReactNode; returnTo: string }) {
   const { t } = useI18n();
   return (
     <>
@@ -106,7 +106,8 @@ export function LoginScreen(props: EntryProps) {
   return (
     <>
       <h1>{school ? schoolText.signIn : t("auth.signIn")}</h1>
-      <GoogleOptions {...props} returnTo={returnTo} />
+      {props.tabs}
+      <GoogleOptions surface={props.surface} basePath={props.basePath} beside={props.beside} returnTo={returnTo} />
       <Form
         // The saved address is only known in the browser, so the form starts over once it arrives.
         key={saved}
@@ -129,7 +130,14 @@ export function LoginScreen(props: EntryProps) {
               defaultValue={params.get("email") ?? saved}
               error={field("email")}
             />
-            <PasswordField label={t("password")} name="password" autoComplete="current-password" required placeholder={school ? "Masukkan kata sandi" : undefined} error={field("password")} />
+            <PasswordField
+              label={t("password")}
+              name="password"
+              autoComplete="current-password"
+              required
+              placeholder={school ? "Masukkan kata sandi" : undefined}
+              error={field("password")}
+            />
             {school && (
               <label className="check">
                 <input type="checkbox" name="remember" defaultChecked={saved !== ""} />
@@ -172,7 +180,7 @@ export function RegisterScreen(props: EntryProps) {
   return (
     <>
       <h1>{school ? schoolText.create : t("auth.createTeacher")}</h1>
-      <GoogleOptions {...props} returnTo={returnTo} />
+      <GoogleOptions surface={props.surface} basePath={props.basePath} beside={props.beside} returnTo={returnTo} />
       <Form
         onSubmit={async (data) => {
           const body = { name: text(data, "name"), email: text(data, "email"), password: String(data.get("password")), returnTo };
@@ -184,7 +192,14 @@ export function RegisterScreen(props: EntryProps) {
           <>
             <TextField label={school ? "Nama lengkap" : t("name")} name="name" autoComplete="name" required maxLength={100} error={field("name")} />
             <TextField label={t("email")} name="email" type="email" autoComplete="username" required placeholder={school ? "nama@email.com" : undefined} error={field("email")} />
-            <PasswordField label={t("password")} name="password" autoComplete="new-password" required placeholder={school ? "Masukkan kata sandi" : undefined} error={field("password")} />
+            <PasswordField
+              label={t("password")}
+              name="password"
+              autoComplete="new-password"
+              required
+              placeholder={school ? "Masukkan kata sandi" : undefined}
+              error={field("password")}
+            />
             <button className="btn btn-primary btn-block" disabled={busy}>
               {t(busy ? "processing" : "auth.create")}
             </button>
@@ -201,6 +216,7 @@ export function RegisterScreen(props: EntryProps) {
           <Link href={loginPath(returnTo)}>{t("login")}</Link>
         </p>
       )}
+      {props.below}
     </>
   );
 }

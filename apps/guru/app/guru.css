@@ -715,6 +715,75 @@ select.input:hover:enabled {
   padding-right: 62px;
 }
 
+.auth-roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 18px;
+  padding: 5px;
+  border: 1px solid #dce2da;
+  border-radius: 14px;
+  background: #f5f2e8;
+}
+
+.auth-roles button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.auth-roles button[aria-pressed="true"] {
+  background: #fffdf8;
+  color: #a4402b;
+  box-shadow: 0 2px 8px #243e4312;
+}
+
+.auth-student {
+  margin-top: 30px;
+}
+
+.auth-student .auth-switch {
+  margin-top: 6px;
+}
+
+.auth-student .input {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.auth-student-help {
+  margin-top: 10px;
+  color: #52655f;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.auth-student-hint {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #e3e7e0;
+  color: #52655f;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.auth-student-hint a {
+  color: var(--ink);
+  font-weight: 800;
+}
+
 .auth-switch {
   margin-top: 26px;
   font-size: 17px;

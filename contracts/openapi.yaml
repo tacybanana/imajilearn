@@ -1,5 +1,90 @@
 components:
   schemas:
+    Analysis:
+      additionalProperties: false
+      properties:
+        average:
+          description: Rata-rata kelas dalam persen
+          format: double
+          type:
+            - number
+            - "null"
+        items:
+          items:
+            $ref: "#/components/schemas/QuestionAnalysis"
+          type: array
+        students:
+          format: int64
+          type: integer
+      required:
+        - students
+        - average
+        - items
+      type: object
+    Answer:
+      additionalProperties: false
+      properties:
+        option:
+          description: Urutan pilihan pada naskah asli, mulai 0
+          format: int64
+          maximum: 3
+          minimum: 0
+          type: integer
+        text:
+          maxLength: 2000
+          type: string
+      type: object
+    AnswerMark:
+      additionalProperties: false
+      properties:
+        auto:
+          type: boolean
+        comment:
+          type: string
+        overridden:
+          description: Guru mengganti skor otomatis
+          type: boolean
+        score:
+          format: double
+          type:
+            - number
+            - "null"
+      required:
+        - score
+        - auto
+        - overridden
+        - comment
+      type: object
+    Approval:
+      additionalProperties: false
+      properties:
+        approved:
+          format: int64
+          type: integer
+        assignment:
+          $ref: "#/components/schemas/AssignmentDetail"
+        conflicts:
+          description: Disetujui, tetapi buku nilai sudah berisi nilai lain
+          format: int64
+          type: integer
+      required:
+        - approved
+        - conflicts
+        - assignment
+      type: object
+    ApprovalInputBody:
+      additionalProperties: false
+      properties:
+        submissionIds:
+          description: Kosong berarti semua yang siap
+          items:
+            format: uuid
+            type: string
+          maxItems: 60
+          type: array
+      required:
+        - submissionIds
+      type: object
     Assessment:
       additionalProperties: false
       properties:
@@ -248,6 +333,252 @@ components:
         - day
         - documentId
       type: object
+    Assignment:
+      additionalProperties: false
+      properties:
+        dueAt:
+          format: date-time
+          type:
+            - string
+            - "null"
+        id:
+          format: uuid
+          type: string
+        instructions:
+          type: string
+        mode:
+          enum:
+            - BACA
+            - LATIHAN
+            - NILAI
+          type: string
+        source:
+          enum:
+            - EXAM
+            - LKPD
+            - MATERIAL
+          type: string
+        status:
+          enum:
+            - PUBLISHED
+            - CLOSED
+            - ARCHIVED
+          type: string
+        submissions:
+          description: Semua jawaban yang masuk
+          format: int64
+          type: integer
+        title:
+          type: string
+      required:
+        - id
+        - source
+        - mode
+        - status
+        - title
+        - instructions
+        - dueAt
+        - submissions
+      type: object
+    AssignmentCounts:
+      additionalProperties: false
+      properties:
+        approved:
+          format: int64
+          type: integer
+        needsReview:
+          format: int64
+          type: integer
+        ready:
+          description: Siap disetujui
+          format: int64
+          type: integer
+        submitted:
+          format: int64
+          type: integer
+      required:
+        - submitted
+        - needsReview
+        - ready
+        - approved
+      type: object
+    AssignmentDetail:
+      additionalProperties: false
+      properties:
+        analysis:
+          $ref: "#/components/schemas/Analysis"
+          description: Hanya untuk ujian
+        column:
+          $ref: "#/components/schemas/ColumnInfo"
+          description: Null pada mode NILAI berarti kolomnya sudah dihapus
+        counts:
+          $ref: "#/components/schemas/AssignmentCounts"
+        dueAt:
+          format: date-time
+          type:
+            - string
+            - "null"
+        id:
+          format: uuid
+          type: string
+        instructions:
+          type: string
+        mode:
+          enum:
+            - BACA
+            - LATIHAN
+            - NILAI
+          type: string
+        questions:
+          description: Naskah lengkap beserta kunci, hanya untuk guru
+          items:
+            $ref: "#/components/schemas/ExamQuestion"
+          type: array
+        rows:
+          description: Siswa aktif, urut nomor absen
+          items:
+            $ref: "#/components/schemas/AssignmentRow"
+          type: array
+        source:
+          enum:
+            - EXAM
+            - LKPD
+            - MATERIAL
+          type: string
+        status:
+          enum:
+            - PUBLISHED
+            - CLOSED
+            - ARCHIVED
+          type: string
+        submissions:
+          description: Semua jawaban yang masuk
+          format: int64
+          type: integer
+        title:
+          type: string
+      required:
+        - column
+        - questions
+        - rows
+        - counts
+        - analysis
+        - id
+        - source
+        - mode
+        - status
+        - title
+        - instructions
+        - dueAt
+        - submissions
+      type: object
+    AssignmentInput:
+      additionalProperties: false
+      properties:
+        allowLate:
+          type: boolean
+        column:
+          $ref: "#/components/schemas/ColumnTarget"
+          description: Wajib untuk mode NILAI
+        dueAt:
+          format: date-time
+          type:
+            - string
+            - "null"
+        id:
+          description: Dibuat klien, sehingga kiriman ulang tidak membagikan dua kali
+          format: uuid
+          type: string
+        instructions:
+          maxLength: 500
+          type: string
+        maxAttempts:
+          description: Selain latihan selalu satu kali
+          format: int64
+          maximum: 10
+          minimum: 1
+          type: integer
+        mediaId:
+          description: Media yang dipilih untuk jenisnya. Selain itu dipakai yang terbaru
+          format: uuid
+          type: string
+        mediaKinds:
+          description: Hanya untuk materi
+          items:
+            enum:
+              - reading
+              - slides
+              - song
+              - visual
+            type: string
+          maxItems: 4
+          type: array
+        mode:
+          enum:
+            - BACA
+            - LATIHAN
+            - NILAI
+          type: string
+        place:
+          enum:
+            - KELAS
+            - RUMAH
+          type: string
+        reveal:
+          description: Kapan kunci dan pembahasan tampil
+          enum:
+            - SETELAH_KIRIM
+            - SETELAH_TENGGAT
+            - SETELAH_APPROVE
+            - TIDAK
+          type: string
+        source:
+          enum:
+            - EXAM
+            - LKPD
+            - MATERIAL
+          type: string
+        sourceId:
+          format: uuid
+          type: string
+        title:
+          maxLength: 120
+          minLength: 1
+          type: string
+      required:
+        - id
+        - source
+        - sourceId
+        - mode
+        - mediaKinds
+        - title
+        - instructions
+        - dueAt
+        - place
+        - allowLate
+        - reveal
+        - maxAttempts
+      type: object
+    AssignmentRow:
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        rollNumber:
+          format: int64
+          type: integer
+        studentId:
+          format: uuid
+          type: string
+        submission:
+          $ref: "#/components/schemas/Submission"
+          description: Percobaan terakhir
+      required:
+        - studentId
+        - rollNumber
+        - name
+        - submission
+      type: object
     Attachment:
       additionalProperties: false
       properties:
@@ -266,6 +597,75 @@ components:
         - kind
         - id
         - title
+      type: object
+    AttemptInputBody:
+      additionalProperties: false
+      properties:
+        answers:
+          additionalProperties:
+            $ref: "#/components/schemas/Answer"
+          description: Menurut id soal. Kosong untuk materi dan LKPD
+          maxProperties: 80
+          type: object
+        studentId:
+          description: Siswa yang mengerjakan, karena perangkat bisa dipakai bergantian
+          format: uuid
+          type: string
+      required:
+        - studentId
+        - answers
+      type: object
+    AttemptResult:
+      additionalProperties: false
+      properties:
+        attempt:
+          format: int64
+          type: integer
+        finalScore:
+          description: Nilai yang disetujui guru
+          format: double
+          type:
+            - number
+            - "null"
+        late:
+          type: boolean
+        maxScore:
+          format: double
+          type:
+            - number
+            - "null"
+        review:
+          description: Pembahasan, kosong selama belum boleh tampil
+          items:
+            $ref: "#/components/schemas/ReviewItem"
+          type: array
+        score:
+          description: Null selama guru belum menampilkannya
+          format: double
+          type:
+            - number
+            - "null"
+        status:
+          enum:
+            - COMPLETED
+            - AUTO_GRADED
+            - NEEDS_REVIEW
+            - REVIEWED
+            - APPROVED
+            - REGRADE_PENDING
+          type: string
+        submittedAt:
+          format: date-time
+          type: string
+      required:
+        - attempt
+        - status
+        - late
+        - submittedAt
+        - score
+        - maxScore
+        - finalScore
+        - review
       type: object
     AttendanceCard:
       additionalProperties: false
@@ -729,6 +1129,48 @@ components:
         - assessmentId
         - scores
       type: object
+    ColumnInfo:
+      additionalProperties: false
+      properties:
+        maxScore:
+          format: int64
+          type: integer
+        title:
+          type: string
+      required:
+        - title
+        - maxScore
+      type: object
+    ColumnTarget:
+      additionalProperties: false
+      properties:
+        assessmentId:
+          description: Kolom yang sudah ada
+          format: uuid
+          type: string
+        kind:
+          enum:
+            - FORMATIF
+            - TUGAS_LKPD
+            - SUMATIF_LM
+          type: string
+        new:
+          $ref: "#/components/schemas/NewColumn"
+          description: Kolom baru, bila assessmentId kosong
+        semester:
+          enum:
+            - 1
+            - 2
+          format: int64
+          type: integer
+        subjectId:
+          format: uuid
+          type: string
+      required:
+        - subjectId
+        - semester
+        - kind
+      type: object
     ConfirmInputBody:
       additionalProperties: false
       properties:
@@ -939,6 +1381,25 @@ components:
       required:
         - version
         - text
+      type: object
+    Distractor:
+      additionalProperties: false
+      properties:
+        count:
+          format: int64
+          type: integer
+        letter:
+          type: string
+        percent:
+          format: int64
+          type: integer
+        text:
+          type: string
+      required:
+        - letter
+        - text
+        - count
+        - percent
       type: object
     DocumentCopyBody:
       additionalProperties: false
@@ -1529,6 +1990,10 @@ components:
         code:
           description: Kode stabil untuk klien
           type: string
+        count:
+          description: Angka untuk pesan yang ditulis klien, misalnya sisa percobaan atau menit
+          format: int64
+          type: integer
         fields:
           additionalProperties:
             type: string
@@ -2346,6 +2811,39 @@ components:
         - status
         - note
       type: object
+    MarkInput:
+      additionalProperties: false
+      properties:
+        comment:
+          maxLength: 300
+          type: string
+        score:
+          format: double
+          maximum: 1000
+          minimum: 0
+          multipleOf: 0.5
+          type:
+            - number
+            - "null"
+      required:
+        - score
+        - comment
+      type: object
+    MarksInputBody:
+      additionalProperties: false
+      properties:
+        marks:
+          additionalProperties:
+            $ref: "#/components/schemas/MarkInput"
+          description: Semua soal, menurut id
+          type: object
+        version:
+          format: int64
+          type: integer
+      required:
+        - version
+        - marks
+      type: object
     Matching:
       additionalProperties: false
       properties:
@@ -2731,7 +3229,6 @@ components:
           description: Menunggu layanan AI sebelum mencoba lagi
           type: boolean
       required:
-        - pictures
         - redraws
         - redrawing
         - id
@@ -2746,6 +3243,7 @@ components:
         - updatedAt
         - generatedAt
         - source
+        - pictures
       type: object
     MediaLibrary:
       additionalProperties: false
@@ -2881,6 +3379,26 @@ components:
         - weekday
         - start
         - end
+      type: object
+    NewColumn:
+      additionalProperties: false
+      properties:
+        maxScore:
+          format: int64
+          maximum: 1000
+          minimum: 1
+          type: integer
+        objective:
+          maxLength: 200
+          type: string
+        title:
+          description: Kosong memakai judul tugas
+          maxLength: 120
+          type: string
+      required:
+        - title
+        - objective
+        - maxScore
       type: object
     NewStudent:
       additionalProperties: false
@@ -3347,6 +3865,39 @@ components:
         - level
         - day
       type: object
+    PINCard:
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        pin:
+          type: string
+        rollNumber:
+          format: int64
+          type: integer
+        studentId:
+          format: uuid
+          type: string
+      required:
+        - studentId
+        - rollNumber
+        - name
+        - pin
+      type: object
+    PINCards:
+      additionalProperties: false
+      properties:
+        cards:
+          description: PIN hanya dikirim satu kali
+          items:
+            $ref: "#/components/schemas/PINCard"
+          type: array
+        portal:
+          $ref: "#/components/schemas/Portal"
+      required:
+        - portal
+        - cards
+      type: object
     PasswordInputBody:
       additionalProperties: false
       properties:
@@ -3387,6 +3938,19 @@ components:
         - id
         - clue
         - answer
+      type: object
+    PinInputBody:
+      additionalProperties: false
+      properties:
+        studentIds:
+          description: Siswa yang PIN-nya dibuat ulang. Kosong berarti hanya siswa yang belum punya PIN
+          items:
+            format: uuid
+            type: string
+          maxItems: 60
+          type: array
+      required:
+        - studentIds
       type: object
     Plan:
       additionalProperties: false
@@ -3489,6 +4053,67 @@ components:
         - rubric
         - reflection
         - notes
+      type: object
+    Portal:
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+        open:
+          type: boolean
+        students:
+          items:
+            $ref: "#/components/schemas/PortalStudent"
+          type: array
+      required:
+        - code
+        - open
+        - students
+      type: object
+    PortalInputBody:
+      additionalProperties: false
+      properties:
+        notice:
+          description: Wajib benar saat pertama kali dibuka
+          type: boolean
+        open:
+          type: boolean
+      required:
+        - open
+        - notice
+      type: object
+    PortalStudent:
+      additionalProperties: false
+      properties:
+        active:
+          type: boolean
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        pin:
+          description: LOCKED terbuka sendiri, BLOCKED hanya dibuka guru
+          enum:
+            - NONE
+            - ACTIVE
+            - LOCKED
+            - BLOCKED
+          type: string
+        rollNumber:
+          format: int64
+          type: integer
+        sessions:
+          description: Jumlah perangkat yang sedang masuk
+          format: int64
+          type: integer
+      required:
+        - id
+        - rollNumber
+        - name
+        - active
+        - pin
+        - sessions
       type: object
     Presence:
       additionalProperties: false
@@ -3593,6 +4218,63 @@ components:
         - explanation
         - sectionIndex
       type: object
+    QuestionAnalysis:
+      additionalProperties: false
+      properties:
+        answered:
+          format: int64
+          type: integer
+        averageScore:
+          format: double
+          type:
+            - number
+            - "null"
+        correct:
+          description: Jumlah siswa dengan skor penuh
+          format: int64
+          type: integer
+        correctPercent:
+          description: Null selama belum ada yang dinilai
+          format: int64
+          type:
+            - integer
+            - "null"
+        distractor:
+          $ref: "#/components/schemas/Distractor"
+          description: Pilihan salah yang paling banyak dipilih
+        form:
+          enum:
+            - multipleChoice
+            - shortAnswer
+            - essay
+          type: string
+        graded:
+          format: int64
+          type: integer
+        hardest:
+          description: Termasuk tiga soal tersulit di bawah 75%
+          type: boolean
+        maxScore:
+          format: double
+          type: number
+        number:
+          format: int64
+          type: integer
+        prompt:
+          type: string
+      required:
+        - number
+        - form
+        - prompt
+        - maxScore
+        - answered
+        - graded
+        - correct
+        - correctPercent
+        - averageScore
+        - hardest
+        - distractor
+      type: object
     QuestionCounts:
       additionalProperties: false
       properties:
@@ -3615,6 +4297,18 @@ components:
         - multipleChoice
         - shortAnswer
         - essay
+      type: object
+    QuestionOption:
+      additionalProperties: false
+      properties:
+        text:
+          type: string
+        value:
+          format: int64
+          type: integer
+      required:
+        - value
+        - text
       type: object
     Reading:
       additionalProperties: false
@@ -3720,6 +4414,52 @@ components:
         - token
         - password
       type: object
+    ResolutionInputBody:
+      additionalProperties: false
+      properties:
+        use:
+          enum:
+            - ASSIGNMENT
+            - GRADEBOOK
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - version
+        - use
+      type: object
+    ReviewItem:
+      additionalProperties: false
+      properties:
+        answer:
+          description: Kunci jawaban
+          type: string
+        comment:
+          type: string
+        explanation:
+          type: string
+        id:
+          type: string
+        number:
+          format: int64
+          type: integer
+        prompt:
+          type: string
+        score:
+          format: double
+          type:
+            - number
+            - "null"
+      required:
+        - id
+        - number
+        - prompt
+        - answer
+        - explanation
+        - score
+        - comment
+      type: object
     RoleInputBody:
       additionalProperties: false
       properties:
@@ -3750,6 +4490,55 @@ components:
       required:
         - studentId
         - rollNumber
+      type: object
+    Room:
+      additionalProperties: false
+      properties:
+        assignments:
+          description: Terbaru lebih dulu
+          items:
+            $ref: "#/components/schemas/Assignment"
+          type: array
+        portal:
+          $ref: "#/components/schemas/Portal"
+          description: Null selama Ruang Kelas belum pernah dibuka
+      required:
+        - portal
+        - assignments
+      type: object
+    Roster:
+      additionalProperties: false
+      properties:
+        classroom:
+          description: Nama kelas
+          type: string
+        code:
+          type: string
+        students:
+          items:
+            $ref: "#/components/schemas/RosterEntry"
+          type: array
+      required:
+        - classroom
+        - code
+        - students
+      type: object
+    RosterEntry:
+      additionalProperties: false
+      properties:
+        id:
+          format: uuid
+          type: string
+        name:
+          description: Nama pendek, misalnya Budi S.
+          type: string
+        rollNumber:
+          format: int64
+          type: integer
+      required:
+        - id
+        - rollNumber
+        - name
       type: object
     ScanInputBody:
       additionalProperties: false
@@ -4108,6 +4897,19 @@ components:
         - version
         - marks
       type: object
+    SignInInputBody:
+      additionalProperties: false
+      properties:
+        pin:
+          pattern: ^[0-9]{4}$
+          type: string
+        studentId:
+          format: uuid
+          type: string
+      required:
+        - studentId
+        - pin
+      type: object
     SignedIn:
       additionalProperties: false
       properties:
@@ -4430,6 +5232,18 @@ components:
         - enrichment
         - passRate
       type: object
+    StatusInputBody:
+      additionalProperties: false
+      properties:
+        status:
+          enum:
+            - PUBLISHED
+            - CLOSED
+            - ARCHIVED
+          type: string
+      required:
+        - status
+      type: object
     Student:
       additionalProperties: false
       properties:
@@ -4480,6 +5294,25 @@ components:
         - name
         - rollNumber
         - nisn
+      type: object
+    StudentClue:
+      additionalProperties: false
+      properties:
+        clue:
+          type: string
+        down:
+          type: boolean
+        length:
+          format: int64
+          type: integer
+        number:
+          format: int64
+          type: integer
+      required:
+        - number
+        - down
+        - length
+        - clue
       type: object
     StudentGrade:
       additionalProperties: false
@@ -4550,6 +5383,117 @@ components:
         - description
         - descriptionVersion
       type: object
+    StudentMedia:
+      additionalProperties: false
+      properties:
+        id:
+          format: uuid
+          type: string
+        kind:
+          enum:
+            - reading
+            - slides
+            - visual
+            - song
+          type: string
+        pictures:
+          description: Urutan sama dengan bagian. Benar bila bagian itu punya gambar
+          items:
+            type: boolean
+          type: array
+        reading:
+          $ref: "#/components/schemas/Reading"
+        slides:
+          $ref: "#/components/schemas/Slides"
+        song:
+          $ref: "#/components/schemas/Song"
+        title:
+          type: string
+        visual:
+          $ref: "#/components/schemas/Visual"
+      required:
+        - id
+        - kind
+        - title
+        - pictures
+      type: object
+    StudentObservation:
+      additionalProperties: false
+      properties:
+        columns:
+          items:
+            type: string
+          type: array
+        objective:
+          type: string
+        questions:
+          items:
+            type: string
+          type: array
+        rows:
+          format: int64
+          type: integer
+        steps:
+          items:
+            type: string
+          type: array
+        supplies:
+          items:
+            type: string
+          type: array
+      required:
+        - objective
+        - supplies
+        - steps
+        - columns
+        - rows
+        - questions
+      type: object
+    StudentPanel:
+      additionalProperties: false
+      properties:
+        frontPrompt:
+          type: string
+        frontTitle:
+          type: string
+        insideTitle:
+          type: string
+      required:
+        - frontTitle
+        - frontPrompt
+        - insideTitle
+      type: object
+    StudentQuestion:
+      additionalProperties: false
+      properties:
+        form:
+          enum:
+            - multipleChoice
+            - shortAnswer
+            - essay
+          type: string
+        id:
+          type: string
+        maxScore:
+          format: double
+          type: number
+        number:
+          format: int64
+          type: integer
+        options:
+          items:
+            $ref: "#/components/schemas/QuestionOption"
+          type: array
+        prompt:
+          type: string
+      required:
+        - id
+        - number
+        - form
+        - prompt
+        - options
+        - maxScore
+      type: object
     StudentRecap:
       additionalProperties: false
       properties:
@@ -4570,6 +5514,184 @@ components:
         - studentId
         - p5
         - recent
+      type: object
+    StudentSession:
+      additionalProperties: false
+      properties:
+        classroom:
+          description: Nama kelas
+          type: string
+        code:
+          type: string
+        student:
+          $ref: "#/components/schemas/RosterEntry"
+      required:
+        - student
+        - classroom
+        - code
+      type: object
+    StudentTask:
+      additionalProperties: false
+      properties:
+        attempts:
+          description: Yang sudah dikirim
+          format: int64
+          type: integer
+        closed:
+          description: Tenggat lewat dan guru tidak menerima yang terlambat
+          type: boolean
+        dueAt:
+          format: date-time
+          type:
+            - string
+            - "null"
+        id:
+          format: uuid
+          type: string
+        instructions:
+          type: string
+        maxAttempts:
+          format: int64
+          type: integer
+        mode:
+          enum:
+            - BACA
+            - LATIHAN
+            - NILAI
+          type: string
+        place:
+          enum:
+            - KELAS
+            - RUMAH
+          type: string
+        source:
+          enum:
+            - EXAM
+            - LKPD
+            - MATERIAL
+          type: string
+        status:
+          description: Pengiriman terakhir, kosong bila belum ada
+          enum:
+            - ""
+            - COMPLETED
+            - AUTO_GRADED
+            - NEEDS_REVIEW
+            - REVIEWED
+            - APPROVED
+            - REGRADE_PENDING
+          type: string
+        title:
+          type: string
+      required:
+        - id
+        - source
+        - mode
+        - title
+        - instructions
+        - place
+        - dueAt
+        - closed
+        - maxAttempts
+        - attempts
+        - status
+      type: object
+    StudentTaskDetail:
+      additionalProperties: false
+      properties:
+        attempts:
+          description: Yang sudah dikirim
+          format: int64
+          type: integer
+        closed:
+          description: Tenggat lewat dan guru tidak menerima yang terlambat
+          type: boolean
+        dueAt:
+          format: date-time
+          type:
+            - string
+            - "null"
+        id:
+          format: uuid
+          type: string
+        instructions:
+          type: string
+        maxAttempts:
+          format: int64
+          type: integer
+        media:
+          description: Media yang sudah dihapus guru tidak ikut
+          items:
+            $ref: "#/components/schemas/StudentMedia"
+          type: array
+        mode:
+          enum:
+            - BACA
+            - LATIHAN
+            - NILAI
+          type: string
+        place:
+          enum:
+            - KELAS
+            - RUMAH
+          type: string
+        questions:
+          description: Kosong bila tidak bisa dikerjakan lagi
+          items:
+            $ref: "#/components/schemas/StudentQuestion"
+          type: array
+        results:
+          description: Urut percobaan
+          items:
+            $ref: "#/components/schemas/AttemptResult"
+          type: array
+        source:
+          enum:
+            - EXAM
+            - LKPD
+            - MATERIAL
+          type: string
+        status:
+          description: Pengiriman terakhir, kosong bila belum ada
+          enum:
+            - ""
+            - COMPLETED
+            - AUTO_GRADED
+            - NEEDS_REVIEW
+            - REVIEWED
+            - APPROVED
+            - REGRADE_PENDING
+          type: string
+        title:
+          type: string
+        worksheet:
+          $ref: "#/components/schemas/StudentWorksheet"
+      required:
+        - questions
+        - worksheet
+        - media
+        - results
+        - id
+        - source
+        - mode
+        - title
+        - instructions
+        - place
+        - dueAt
+        - closed
+        - maxAttempts
+        - attempts
+        - status
+      type: object
+    StudentTasks:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/StudentTask"
+          type: array
+      required:
+        - items
       type: object
     StudentUpdateInputBody:
       additionalProperties: false
@@ -4622,6 +5744,75 @@ components:
         - name
         - rollNumber
         - nisn
+      type: object
+    StudentWorksheet:
+      additionalProperties: false
+      properties:
+        caption:
+          type: string
+        clues:
+          description: Teka-teki silang
+          items:
+            $ref: "#/components/schemas/StudentClue"
+          type: array
+        instruction:
+          type: string
+        labels:
+          description: Petunjuk label, urut nomor
+          items:
+            type: string
+          type: array
+        left:
+          description: Menjodohkan
+          items:
+            type: string
+          type: array
+        observation:
+          $ref: "#/components/schemas/StudentObservation"
+        panels:
+          description: Lipat-lipatan
+          items:
+            $ref: "#/components/schemas/StudentPanel"
+          type: array
+        right:
+          description: Sudah diacak
+          items:
+            type: string
+          type: array
+        steps:
+          description: Langkah melipat
+          items:
+            type: string
+          type: array
+        title:
+          description: Judul gambar yang dilabeli
+          type: string
+        type:
+          enum:
+            - crossword
+            - foldable
+            - matching
+            - labeling
+            - observation
+          type: string
+        wordBank:
+          description: Urut abjad, kosong bila guru tidak menampilkannya
+          items:
+            type: string
+          type: array
+      required:
+        - type
+        - instruction
+        - wordBank
+        - clues
+        - steps
+        - panels
+        - left
+        - right
+        - title
+        - caption
+        - labels
+        - observation
       type: object
     StudentsCreateInputBody:
       additionalProperties: false
@@ -4682,6 +5873,89 @@ components:
           type: array
       required:
         - items
+      type: object
+    Submission:
+      additionalProperties: false
+      properties:
+        answers:
+          additionalProperties:
+            $ref: "#/components/schemas/Answer"
+          type: object
+        attempt:
+          format: int64
+          type: integer
+        conflictScore:
+          description: Nilai di buku saat berbeda, null bila siswa dikecualikan
+          format: double
+          type:
+            - number
+            - "null"
+        finalScore:
+          description: Nilai yang disetujui, dalam skala kolom
+          format: double
+          type:
+            - number
+            - "null"
+        id:
+          format: uuid
+          type: string
+        late:
+          type: boolean
+        marks:
+          additionalProperties:
+            $ref: "#/components/schemas/AnswerMark"
+          type: object
+        maxScore:
+          format: double
+          type:
+            - number
+            - "null"
+        score:
+          format: double
+          type:
+            - number
+            - "null"
+        status:
+          enum:
+            - COMPLETED
+            - AUTO_GRADED
+            - NEEDS_REVIEW
+            - REVIEWED
+            - APPROVED
+            - REGRADE_PENDING
+          type: string
+        studentId:
+          format: uuid
+          type: string
+        submittedAt:
+          format: date-time
+          type: string
+        sync:
+          enum:
+            - NONE
+            - SYNCED
+            - CONFLICT
+            - KEPT
+            - LINK_MISSING
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - id
+        - studentId
+        - attempt
+        - status
+        - late
+        - submittedAt
+        - answers
+        - marks
+        - score
+        - maxScore
+        - finalScore
+        - sync
+        - conflictScore
+        - version
       type: object
     TeachingLog:
       additionalProperties: false
@@ -5784,6 +7058,247 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Ubah nama atau tingkat kelas
+  /api/v1/classrooms/{id}/assignments:
+    post:
+      operationId: shareAssignment
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignmentInput"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssignmentDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Bagikan soal, LKPD, atau materi ke kelas
+  /api/v1/classrooms/{id}/assignments/{assignmentId}:
+    delete:
+      operationId: deleteAssignment
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: assignmentId
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Hapus tugas yang belum dijawab siapa pun
+    get:
+      operationId: getAssignment
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: assignmentId
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssignmentDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Kemajuan siswa, jawaban, dan analisis soal
+  /api/v1/classrooms/{id}/assignments/{assignmentId}/approval:
+    post:
+      operationId: approveSubmissions
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: assignmentId
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApprovalInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Approval"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Setujui skor dan masukkan ke Buku Nilai. Yang sudah disetujui dilewati
+  /api/v1/classrooms/{id}/assignments/{assignmentId}/status:
+    put:
+      operationId: setAssignmentStatus
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: assignmentId
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StatusInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssignmentDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Tutup, buka lagi, atau arsipkan tugas
+  /api/v1/classrooms/{id}/assignments/{assignmentId}/submissions/{submissionId}/marks:
+    put:
+      operationId: gradeSubmission
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: assignmentId
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: submissionId
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarksInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssignmentDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Simpan skor dan catatan guru. Buku Nilai baru berubah setelah disetujui
+  /api/v1/classrooms/{id}/assignments/{assignmentId}/submissions/{submissionId}/resolution:
+    put:
+      operationId: resolveScoreConflict
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: assignmentId
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: submissionId
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResolutionInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssignmentDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Pilih nilai tugas atau nilai di Buku Nilai saat keduanya berbeda
   /api/v1/classrooms/{id}/attendance:
     get:
       operationId: getAttendanceSummary
@@ -6612,6 +8127,167 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Ubah catatan siswa
+  /api/v1/classrooms/{id}/portal:
+    get:
+      operationId: getRoom
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Room"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Ruang Kelas beserta tugasnya
+    put:
+      operationId: openPortal
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortalInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Portal"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Buka atau tutup Ruang Kelas
+  /api/v1/classrooms/{id}/portal/code:
+    post:
+      operationId: changePortalCode
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Portal"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Ganti kode. Kode dan tautan lama langsung berhenti
+  /api/v1/classrooms/{id}/portal/locks/{studentId}:
+    delete:
+      operationId: unlockPin
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: studentId
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Portal"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Buka PIN yang terkunci karena salah berulang kali
+  /api/v1/classrooms/{id}/portal/pins:
+    post:
+      operationId: issuePins
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PinInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PINCards"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Terbitkan kartu PIN siswa
+  /api/v1/classrooms/{id}/portal/sessions:
+    delete:
+      operationId: signOutStudents
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Portal"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Keluarkan semua siswa dari semua perangkat
   /api/v1/classrooms/{id}/roll-numbers:
     put:
       operationId: renumberStudents
@@ -7943,6 +9619,72 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Buat tagihan Paket Guru
+  /api/v1/rooms/{code}:
+    get:
+      operationId: getRoster
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema:
+            pattern: ^[A-HJKMNP-Z2-9]{6}$
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Roster"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Daftar nama pendek untuk memilih diri sendiri
+  /api/v1/rooms/{code}/session:
+    post:
+      operationId: signInStudent
+      parameters:
+        - in: path
+          name: code
+          required: true
+          schema:
+            pattern: ^[A-HJKMNP-Z2-9]{6}$
+            type: string
+        - in: cookie
+          name: __Host-student_session
+          schema:
+            type: string
+        - in: cookie
+          name: student_session
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SignInInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentSession"
+          description: OK
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Masuk dengan nama dan PIN
   /api/v1/schedule:
     get:
       operationId: getSchedule
@@ -9032,6 +10774,213 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Daftarkan sekolah dan jadi admin pertama
+  /api/v1/student/assignments:
+    get:
+      operationId: listStudentTasks
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentTasks"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Tugas dan materi untuk siswa yang masuk
+  /api/v1/student/assignments/{id}:
+    get:
+      operationId: getStudentTask
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentTaskDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Isi satu tugas dan hasil siswa sendiri
+  /api/v1/student/assignments/{id}/attempts/{attempt}:
+    put:
+      operationId: submitAttempt
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: attempt
+          required: true
+          schema:
+            format: int64
+            maximum: 10
+            minimum: 1
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttemptInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentTaskDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Kirim jawaban atau tandai selesai. Kiriman ulang yang sama tidak dihitung dua kali
+  /api/v1/student/assignments/{id}/media/{mediaId}/pictures/{position}:
+    get:
+      operationId: getStudentPicture
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: mediaId
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: position
+          required: true
+          schema:
+            format: int64
+            maximum: 1000
+            minimum: 0
+            type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                contentEncoding: base64
+                type: string
+          description: OK
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            Content-Type:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Gambar satu bagian media yang dibagikan
+  /api/v1/student/assignments/{id}/media/{mediaId}/songs/{number}:
+    get:
+      operationId: getStudentSong
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: mediaId
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: number
+          required: true
+          schema:
+            format: int64
+            maximum: 8
+            minimum: 1
+            type: integer
+      responses:
+        "200":
+          content:
+            audio/mpeg:
+              schema:
+                contentMediaType: application/octet-stream
+                format: binary
+                type: string
+          description: Rekaman MP3
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Rekaman satu versi lagu yang dibagikan
+  /api/v1/student/session:
+    delete:
+      operationId: signOutStudent
+      parameters:
+        - in: cookie
+          name: __Host-student_session
+          schema:
+            type: string
+        - in: cookie
+          name: student_session
+          schema:
+            type: string
+      responses:
+        "204":
+          description: No Content
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Keluar dari perangkat ini
+    get:
+      operationId: getStudentSession
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentSession"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Siswa yang sedang masuk
   /api/v1/subjects:
     get:
       operationId: listSubjects
