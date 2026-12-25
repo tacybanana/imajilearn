@@ -1,0 +1,264 @@
+/* The sign-in page has its own look: system font, black buttons and a glass panel. */
+.auth {
+  display: grid;
+  gap: 1.5rem;
+  min-height: 100vh;
+  padding: 0.75rem;
+  color: #000;
+  font: 400 1rem/1.5 ui-sans-serif, system-ui, sans-serif;
+}
+
+.auth-card {
+  display: grid;
+  place-items: center;
+  min-height: 760px;
+  padding: 3rem 1.5rem;
+  border: 1px solid rgb(0 0 0 / 0.1);
+  border-radius: 8px;
+}
+
+.auth-card > div {
+  width: min(100%, 460px);
+}
+
+.auth h1 {
+  font-size: 1.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.auth .notice {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+}
+
+.auth-options {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.auth :is(.google-action, .btn) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 2.75rem;
+  min-height: 0;
+  padding: 0 1rem;
+  border: 1px solid rgb(0 0 0 / 0.15);
+  border-radius: 0.625rem;
+  background: #fff;
+  color: #000;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 150ms ease;
+}
+
+.auth :is(.google-action, .btn):hover {
+  background: rgb(0 0 0 / 0.02);
+}
+
+.auth .google-action svg {
+  width: 15px;
+  height: 15px;
+}
+
+.auth .btn-primary {
+  margin-top: 1rem;
+  border-color: rgb(0 0 0 / 0.4);
+  background: #000;
+  color: #fff;
+}
+
+.auth .btn-primary:hover {
+  background: rgb(0 0 0 / 0.85);
+}
+
+.auth .form + .btn {
+  margin-top: 1rem;
+}
+
+.auth .divider {
+  gap: 1rem;
+  margin-block: 1.5rem;
+  color: rgb(0 0 0 / 0.55);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.auth .divider::before,
+.auth .divider::after {
+  background: rgb(0 0 0 / 0.1);
+}
+
+.auth .form {
+  gap: 1rem;
+}
+
+.auth .field label {
+  color: rgb(0 0 0 / 0.6);
+  font-size: 0.75rem;
+}
+
+.auth .input {
+  height: 2.75rem;
+  padding-inline: 0.875rem;
+  border-color: rgb(0 0 0 / 0.15);
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+}
+
+.auth .input::placeholder {
+  color: rgb(0 0 0 / 0.5);
+}
+
+.auth .icon-btn {
+  color: rgb(0 0 0 / 0.5);
+}
+
+.auth .icon-btn svg {
+  width: 1rem;
+}
+
+.auth .check {
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+  color: rgb(0 0 0 / 0.6);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+
+.auth .check input {
+  width: 0.875rem;
+  height: 0.875rem;
+  accent-color: #000;
+}
+
+.auth-switch {
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.auth-switch a {
+  color: rgb(0 0 0 / 0.6);
+}
+
+/* oklab keeps the middle of the gradient from turning flat grey. */
+.auth-panel {
+  position: relative;
+  min-height: 26rem;
+  padding: 2rem;
+  overflow: hidden;
+  border-radius: 8px;
+  background: linear-gradient(to bottom in oklab, #000, #fff);
+  color: #fff;
+}
+
+.auth-shader,
+.auth-shader > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.auth-identity {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  line-height: 1.25;
+}
+
+.auth-identity span {
+  display: block;
+  margin-top: 0.125rem;
+  color: rgb(255 255 255 / 0.6);
+  font-size: 0.75rem;
+}
+
+.auth blockquote {
+  position: relative;
+  max-width: 460px;
+  margin: 1.75rem 0 0;
+  color: rgb(255 255 255 / 0.9);
+  font-size: 1.5rem;
+  font-weight: 300;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}
+
+@media (min-width: 40rem) {
+  .auth h1 {
+    font-size: 2.25rem;
+    line-height: 2.5rem;
+  }
+
+  .auth-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .auth .check {
+    font-size: 13px;
+  }
+
+  .auth-panel {
+    padding: 3rem;
+  }
+
+  .auth blockquote {
+    font-size: 1.875rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .auth {
+    grid-template-columns: 0.94fr 1.06fr;
+  }
+
+  .auth-card {
+    min-height: 0;
+    padding: 5rem 3.5rem;
+  }
+
+  .auth-panel {
+    min-height: 0;
+    padding: 7rem 4rem 4rem;
+  }
+
+  .auth blockquote {
+    font-size: 34px;
+  }
+}
+
+@media (min-width: 80rem) {
+  .auth-card {
+    padding-inline: 5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-identity,
+  .auth blockquote {
+    animation: auth-settle 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  .auth blockquote {
+    animation-delay: 120ms;
+  }
+
+  @keyframes auth-settle {
+    from {
+      opacity: 0;
+      filter: blur(7px);
+      transform: translateY(14px);
+    }
+  }
+}
