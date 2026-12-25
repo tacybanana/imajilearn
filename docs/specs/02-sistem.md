@@ -1,0 +1,47 @@
+# Spec sistem
+
+## Bentuk
+
+Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pada origin yang sama; reverse proxy produksi atau `rewrites` Next.js meneruskannya ke Go. Setiap app dapat dibangun dan dirilis terpisah.
+
+| Modul Go | Pemilik data |
+|---|---|
+| `accounts` | Akun, identitas Google, sesi, token email |
+| `billing` | Paket, tagihan, pembayaran, hak akses paket |
+| `schools` | Sekolah, anggota, undangan, persetujuan data |
+| `official` | Kelas resmi, penugasan, jadwal, presensi, arsip |
+| `classroom` | Kelas pribadi, buku nilai, ruang kelas, portal siswa |
+| `studio` | Modul ajar, media, LKPD, ujian |
+| `supervision` | Pengajuan, catatan, laporan, pustaka |
+| `ops` | Pengaturan platform, kuota AI, pemakaian, audit |
+
+## Kontrak
+
+- Awalan `/api/v1`. Tipe masukan dan keluaran Go menghasilkan `contracts/openapi.yaml`; klien TypeScript dihasilkan dari berkas itu. CI gagal bila salah satunya usang.
+- Error: `{"error":{"code","message","fields?","requestId"}}`. `code` stabil untuk mesin; `message` boleh ditampilkan.
+- Sumber daya milik tenant lain dijawab 404 supaya keberadaannya tidak bocor. Aktor sah yang tidak punya hak dijawab 403.
+- Edit bersamaan memakai `version`. Versi usang dijawab 409 `VERSION_CONFLICT`.
+
+## Akun dan sesi
+
+- Kata sandi memakai scrypt N=32768, r=8, p=1, 64 byte, dalam format `scrypt$N$r$p$salt$hash`. Salt dipakai sebagai teks heksadesimal supaya hash akun lama tetap terbaca.
+- Token sesi 32 byte acak. Database hanya menyimpan SHA-256. Batas diam 24 jam, batas mutlak 7 hari.
+- Cookie `HttpOnly`, `SameSite=Lax`, dan pada HTTPS memakai awalan `__Host-` serta `Secure`.
+- Permintaan yang mengubah data diperiksa dengan `http.CrossOriginProtection`; origin tambahan harus ada di konfigurasi.
+- Pembatasan login disimpan di PostgreSQL supaya berlaku lintas proses.
+- Tujuan setelah login hanya path internal. Tujuan luar ditolak.
+
+## Data
+
+- Migrasi SQL maju berada di `apps/api/internal/db/migrations` dan berjalan di bawah advisory lock.
+- Uang memakai rupiah bilangan bulat. Waktu memakai `timestamptz`; tanggal kelas memakai `date` pada zona sekolah.
+- Transaksi yang menyentuh kursi atau kuota mengunci baris sekolah lebih dahulu.
+- Perubahan status, klaim, pembayaran, dan presensi dijaga constraint unik, sehingga percobaan ulang aman.
+
+## Konfigurasi
+
+Origin, callback OAuth, tujuan email, dan tautan landing divalidasi saat proses dimulai. Produksi menolak berjalan bila secret wajib kosong atau origin bukan HTTPS. Daftar variabel ada di `apps/api/.env.example`.
+
+## Uji
+
+Uji integrasi membuat database acak pada PostgreSQL terisolasi, menjalankan migrasi, lalu menghapus database itu. Uji menolak alamat selain loopback.
