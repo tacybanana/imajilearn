@@ -1,0 +1,33 @@
+/** Start second and text of each line of the sample song. */
+export const lyrics: [start: number, line: string][] = [
+  [9.38, "Ayo teman kita belajar"],
+  [13.42, "Tentang tumbuhan hijau yang hebat"],
+  [17.82, "Mereka masak makanan sendiri"],
+  [21.48, "Prosesnya sungguh sangat cermat"],
+  [25.82, "Fotosintesis namanya proses itu"],
+  [29.5, "Karbon dioksida diserap maju"],
+  [33.2, "Klorofil hijau menangkap cahaya"],
+  [37.32, "Oksigen pun dilepas ke udara"],
+  [41.58, "Lihatlah daun ada kloroplas"],
+  [45.74, "Di dalamnya ada stroma dan tilakoid"],
+  [49.32, "Tumbuhan bekerja dengan penuh tenaga"],
+  [53.62, "Energi matahari jadi gula yang berharga"],
+  [57.88, "Fotosintesis namanya proses itu"],
+  [61.58, "Karbon dioksida diserap maju"],
+  [65.24, "Klorofil hijau menangkap cahaya"],
+  [69.32, "Oksigen pun dilepas ke udara"],
+  [73.32, "Siapakah yang membantu tumbuhan masak?"],
+  [77.1, "Cahaya matahari yang hangat"],
+  [81.1, "Apa nama pigmen hijau di daun?"],
+  [85.58, "Klorofil namanya kawan"],
+  [90.02, "Fotosintesis namanya proses itu"],
+  [93.58, "Karbon dioksida diserap maju"],
+  [97.22, "Klorofil hijau menangkap cahaya"],
+  [101.34, "Oksigen pun dilepas ke udara"],
+  [105.84, "Fotosintesis namanya proses itu"],
+  [109.58, "Karbon dioksida diserap maju"],
+  [113.22, "Klorofil hijau menangkap cahaya"],
+  [117.62, "Oksigen pun dilepas ke udara"],
+];
+
+export const slideTitles = ["Apa itu fotosintesis?", "Bahan fotosintesis", "Dari cahaya menjadi gula"];
