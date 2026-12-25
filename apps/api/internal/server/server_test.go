@@ -26,7 +26,7 @@ func TestContractIsCurrent(t *testing.T) {
 }
 
 func TestHealthAndCrossOriginProtection(t *testing.T) {
-	s, err := server.New(config.Contract(), testdb.New(t))
+	s, err := server.New(config.Contract(), server.Deps{Pool: testdb.New(t)})
 	if err != nil {
 		t.Fatal(err)
 	}

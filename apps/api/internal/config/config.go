@@ -20,6 +20,15 @@ type Config struct {
 	GuruOrigin   string
 	SchoolOrigin string
 	PWAOrigin    string
+
+	GoogleIssuer       string
+	GoogleClientID     string
+	GoogleClientSecret string
+
+	// MailDir receives messages when ResendKey is empty.
+	MailDir   string
+	ResendKey string
+	MailFrom  string
 }
 
 // Load reports every invalid variable together so a deploy needs one correction round.
@@ -35,6 +44,26 @@ func Load(get func(string) string) (Config, error) {
 	c.GuruOrigin = r.origin("GURU_ORIGIN", "http://localhost:3101", c.Production)
 	c.SchoolOrigin = r.origin("SCHOOL_ORIGIN", "http://localhost:3102", c.Production)
 	c.PWAOrigin = r.origin("PWA_ORIGIN", "http://localhost:3103", c.Production)
+
+	c.GoogleIssuer = r.or("GOOGLE_ISSUER", "https://accounts.google.com")
+	c.GoogleClientID = r.or("GOOGLE_CLIENT_ID", "")
+	c.GoogleClientSecret = r.or("GOOGLE_CLIENT_SECRET", "")
+	if (c.GoogleClientID == "") != (c.GoogleClientSecret == "") {
+		r.fail("GOOGLE_CLIENT_SECRET", "isi bersama GOOGLE_CLIENT_ID atau kosongkan keduanya")
+	}
+	if c.Production && c.GoogleIssuer != "https://accounts.google.com" {
+		r.fail("GOOGLE_ISSUER", "hanya boleh diganti saat pengujian")
+	}
+
+	c.MailDir = r.or("MAIL_DIR", "../../.local/mail")
+	c.ResendKey = r.or("RESEND_API_KEY", "")
+	c.MailFrom = r.or("MAIL_FROM", "")
+	if c.Production && c.ResendKey == "" {
+		r.fail("RESEND_API_KEY", "wajib diisi di produksi")
+	}
+	if c.ResendKey != "" && c.MailFrom == "" {
+		r.fail("MAIL_FROM", "wajib diisi bersama RESEND_API_KEY")
+	}
 	return c, errors.Join(r.errs...)
 }
 
@@ -50,6 +79,9 @@ func Contract() Config {
 func (c Config) Origins() []string {
 	return []string{c.SiteOrigin, c.GuruOrigin, c.SchoolOrigin, c.PWAOrigin}
 }
+
+// Secure reports whether browsers reach the apps over HTTPS.
+func (c Config) Secure() bool { return strings.HasPrefix(c.GuruOrigin, "https://") }
 
 type reader struct {
 	get  func(string) string

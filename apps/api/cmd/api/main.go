@@ -14,6 +14,7 @@ import (
 
 	"github.com/tacybanana/imajilearn/apps/api/internal/config"
 	"github.com/tacybanana/imajilearn/apps/api/internal/db"
+	"github.com/tacybanana/imajilearn/apps/api/internal/mail"
 	"github.com/tacybanana/imajilearn/apps/api/internal/server"
 )
 
@@ -52,7 +53,11 @@ func run(ctx context.Context, command string) error {
 
 	switch command {
 	case "serve":
-		s, err := server.New(cfg, pool)
+		var sender mail.Sender = mail.Local{Dir: cfg.MailDir}
+		if cfg.ResendKey != "" {
+			sender = mail.NewResend(cfg.ResendKey, cfg.MailFrom)
+		}
+		s, err := server.New(cfg, server.Deps{Pool: pool, Mail: sender})
 		if err != nil {
 			return err
 		}

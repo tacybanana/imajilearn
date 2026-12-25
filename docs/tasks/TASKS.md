@@ -7,7 +7,7 @@ Status: Planned, In progress, In review (PR terbuka), Blocked, Done (sudah masuk
 | T-01 | Bootstrap | In review | [PR 1](https://github.com/tacybanana/imajilearn/pull/1) | Uji Go 4 paket lulus, lint, typecheck, kontrak |
 | T-01b | Workflow CI GitHub Actions | Blocked | - | Branch lokal `chore/ci-workflow`; token GitHub belum punya scope `workflow` |
 | T-02 | Landing utama | In review | [PR 2](https://github.com/tacybanana/imajilearn/pull/2) | 4 uji browser, 2 uji konfigurasi, [tangkapan layar](../evidence/T-02/laptop.png) |
-| T-03 | Akun | Planned | - | - |
+| T-03 | Akun | In review | [PR 3](https://github.com/tacybanana/imajilearn/pull/3) | 14 uji integrasi, 3 uji browser, [tangkapan layar](../evidence/T-03/landing.png) |
 | T-04 | Langganan, sekolah, undangan | Planned | - | - |
 | T-05 | Kelas resmi, jadwal, presensi, ekspor | Planned | - | - |
 | T-06 | Kelas pribadi dan portal siswa | Planned | - | - |

@@ -1,6 +1,6 @@
 # WBS dan urutan PR
 
-Tiap paket kerja menghasilkan satu PR ke `dev`. PR bertumpuk memuat commit PR induknya sampai induk digabung.
+Tiap paket kerja menghasilkan satu PR ke `dev`. Branch bertumpuk menurut urutan tabel supaya kontrak, migrasi, dan tracker tidak saling bertabrakan. PR memuat commit induknya sampai induk digabung.
 
 | WP | Branch | Hasil | Bergantung pada | Kebutuhan |
 |---|---|---|---|---|

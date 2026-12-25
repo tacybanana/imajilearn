@@ -10,14 +10,18 @@
 | ADR-04 | CSRF memakai `http.CrossOriginProtection` | Tersedia di pustaka standar dan tidak butuh token di klien |
 | ADR-05 | PWA tetap app terpisah pada `/app/` | Identitas dan scope aplikasi terpasang tidak boleh berubah |
 | ADR-06 | TypeScript 5.9 dan ESLint 9 | `openapi-typescript` membutuhkan TypeScript 5.x. Plugin bawaan `eslint-config-next` belum menerima ESLint 10, walau ESLint 9 sudah tidak didukung. Naikkan keduanya saat plugin siap |
+| ADR-07 | Pendaftaran menunggu di `registrations`, bukan sebagai akun tanpa verifikasi | Mencegah pihak lain memasang kata sandi pada email orang sebelum pemiliknya mendaftar |
+| ADR-08 | Verifikasi di browser lain tidak langsung masuk | Tautan bisa berasal dari pendaftaran orang lain, sehingga kata sandi tetap harus dibuktikan |
+| ADR-09 | Penyegaran `last_seen_at` paling sering tiap lima menit | Mengurangi penulisan tanpa mengubah batas diam 24 jam secara berarti |
 
 ## Pelajaran
 
 - Data operasional terbaru produk lama hanya ada sebagai perubahan lokal, bukan di remote. Jangan menganggap skema produksi sama dengan source lokal.
+- Huma melewati struct tertanam yang namanya tidak diekspor, sehingga cookie di dalamnya selalu kosong.
 - Uji lama mencatat 855 lulus, 1 gagal karena harapan menu usang, dan 14 dilewati karena tanpa PostgreSQL.
 
 ## Handoff
 
-### Bootstrap
+### Akun
 
-Kerangka repository, API, kontrak, dan CI dibuat. Lanjutkan ke T-02 dan T-03.
+T-01 sampai T-03 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-04.
