@@ -12,6 +12,7 @@ Dibaca dari source lama tanpa mengubahnya. **Nyata** berarti ada penyimpanan ser
 | Pemulihan kata sandi | Dewasa | Tidak ada | Tambah | Tanpa ini akun kata sandi terkunci permanen | T-03 |
 | Langganan dan tagihan simulasi | Guru, admin | Nyata, belum masuk Git | Bangun ulang | Hak paket harus selalu diperiksa | T-04 |
 | Sekolah, anggota, undangan | Admin, staf | Nyata | Bangun ulang | Perlu pratinjau undangan sebelum klaim | T-04 |
+| Kode undangan bersama dan antrean persetujuan | Admin, guru | Nyata | Tinggalkan | Spec mengikat undangan pada email; kode bersama tidak dapat membuktikan penerima | - |
 | Kelas resmi, jadwal, kartu, QR | Staf | Nyata, belum masuk Git | Bangun ulang | Data resmi dinormalkan ke tabel | T-05 |
 | Arsip XLSX dan JSON | Admin | Nyata | Bangun ulang | Hak unduh dalam masa unduh | T-05 |
 | Kelas pribadi, buku nilai, presensi, jurnal | Guru | Nyata | Bangun ulang | Tetap milik guru | T-06 |
@@ -43,7 +44,8 @@ Dibaca dari source lama tanpa mengubahnya. **Nyata** berarti ada penyimpanan ser
 | URL lama | Tujuan baru | Catatan |
 |---|---|---|
 | `/masuk`, `/beranda` | Sama | Halaman Guru |
-| `/gabung#undangan=...` | Sama di app Sekolah | Bagian setelah tanda pagar tidak terkirim ke server |
+| `/gabung#undangan=...` | Sama di app Sekolah dan Guru | Bagian setelah tanda pagar tidak terkirim ke server. Undangan lama harus dikirim ulang setelah pindah karena format tokennya berbeda |
+| `/undangan`, `/landing`, `/verifikasi-email` di app Sekolah | `/anggota`, `/`, `/daftar/cek-email` | Pengalihan sementara di `next.config.ts` |
 | `/app/`, `/app/beranda` | Sama | Scope PWA |
 | `/api/v1/auth/google/callback` | Sama | Callback OAuth web |
 | `/app/api/v1/auth/google/pwa/callback` | Sama lewat reverse proxy | Callback OAuth PWA |

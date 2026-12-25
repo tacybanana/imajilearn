@@ -25,6 +25,9 @@ type Config struct {
 	GoogleClientID     string
 	GoogleClientSecret string
 
+	// SimulatePayments lets an account mark its own invoice as paid. Such invoices never count as income.
+	SimulatePayments bool
+
 	// MailDir receives messages when ResendKey is empty.
 	MailDir   string
 	ResendKey string
@@ -53,6 +56,11 @@ func Load(get func(string) string) (Config, error) {
 	}
 	if c.Production && c.GoogleIssuer != "https://accounts.google.com" {
 		r.fail("GOOGLE_ISSUER", "hanya boleh diganti saat pengujian")
+	}
+
+	c.SimulatePayments = r.oneOf("PAYMENTS", "closed", "closed", "simulation") == "simulation"
+	if c.Production && c.SimulatePayments {
+		r.fail("PAYMENTS", "simulasi tidak boleh aktif di produksi")
 	}
 
 	c.MailDir = r.or("MAIL_DIR", "../../.local/mail")

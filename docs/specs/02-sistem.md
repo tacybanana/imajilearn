@@ -31,6 +31,15 @@ Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pa
 - Pembatasan login disimpan di PostgreSQL supaya berlaku lintas proses.
 - Tujuan setelah login hanya path internal. Tujuan luar ditolak.
 
+## Langganan dan undangan
+
+- Satu baris `subscriptions` melekat pada satu akun atau satu sekolah. Fase dihitung dari `active_until` oleh jam database: `unpaid`, `active`, `grace` selama tujuh hari, lalu `ended`.
+- `billing.Confirm` satu-satunya jalan yang mengaktifkan paket. Konfirmasi ulang tagihan yang sama tidak mengubah apa pun. Perpanjangan sebelum habis menambah masa; perpanjangan setelah habis dimulai dari hari pembayaran.
+- `PAYMENTS=closed` menolak pembuatan tagihan. `PAYMENTS=simulation` hanya berjalan di luar produksi dan setiap tagihannya bertanda `simulated`. Tagihan nyata wajib punya nilai rupiah.
+- Setiap operasi sekolah memakai `schools.Rule`: peran, fase paket, dan versi persetujuan. Mutasi memeriksa aturan itu lagi setelah baris sekolah terkunci.
+- Token undangan 256 bit disimpan sebagai hash. Tautannya hanya muncul pada jawaban pembuatan atau pengiriman ulang. Tautan guru membuka app Guru; tautan admin dan operator membuka app Sekolah.
+- Akun lain yang memegang tautan hanya melihat alamat tujuan yang disamarkan, tanpa nama sekolah.
+
 ## Data
 
 - Migrasi SQL maju berada di `apps/api/internal/db/migrations` dan berjalan di bawah advisory lock.

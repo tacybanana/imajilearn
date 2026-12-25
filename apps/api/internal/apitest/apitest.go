@@ -38,6 +38,7 @@ type App struct {
 func New(t testing.TB, configure ...func(*config.Config)) *App {
 	t.Helper()
 	cfg := config.Contract()
+	cfg.SimulatePayments = true
 	for _, f := range configure {
 		f(&cfg)
 	}
@@ -238,5 +239,28 @@ func (a *App) SignUp(name, email string) *Client {
 	c.Post("/auth/register", map[string]any{"name": name, "email": email, "password": Password}).OK()
 	c.Post("/auth/verification", map[string]any{"token": Token(a.Link(email))}).OK()
 	c.Email, c.ID = email, c.Get("/me").OK().Str("id")
+	return c
+}
+
+func SchoolBody(name, npsn string) map[string]any {
+	return map[string]any{"name": name, "npsn": npsn, "timezone": "Asia/Jakarta", "academicYear": 2026, "semester": 1, "consentVersion": "2.0"}
+}
+
+// PaidSchool signs up an admin whose school has an active simulated plan.
+func (a *App) PaidSchool(name, email string) *Client {
+	a.T.Helper()
+	c := a.SignUp("Admin "+name, email)
+	c.Post("/schools", SchoolBody(name, "")).OK()
+	c.Post("/invoices/"+c.Post("/school/plan/invoices", nil).OK().Str("id")+"/simulated-payment", nil).OK()
+	return c
+}
+
+// Join signs up a person and brings them into the admin's school through an invitation.
+func (a *App) Join(admin *Client, name, email, role string) *Client {
+	a.T.Helper()
+	link := admin.Post("/school/invitations", map[string]any{"email": email, "role": role, "sendEmail": false}).OK().Str("link")
+	_, token, _ := strings.Cut(link, "#undangan=")
+	c := a.SignUp(name, email)
+	c.Post("/invitations/claim", map[string]any{"token": token, "consentVersion": "2.0"}).OK()
 	return c
 }

@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./auth": "./src/auth.tsx",
+    "./school": "./src/school.tsx",
     "./next-config": "./src/next-config.ts",
     "./base.css": "./src/base.css"
   },

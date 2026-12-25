@@ -124,6 +124,8 @@ export function Dialog({ title, onClose, children, wide }: { title: string; onCl
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
+    // React focuses autoFocus elements before the dialog opens, so the browser would land on the close button.
+    dialog?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     return () => dialog?.close();
   }, []);
   return (
@@ -156,7 +158,7 @@ export function Confirm({ title, body, action, danger, onConfirm, onClose }: Con
       <div className="dialog-body">{body}</div>
       <FormError error={error} />
       <footer>
-        <button type="button" className="btn" autoFocus onClick={onClose}>
+        <button type="button" className="btn" data-autofocus onClick={onClose}>
           Batal
         </button>
         <button type="button" className={danger ? "btn btn-danger" : "btn btn-primary"} disabled={busy} onClick={() => run(onConfirm).then((ok) => ok && onClose())}>

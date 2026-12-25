@@ -9,9 +9,11 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/tacybanana/imajilearn/apps/api/internal/accounts"
+	"github.com/tacybanana/imajilearn/apps/api/internal/billing"
 	"github.com/tacybanana/imajilearn/apps/api/internal/config"
 	"github.com/tacybanana/imajilearn/apps/api/internal/httpx"
 	"github.com/tacybanana/imajilearn/apps/api/internal/mail"
+	"github.com/tacybanana/imajilearn/apps/api/internal/schools"
 )
 
 type Server struct {
@@ -44,6 +46,10 @@ func New(cfg config.Config, d Deps) (*Server, error) {
 
 	acc := accounts.New(cfg, d.Pool, d.Mail, api)
 	acc.Register()
+	bill := billing.New(cfg, d.Pool, api, acc)
+	bill.Register()
+	sch := schools.New(cfg, d.Pool, d.Mail, api, acc, bill)
+	sch.Register()
 
 	h, err := httpx.Wrap(mux, cfg.Origins(), cfg.TrustProxy)
 	if err != nil {

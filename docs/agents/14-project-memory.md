@@ -13,6 +13,8 @@
 | ADR-07 | Pendaftaran menunggu di `registrations`, bukan sebagai akun tanpa verifikasi | Mencegah pihak lain memasang kata sandi pada email orang sebelum pemiliknya mendaftar |
 | ADR-08 | Verifikasi di browser lain tidak langsung masuk | Tautan bisa berasal dari pendaftaran orang lain, sehingga kata sandi tetap harus dibuktikan |
 | ADR-09 | Penyegaran `last_seen_at` paling sering tiap lima menit | Mengurangi penulisan tanpa mengubah batas diam 24 jam secara berarti |
+| ADR-10 | Undangan hanya lewat email atau tautan yang terikat email; kode massal dihapus | Persetujuan data dan peran harus sampai ke orang yang tepat |
+| ADR-11 | Paket yang berakhir menutup dasbor sekolah, tetapi admin tetap dapat membuka profil dan langganan | Admin perlu jalan untuk memperpanjang |
 
 ## Pelajaran
 
@@ -24,4 +26,4 @@
 
 ### Akun
 
-T-01 sampai T-03 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-04.
+T-01 sampai T-04 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-05.
