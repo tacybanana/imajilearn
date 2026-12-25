@@ -1,7 +1,7 @@
 "use client";
 
 import { useI18n } from "@imajilearn/ui";
-import { BookOpenTextIcon, BoxIcon, ClipboardCheckIcon, ExternalLinkIcon, Music2Icon, PanelsTopLeftIcon, SparklesIcon } from "lucide-react";
+import { BookOpenTextIcon, BoxIcon, ClipboardCheckIcon, ExternalLinkIcon, FileSpreadsheetIcon, Music2Icon, PanelsTopLeftIcon, SparklesIcon } from "lucide-react";
 import Image from "next/image";
 import { Mascot } from "../../mascot";
 import "../../studio/studio.css";
@@ -13,6 +13,7 @@ const tools = [
   { href: "/lagu?create=1", label: "studio.learningSong", Icon: Music2Icon, tone: "pink" },
   { href: "/visual?create=1", label: "studio.interactiveVisual", Icon: BoxIcon, tone: "yellow" },
   { href: "/ujian?create=1", label: "studio.examStudio", Icon: ClipboardCheckIcon, tone: "lilac" },
+  { href: "/lkpd?create=1", label: "studio.lkpd", Icon: FileSpreadsheetIcon, tone: "mint" },
 ];
 
 export function CreateMedia() {
@@ -21,7 +22,14 @@ export function CreateMedia() {
     <div className="create-media">
       <section className="create-media-welcome" aria-labelledby="create-media-title">
         <h1 id="create-media-title">{t("studio.createMediaIntro")}</h1>
-        <Image className="create-media-header-art" src="/illustrations/create-media-paper.webp" width={240} height={210} sizes="(max-width: 600px) 180px, (max-width: 1000px) 190px, 240px" alt="" />
+        <Image
+          className="create-media-header-art"
+          src="/illustrations/create-media-paper.webp"
+          width={240}
+          height={210}
+          sizes="(max-width: 600px) 180px, (max-width: 1000px) 190px, 240px"
+          alt=""
+        />
       </section>
       <section className="create-media-toolkit" aria-labelledby="create-media-tools-title">
         <h2 id="create-media-tools-title">

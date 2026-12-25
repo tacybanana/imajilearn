@@ -15,10 +15,11 @@ export type Store<D> = {
 
 export const isGenerating = ({ status }: Pick<DocumentInfo, "status">) => status === "queued" || status === "running";
 
-/** An open document. Every edit is saved a moment later, and nothing can be edited while AI writes. */
-export function useDocument<D extends DocumentInfo>(opened: D, store: Store<D>) {
+/** An open document. Every edit is saved a moment later, or on request when manual. Nothing can be edited while AI writes. */
+export function useDocument<D extends DocumentInfo>(opened: D, store: Store<D>, { manual = false } = {}) {
   const [document, setDocument] = useState(opened);
   const [saved, setSaved] = useState(true);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError>();
   const draft = useRef<D>(undefined);
   const version = useRef(opened.version);
@@ -35,6 +36,7 @@ export function useDocument<D extends DocumentInfo>(opened: D, store: Store<D>) 
     clearTimeout(timer.current);
     const work = async () => {
       setError(undefined);
+      setBusy(true);
       try {
         while (draft.current) {
           const sent: D = draft.current;
@@ -50,6 +52,8 @@ export function useDocument<D extends DocumentInfo>(opened: D, store: Store<D>) 
       } catch (caught) {
         setError(asApiError(caught));
         return false;
+      } finally {
+        setBusy(false);
       }
     };
     return (saving.current ??= work().finally(() => (saving.current = undefined)));
@@ -60,7 +64,7 @@ export function useDocument<D extends DocumentInfo>(opened: D, store: Store<D>) 
     setDocument(next);
     setSaved(false);
     clearTimeout(timer.current);
-    timer.current = setTimeout(flush, 400);
+    if (!manual) timer.current = setTimeout(flush, 400);
   };
 
   const generating = isGenerating(document);
@@ -78,9 +82,9 @@ export function useDocument<D extends DocumentInfo>(opened: D, store: Store<D>) 
     window.addEventListener("beforeunload", warn);
     return () => {
       window.removeEventListener("beforeunload", warn);
-      if (draft.current) void flush();
+      if (draft.current && !manual) void flush();
     };
-  }, [flush]);
+  }, [flush, manual]);
 
   const act = async (request: () => Promise<D>) => {
     setError(undefined);
@@ -90,24 +94,31 @@ export function useDocument<D extends DocumentInfo>(opened: D, store: Store<D>) 
       setError(asApiError(caught));
     }
   };
-  const problem = document.status === "failed" ? new ApiError(0, document.problem.code, document.problem.message) : undefined;
+  const discard = () => {
+    draft.current = undefined;
+    setSaved(true);
+  };
+  const problem = document.problem && !generating ? new ApiError(0, document.problem.code, document.problem.message) : undefined;
   return {
     document,
     saved,
+    saving: busy,
     error,
     /** Why the last generation ended early. */
     problem,
     generating,
     edit,
     flush,
+    discard,
+    /** Works from what is saved. Edits that nobody saved are lost where saving is manual. */
     generate: async () => {
+      if (manual) discard();
       if (await flush()) await act(() => store.generate({ ...document, version: version.current }));
     },
     stop: () => act(() => store.stop(id)),
     /** Drops what could not be saved, for example after an edit on another device. */
     reload: () => {
-      draft.current = undefined;
-      setSaved(true);
+      discard();
       return act(() => store.get(id));
     },
   };

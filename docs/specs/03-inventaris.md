@@ -46,7 +46,7 @@ Dibaca dari source lama tanpa mengubahnya. **Nyata** berarti ada penyimpanan ser
 | `/masuk`, `/beranda` | Sama | Halaman Guru |
 | `/gabung#undangan=...` | Sama di app Sekolah dan Guru | Bagian setelah tanda pagar tidak terkirim ke server. Undangan lama harus dikirim ulang setelah pindah karena format tokennya berbeda |
 | `/landing`, `/verifikasi-email` di app Sekolah | `/`, `/daftar/cek-email` | Pengalihan sementara di `next.config.ts` |
-| `/buat-media`, `/materi/:id`, `/materi/:id/{reading,slides,song,visual}`, `/bacaan`, `/slide`, `/lagu`, `/visual`, `/ujian?hasil=`, `/demo?media=` | Sama | `?hasil=` kini memuat ID media. ID salinan bagian materi lama perlu dipetakan saat migrasi data |
+| `/buat-media`, `/materi/:id`, `/materi/:id/{reading,slides,song,visual}`, `/bacaan`, `/slide`, `/lagu`, `/visual`, `/ujian?hasil=`, `/lkpd?hasil=&materi=`, `/materi/:id/lkpd`, `/demo?media=` | Sama | `?hasil=` kini memuat ID media. ID salinan bagian materi lama perlu dipetakan saat migrasi data |
 | `/app/`, `/app/beranda` | Sama | Scope PWA |
 | `/api/v1/auth/google/callback` | Sama | Callback OAuth web |
 | `/app/api/v1/auth/google/pwa/callback` | Sama lewat reverse proxy | Callback OAuth PWA |

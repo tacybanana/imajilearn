@@ -21,6 +21,9 @@ export const dayText = (day: string, lang: string, style: DayStyle = { day: "num
 /** Today in a time zone as YYYY-MM-DD. */
 export const dayIn = (timeZone: string, now = new Date()) => now.toLocaleDateString("sv-SE", { timeZone });
 
+/** The day of a moment, in the zone the whole product counts days in. */
+export const momentDay = (iso: string, lang: string) => dayText(dayIn("Asia/Jakarta", new Date(iso)), lang);
+
 /** Today on this device as YYYY-MM-DD, for the default of a date input. */
 export const localDay = () => new Date().toLocaleDateString("sv-SE");
 

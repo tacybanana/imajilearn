@@ -85,7 +85,7 @@ func (j *mediaJob) picture(ctx context.Context, scenes []scene, i int) error {
 	here := scenes[i]
 	if task != "" {
 		// An earlier try already paid for this picture.
-		body, err := j.paint(ctx, i, painter, "", task)
+		body, err := j.paint(ctx, painter, "", task, j.marking(ctx, i))
 		if err != nil {
 			return err
 		}
@@ -119,15 +119,21 @@ func (j *mediaJob) picture(ctx context.Context, scenes []scene, i int) error {
 		"UNLABELED IMAGE. No text, letters, numbers, labels, legends or arrows.", p.Subject, p.Composition, p.Details,
 		"Drawn educational illustration, cream background. No photo.", "No title, poster layout, callout lines, arrows, inset, writing or logos.",
 	}, "\n")
-	for try := 1; ; try++ {
-		body, err := j.draw(ctx, i, painter, prompt)
-		if err != nil {
-			return err
+	body, err := j.reviewed(ctx, here.Title, strings.Join(here.Lines, " "), func() ([]byte, error) { return j.draw(ctx, i, painter, prompt) })
+	if err != nil {
+		return err
+	}
+	return j.save(ctx, i, body, nil)
+}
+
+// reviewed draws a picture and has it checked. After two refusals it returns nothing.
+func (j *job) reviewed(ctx context.Context, title, lines string, draw func() ([]byte, error)) ([]byte, error) {
+	for try := 1; try <= 2; try++ {
+		body, err := draw()
+		if err != nil || body == nil || j.s.kit.Reviewer == nil {
+			return body, err
 		}
-		if body == nil || j.s.kit.Reviewer == nil {
-			return j.save(ctx, i, body, nil)
-		}
-		ok, used, err := j.s.kit.Reviewer.Accept(ctx, body, here.Title, oneLine(strings.Join(here.Lines, " "), 2500), try > 1)
+		ok, used, err := j.s.kit.Reviewer.Accept(ctx, body, title, oneLine(lines, 2500), try > 1)
 		ai.Record(ctx, j.s.pool, j.unit, []ai.Usage{used}, err != nil)
 		if err != nil {
 			// The check is a second opinion. Without it the finished picture is still worth keeping.
@@ -135,21 +141,18 @@ func (j *mediaJob) picture(ctx context.Context, scenes []scene, i int) error {
 			ok = true
 		}
 		if ok {
-			return j.save(ctx, i, body, nil)
-		}
-		if try == 2 {
-			return j.save(ctx, i, nil, nil)
-		}
-		if err := j.mark(ctx, i, painter, ""); err != nil {
-			return err
+			return body, nil
 		}
 	}
+	return nil, nil
 }
 
-// mark notes which painter holds a paid task for a picture.
-func (j *mediaJob) mark(ctx context.Context, i, painter int, task string) error {
-	_, err := j.s.pool.Exec(ctx, `update media_pictures set task = $3, painter = $4 where media_id = $1 and position = $2`, j.id, i, task, painter)
-	return err
+// marking notes which painter holds a paid task for a picture.
+func (j *mediaJob) marking(ctx context.Context, i int) func(painter int, task string) error {
+	return func(painter int, task string) error {
+		_, err := j.s.pool.Exec(ctx, `update media_pictures set task = $3, painter = $4 where media_id = $1 and position = $2`, j.id, i, task, painter)
+		return err
+	}
 }
 
 // draw asks the painters one after the other, starting with the given one. It returns nothing when none of them can,
@@ -165,7 +168,7 @@ func (j *mediaJob) draw(ctx context.Context, i, painter int, prompt string) ([]b
 		}
 	}
 	for ; painter < len(j.s.kit.Painters); painter++ {
-		if body, err := j.paint(ctx, i, painter, prompt, ""); err != nil || body != nil {
+		if body, err := j.paint(ctx, painter, prompt, "", j.marking(ctx, i)); err != nil || body != nil {
 			return body, err
 		}
 	}
@@ -173,17 +176,17 @@ func (j *mediaJob) draw(ctx context.Context, i, painter int, prompt string) ([]b
 }
 
 // paint asks one painter. It returns nothing when that painter cannot help, and an error when a later try might work.
-func (j *mediaJob) paint(ctx context.Context, i, painter int, prompt, task string) ([]byte, error) {
-	body, used, err := j.s.kit.Painters[painter].Paint(ctx, prompt, task, func(task string) error { return j.mark(ctx, i, painter, task) })
+func (j *job) paint(ctx context.Context, painter int, prompt, task string, mark func(painter int, task string) error) ([]byte, error) {
+	body, used, err := j.s.kit.Painters[painter].Paint(ctx, prompt, task, func(task string) error { return mark(painter, task) })
 	ai.Record(ctx, j.s.pool, j.unit, []ai.Usage{used}, err != nil)
 	if err == nil {
-		return body, j.mark(ctx, i, painter, "")
+		return body, mark(painter, "")
 	}
 	if ai.CodeOf(err) == "" || ai.WaitOf(err) > 0 {
 		return nil, err
 	}
 	slog.WarnContext(ctx, "painter gave up", "provider", used.Provider, "code", ai.CodeOf(err))
-	return nil, j.mark(ctx, i, painter+1, "")
+	return nil, mark(painter+1, "")
 }
 
 type drawing struct {

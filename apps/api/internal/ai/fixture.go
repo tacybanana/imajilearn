@@ -31,8 +31,12 @@ func (fixtureWriter) Write(_ context.Context, r Request) (json.RawMessage, []Usa
 	if err := json.Unmarshal(raw, &data); err != nil {
 		return nil, used, err
 	}
-	if r.Feature == "exam" {
+	switch r.Feature {
+	case "exam":
 		out, err := fixtureExam(raw)
+		return out, used, err
+	case "worksheet":
+		out, err := fixtureWorksheet(raw)
 		return out, used, err
 	}
 	answer, ok := fixtures[r.Feature]
@@ -181,4 +185,65 @@ func fixtureExam(raw json.RawMessage) (json.RawMessage, error) {
 		questions = append(questions, q)
 	}
 	return json.Marshal(map[string]any{"questions": questions})
+}
+
+var longWord = regexp.MustCompile(`[A-Za-z]{4,8}`)
+
+// fixtureWorksheet fills every type from the sentences and the longer words of the text.
+func fixtureWorksheet(raw json.RawMessage) (json.RawMessage, error) {
+	var data struct {
+		Type, Title, Text string
+		Count             int
+	}
+	if err := json.Unmarshal(raw, &data); err != nil {
+		return nil, err
+	}
+	facts := sentences(data.Text)
+	fact := func(i, limit int) string { return cut(fmt.Sprintf("%d. %s", i+1, facts[i%len(facts)]), limit) }
+	repeat := func(n int, item func(i int) any) (out []any) {
+		for i := range n {
+			out = append(out, item(i))
+		}
+		return out
+	}
+	out := map[string]any{"instruction": "Kerjakan lembar ini dengan teliti.", "notes": "Bahas jawaban bersama siswa.", "picture": "one simple classroom object, centered, soft colors"}
+	switch data.Type {
+	case "crossword":
+		var entries []any
+		seen := map[string]bool{}
+		for _, w := range longWord.FindAllString(data.Text, -1) {
+			if key := strings.ToLower(w); !seen[key] && len(entries) < data.Count {
+				seen[key] = true
+				entries = append(entries, map[string]any{"answer": w, "clue": fmt.Sprintf("Kata %d huruf dari materi", len(w)), "evidence": fact(0, 200)})
+			}
+		}
+		out["entries"] = entries
+	case "foldable":
+		out["panels"] = repeat(data.Count, func(i int) any {
+			return map[string]any{"frontTitle": fmt.Sprintf("Bagian %d", i+1), "frontPrompt": "Apa isinya?", "insideTitle": "Penjelasan", "insideText": fact(i, 140), "answer": fact(i, 140)}
+		})
+		out["steps"] = []string{"Gunting garis putus-putus.", "Lipat garis titik-titik.", "Tempel di buku."}
+		out["questions"] = []string{"Apa yang kamu temukan?", "Mengapa itu penting?"}
+		out["rubric"] = []string{"Isi lengkap.", "Lipatan rapi."}
+	case "matching":
+		out["pairs"] = repeat(data.Count, func(i int) any {
+			return map[string]any{"left": fmt.Sprintf("Pernyataan %d", i+1), "right": fact(i, 120)}
+		})
+	case "labeling":
+		out["title"], out["caption"] = cut(data.Title, 80), fact(0, 200)
+		out["labels"] = repeat(data.Count, func(i int) any {
+			return map[string]any{"answer": fmt.Sprintf("Bagian %d", i+1), "clue": fmt.Sprintf("Letaknya di urutan %d dari atas", i+1)}
+		})
+	case "observation":
+		out["objective"] = fact(0, 200)
+		out["supplies"] = []string{"Pensil", "Buku catatan"}
+		out["steps"] = []string{"Amati benda di sekitar kelas.", "Catat hasilnya.", "Bandingkan dengan teman."}
+		out["columns"] = []string{"Benda", "Ciri"}
+		out["rows"] = 5
+		out["examples"] = [][]string{{"Daun", "Hijau"}}
+		out["questions"] = repeat(data.Count, func(i int) any {
+			return map[string]any{"prompt": fmt.Sprintf("Apa kesimpulan ke-%d?", i+1), "answer": fact(i, 300)}
+		})
+	}
+	return json.Marshal(out)
 }

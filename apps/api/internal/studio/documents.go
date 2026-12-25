@@ -304,7 +304,7 @@ func registerDocuments[T any](s *Service, k docKind[T]) {
 					return err
 				}
 				variety, items := k.tally(edited.Body)
-				if _, err := tx.Exec(ctx, `update documents set title = $2, subject = $3, grade = $4, variety = $5, items = $6, body = $7, version = version + 1, updated_at = now() where id = $1`,
+				if _, err := tx.Exec(ctx, `update documents set title = $2, subject = $3, grade = $4, variety = $5, items = $6, body = $7, error = '', version = version + 1, updated_at = now() where id = $1`,
 					in.ID, edited.Title, edited.Subject, edited.Grade, variety, items, body); err != nil {
 					return err
 				}
@@ -339,6 +339,10 @@ func registerDocuments[T any](s *Service, k docKind[T]) {
 					return err
 				}
 				if err := k.insert(ctx, tx, me, made, texts); err != nil {
+					return err
+				}
+				if _, err := tx.Exec(ctx, `insert into document_pictures (document_id, prompt, body, source_page)
+					select $2, prompt, body, source_page from document_pictures where document_id = $1 and body is not null on conflict do nothing`, in.ID, in.Body.ID); err != nil {
 					return err
 				}
 				v, err = k.own(ctx, tx, me, in.Body.ID, "")
@@ -447,7 +451,8 @@ func (s *Service) takeDocument(ctx context.Context) (*job, error) {
 	j := &job{s: s, table: "documents"}
 	j.run = func(ctx context.Context) error { return s.generators[j.kind](ctx, j) }
 	j.fail = func(ctx context.Context, tx pgx.Tx, code string) (bool, error) {
-		tag, err := tx.Exec(ctx, `update documents set status = 'failed', error = $3 where id = $1 and status = 'running' and tries = $2`, j.id, j.tries, code)
+		// A document that was finished once stays usable.
+		tag, err := tx.Exec(ctx, `update documents set status = case when generated_at is null then 'failed' else 'ready' end, error = $3 where id = $1 and status = 'running' and tries = $2`, j.id, j.tries, code)
 		return tag.RowsAffected() > 0, err
 	}
 	var title string

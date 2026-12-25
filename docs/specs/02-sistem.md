@@ -63,6 +63,9 @@ Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pa
 - Ujian, LKPD, dan Modul Ajar memakai satu tabel `documents` dan satu set endpoint yang sama bentuknya. Yang berbeda per jenis hanya aturan isi, jumlah butir, varian salinan, dan generator.
 - Dokumen menyimpan salinan teks sumber, sehingga tetap utuh setelah materinya berubah atau dihapus. Pustaka memuat 20 dokumen per jenis.
 - Isi tidak dapat disunting selama AI menulis. Guru dapat menghentikannya; bagian yang sudah jadi tetap ada, dan kuota hanya kembali bila belum ada permintaan yang dikirim.
+- LKPD punya lima jenis dalam satu bentuk: pengaturan bersama ditambah satu bagian isi milik jenisnya. Batas teks mengikuti kotak cetak dan ditolak server bila terlewati.
+- Kisi teka-teki silang hanya dihitung server, juga untuk pratinjau saat guru mengetik (`POST /worksheets/crossword`). Dengan begitu portal siswa kelak dapat menerima kisi tanpa jawabannya.
+- Gambar LKPD disimpan terpisah dari teksnya. Bila layanan gambar gagal tiga kali, LKPD tetap selesai dengan bingkai kosong.
 - `AI=off` menolak pembuatan. `AI=fixture` menjawab tanpa jaringan dan ditolak di produksi. `AI=live` memakai penyedia dari konfigurasi.
 - `ai_calls` mencatat penyedia, model, token yang dilaporkan, dan hasil panggilan, tanpa isi materi.
 

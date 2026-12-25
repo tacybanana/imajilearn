@@ -12,13 +12,14 @@ import { loadMaterial } from "../../../studio/load";
 import { rememberOpened } from "../../../studio/recent";
 import { SectionPicker } from "../../../studio/section-picker";
 import "../../../studio/studio.css";
-import { TabArt } from "../../../studio/tab-art";
+import { TabArt, type Tab } from "../../../studio/tab-art";
+import { MaterialWorksheets } from "../../../studio/worksheets/material-worksheets";
 import { MaterialMedia } from "./material-media";
 import { SourceView } from "./source-view";
 
 type Detail = Schemas["MaterialDetail"];
 
-export function MaterialPage({ id, kind }: { id: string; kind?: Kind }) {
+export function MaterialPage({ id, kind }: { id: string; kind?: Kind | "worksheet" }) {
   const { t } = useI18n();
   const { me } = useAccount();
   const { data, error, reload } = useLoad(id, () => loadMaterial(id));
@@ -31,15 +32,15 @@ export function MaterialPage({ id, kind }: { id: string; kind?: Kind }) {
   return (
     <div className="material-page">
       <Navigation material={data} kind={kind} />
-      {kind ? <MaterialMedia key={kind} material={data} kind={kind} /> : <Source material={data} />}
+      {kind === "worksheet" ? <MaterialWorksheets material={data} /> : kind ? <MaterialMedia key={kind} material={data} kind={kind} /> : <Source material={data} />}
     </div>
   );
 }
 
-function Navigation({ material, kind }: { material: Detail; kind?: Kind }) {
+function Navigation({ material, kind }: { material: Detail; kind?: Kind | "worksheet" }) {
   const { t } = useI18n();
   const href = `/materi/${material.id}`;
-  const tab = (art: Kind | "source", label: string, short: string, to: string, current: boolean) => (
+  const tab = (art: Tab, label: string, short: string, to: string, current: boolean) => (
     <Link key={art} href={to} aria-label={t(label)} aria-current={current ? "page" : undefined}>
       <TabArt kind={art} pdf={material.pages > 0} />
       <span className="material-tab-label">{t(label)}</span>
@@ -53,7 +54,10 @@ function Navigation({ material, kind }: { material: Detail; kind?: Kind }) {
         {t("studio.materials")}
       </Link>
       <nav className="material-tabs" aria-label={t("studio.materialMedia")}>
-        <div className="material-tab-group">{studios.map((studio) => tab(studio.kind, studio.label, `studio.${studio.kind}Short`, `${href}/${studio.segment}`, studio.kind === kind))}</div>
+        <div className="material-tab-group">
+          {studios.map((studio) => tab(studio.kind, studio.label, `studio.${studio.kind}Short`, `${href}/${studio.segment}`, studio.kind === kind))}
+          {tab("worksheet", "studio.lkpd", "studio.lkpd", `${href}/lkpd`, kind === "worksheet")}
+        </div>
         <div className="material-tab-source">{tab("source", "studio.source", "studio.source", href, !kind)}</div>
       </nav>
     </header>

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ApiError } from "@imajilearn/api-client";
-import { dayText, useErrorText, useI18n } from "@imajilearn/ui";
+import { momentDay, useErrorText, useI18n } from "@imajilearn/ui";
 import { ArrowRightIcon, BookOpenTextIcon, CalendarDaysIcon, ChevronRightIcon, FilesIcon, FileTextIcon, FolderIcon } from "lucide-react";
 import Link from "next/link";
 import { Mascot } from "../mascot";
@@ -89,7 +89,7 @@ function Card({ media }: { media: Media }) {
           {media.generatedAt && (
             <time dateTime={media.generatedAt}>
               <CalendarDaysIcon size={15} aria-hidden />
-              {dayText(media.generatedAt.slice(0, 10), lang)}
+              {momentDay(media.generatedAt, lang)}
             </time>
           )}
           {!media.generatedAt && (

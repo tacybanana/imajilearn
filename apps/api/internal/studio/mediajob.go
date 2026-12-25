@@ -57,7 +57,7 @@ func (j *mediaJob) generate(ctx context.Context) error {
 		return errors.New("material can no longer be used")
 	}
 	j.text = text
-	j.figures = sync.OnceValues(func() ([]pdf.Figure, error) { return j.findFigures(ctx) })
+	j.figures = sync.OnceValues(func() ([]pdf.Figure, error) { return j.s.figuresOf(ctx, j.materialID, j.pages) })
 	switch j.kind {
 	case "reading":
 		return lesson(ctx, j, readingRules, readingOf, joinReadings)
@@ -71,16 +71,17 @@ func (j *mediaJob) generate(ctx context.Context) error {
 	return &ai.Error{Code: ai.Off}
 }
 
-func (j *mediaJob) findFigures(ctx context.Context) ([]pdf.Figure, error) {
+// figuresOf finds the pictures of a PDF. Another file, or one that is gone, has none.
+func (s *Service) figuresOf(ctx context.Context, materialID string, pages []int) ([]pdf.Figure, error) {
 	var body []byte
-	err := j.s.pool.QueryRow(ctx, `select f.body from material_files f join materials m on m.id = f.material_id where m.id = $1 and m.pages > 0`, j.materialID).Scan(&body)
+	err := s.pool.QueryRow(ctx, `select f.body from material_files f join materials m on m.id = f.material_id where m.id = $1 and m.pages > 0`, materialID).Scan(&body)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
-	figures, err := pdf.Figures(ctx, body, j.pages)
+	figures, err := pdf.Figures(ctx, body, pages)
 	if errors.Is(err, pdf.ErrUnreadable) {
 		// The text was readable, so the lesson goes on with drawings only.
 		return nil, nil

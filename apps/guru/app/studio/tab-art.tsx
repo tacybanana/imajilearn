@@ -3,7 +3,9 @@ import type { Kind } from "./kinds";
 const cream = "#fffaf0";
 const line = { stroke: cream, strokeWidth: 2, strokeLinecap: "round" } as const;
 
-const art: Record<Kind, React.ReactNode> = {
+export type Tab = Kind | "worksheet" | "source";
+
+const art: Record<Exclude<Tab, "source">, React.ReactNode> = {
   reading: (
     <>
       <rect x="4" y="4" width="21" height="24" rx="5" fill="#cf8551" />
@@ -36,6 +38,16 @@ const art: Record<Kind, React.ReactNode> = {
       <path d="m16 10 15-3" stroke="#93b88a" strokeWidth="1.3" strokeLinecap="round" />
     </>
   ),
+  worksheet: (
+    <>
+      <rect x="6" y="4" width="28" height="28" rx="5" fill="#2d7a6e" />
+      <path
+        d="M11 8h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Zm7 0h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Zm7 0h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Zm-7 7h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Zm-7 7h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Zm7 0h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1Z"
+        fill={cream}
+      />
+      <rect x="24" y="22" width="6" height="6" rx="1" fill="#a8d8cd" />
+    </>
+  ),
 };
 
 function SourceArt({ pdf }: { pdf: boolean }) {
@@ -54,7 +66,7 @@ function SourceArt({ pdf }: { pdf: boolean }) {
   );
 }
 
-export function TabArt({ kind, pdf = false }: { kind: Kind | "source"; pdf?: boolean }) {
+export function TabArt({ kind, pdf = false }: { kind: Tab; pdf?: boolean }) {
   return (
     <svg viewBox="0 0 40 36" className="material-tab-art" aria-hidden focusable="false">
       {kind === "source" ? <SourceArt pdf={pdf} /> : art[kind]}

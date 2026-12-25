@@ -37,6 +37,7 @@ func (s *Service) Register() {
 	s.registerMaterials()
 	s.registerMedia()
 	registerDocuments(s, exams)
+	s.registerWorksheets()
 }
 
 // reading stays open after a plan ends, so a teacher never loses their own work.

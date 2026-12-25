@@ -1612,6 +1612,112 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worksheets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pustaka, terbaru lebih dulu */
+        get: operations["listWorksheets"];
+        put?: never;
+        /** Siapkan dokumen dari materi atau teks. Permintaan ulang dengan ID yang sama tidak membuat dokumen kedua */
+        post: operations["createWorksheet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worksheets/crossword": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Susun kotak teka-teki dari daftar kata tanpa menyimpannya */
+        post: operations["previewCrossword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worksheets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Satu dokumen beserta isinya */
+        get: operations["getWorksheet"];
+        /** Simpan perubahan guru */
+        put: operations["updateWorksheet"];
+        post?: never;
+        /** Hapus dokumen */
+        delete: operations["deleteWorksheet"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worksheets/{id}/copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Duplikat dokumen */
+        post: operations["copyWorksheet"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worksheets/{id}/generation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Isi dokumen dengan AI */
+        post: operations["generateWorksheet"];
+        /** Hentikan pembuatan. Bagian yang sudah jadi tetap ada */
+        delete: operations["stopWorksheet"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worksheets/{id}/picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sampul atau gambar yang dilabeli */
+        get: operations["getWorksheetPicture"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1905,6 +2011,48 @@ export interface components {
             /** @enum {string} */
             timezone: "Asia/Jakarta" | "Asia/Makassar" | "Asia/Jayapura";
         };
+        Crossword: {
+            entries: components["schemas"]["CrosswordEntry"][];
+            /** @description Dihitung server dari jawaban */
+            grid: components["schemas"]["CrosswordGrid"];
+            /** @description Kata lain dari materi yang belum dipakai */
+            spares: components["schemas"]["CrosswordEntry"][];
+        };
+        CrosswordEntry: {
+            answer: string;
+            clue: string;
+            /** @description Kalimat materi yang membuktikan jawaban */
+            evidence: string;
+            id: string;
+        };
+        CrosswordGrid: {
+            /** Format: int64 */
+            height: number;
+            leftovers: components["schemas"]["CrosswordLeftover"][];
+            /** Format: int64 */
+            width: number;
+            /** @description Urut nomor, mendatar lebih dulu */
+            words: components["schemas"]["CrosswordWord"][];
+        };
+        CrosswordLeftover: {
+            id: string;
+            /** @enum {string} */
+            reason: "invalid" | "duplicate" | "noFit" | "limit";
+        };
+        CrosswordPreviewBody: {
+            entries: components["schemas"]["CrosswordEntry"][];
+        };
+        CrosswordWord: {
+            /** Format: int64 */
+            col: number;
+            down: boolean;
+            id: string;
+            letters: string;
+            /** Format: int64 */
+            number: number;
+            /** Format: int64 */
+            row: number;
+        };
         Cue: {
             /** Format: double */
             end: number;
@@ -1927,6 +2075,17 @@ export interface components {
         };
         DocumentCreateExamBody: {
             body: components["schemas"]["Exam"];
+            /** Format: int64 */
+            grade: number;
+            /** Format: uuid */
+            id: string;
+            sources: components["schemas"]["SourceInput"][];
+            subject: string;
+            /** @description Kosong memakai nama bawaan */
+            title: string;
+        };
+        DocumentCreateWorksheetBody: {
+            body: components["schemas"]["Worksheet"];
             /** Format: int64 */
             grade: number;
             /** Format: uuid */
@@ -2022,6 +2181,47 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        DocumentUpdateWorksheetBody: {
+            body: components["schemas"]["Worksheet"];
+            /** Format: int64 */
+            grade: number;
+            subject: string;
+            title: string;
+            /** Format: int64 */
+            version: number;
+        };
+        DocumentWorksheet: {
+            body: components["schemas"]["Worksheet"];
+            /** Format: int64 */
+            done: number;
+            /** Format: date-time */
+            generatedAt: string | null;
+            /** Format: int64 */
+            grade: number;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int64
+             * @description Jumlah soal atau butir
+             */
+            items: number;
+            problem: components["schemas"]["MediaProblem"];
+            sources: components["schemas"]["DocumentSource"][];
+            /** @enum {string} */
+            status: "draft" | "queued" | "running" | "ready" | "failed";
+            subject: string;
+            title: string;
+            /** Format: int64 */
+            total: number;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Jenis ujian atau jenis LKPD */
+            variety: string;
+            /** Format: int64 */
+            version: number;
+            /** @description Menunggu layanan AI sebelum mencoba lagi */
+            waiting: boolean;
+        };
         DraftInputBody: {
             daysOff: string[];
             lessons: components["schemas"]["LessonInput"][];
@@ -2098,6 +2298,22 @@ export interface components {
             /** Format: double */
             score: number;
             topic: string;
+        };
+        Foldable: {
+            panels: components["schemas"]["FoldablePanel"][];
+            /** @description Pertanyaan pemantik untuk guru */
+            questions: string[];
+            rubric: string[];
+            /** @description Langkah gunting, lipat, dan tempel */
+            steps: string[];
+        };
+        FoldablePanel: {
+            answer: string;
+            frontPrompt: string;
+            frontTitle: string;
+            id: string;
+            insideText: string;
+            insideTitle: string;
         };
         ForgotInputBody: {
             /** Format: email */
@@ -2232,6 +2448,11 @@ export interface components {
             /** Format: int64 */
             weight: number;
         };
+        Labeling: {
+            caption: string;
+            labels: components["schemas"]["PictureLabel"][];
+            title: string;
+        };
         Lesson: {
             /** Format: uuid */
             classId: string;
@@ -2306,6 +2527,14 @@ export interface components {
             status: "H" | "S" | "I" | "A";
             /** Format: uuid */
             studentId: string;
+        };
+        Matching: {
+            pairs: components["schemas"]["MatchingPair"][];
+        };
+        MatchingPair: {
+            id: string;
+            left: string;
+            right: string;
         };
         Material: {
             archived: boolean;
@@ -2587,6 +2816,22 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        Observation: {
+            columns: string[];
+            /** @description Contoh isian tabel untuk guru */
+            examples: string[][];
+            objective: string;
+            questions: components["schemas"]["ObservationQuestion"][];
+            /** Format: int64 */
+            rows: number;
+            steps: string[];
+            supplies: string[];
+        };
+        ObservationQuestion: {
+            answer: string;
+            id: string;
+            prompt: string;
+        };
         OfficialAssessment: {
             /** Format: date */
             day: string;
@@ -2692,6 +2937,11 @@ export interface components {
         PendingLink: {
             email: string;
             hasPassword: boolean;
+        };
+        PictureLabel: {
+            answer: string;
+            clue: string;
+            id: string;
         };
         Plan: {
             /** Format: date-time */
@@ -3336,6 +3586,34 @@ export interface components {
             SUMATIF_LM: number;
             /** Format: int64 */
             TUGAS_LKPD: number;
+        };
+        Worksheet: {
+            /** Format: int64 */
+            count: number;
+            crossword?: components["schemas"]["Crossword"];
+            /** @enum {string} */
+            difficulty: "easy" | "medium" | "hard" | "mixed";
+            foldable?: components["schemas"]["Foldable"];
+            illustrated: boolean;
+            instruction: string;
+            labeling?: components["schemas"]["Labeling"];
+            matching?: components["schemas"]["Matching"];
+            /** @description Catatan untuk guru */
+            notes: string;
+            observation?: components["schemas"]["Observation"];
+            /**
+             * @description Diatur server
+             * @enum {string}
+             */
+            picture: "" | "ready" | "failed";
+            /**
+             * @description Hanya untuk lipat-lipatan
+             * @enum {string}
+             */
+            template: "" | "flap3" | "flap4" | "accordion" | "flipBook";
+            /** @enum {string} */
+            type: "crossword" | "foldable" | "matching" | "labeling" | "observation";
+            wordBank: boolean;
         };
     };
     responses: never;
@@ -7475,6 +7753,332 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listWorksheets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentList"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createWorksheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentCreateWorksheetBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentWorksheet"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    previewCrossword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrosswordPreviewBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrosswordGrid"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getWorksheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentWorksheet"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateWorksheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentUpdateWorksheetBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentWorksheet"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteWorksheet: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    copyWorksheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentCopyBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentWorksheet"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    generateWorksheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentGenerationBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentWorksheet"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stopWorksheet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentWorksheet"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getWorksheetPicture: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: string;
+                    "Content-Type"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
             };
             /** @description Error */
             default: {
