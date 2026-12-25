@@ -1,0 +1,39 @@
+{
+  "name": "imajilearn",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/site",
+    "apps/guru",
+    "apps/school",
+    "apps/pwa",
+    "packages/*"
+  ],
+  "scripts": {
+    "testdb": "node scripts/testdb.mjs start",
+    "testdb:stop": "node scripts/testdb.mjs stop",
+    "api": "go -C apps/api run ./cmd/api",
+    "test:api": "go -C apps/api test ./...",
+    "contract": "node scripts/contract.mjs",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "build": "npm run build --workspaces --if-present",
+    "test:unit": "node --test \"apps/*/**/*.test.ts\" \"packages/*/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "next": "16.5.3",
+    "openapi-typescript": "7.13.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "5.9.3"
+  }
+}
