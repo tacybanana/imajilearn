@@ -43,7 +43,7 @@ type DocumentInfo struct {
 	Title       string           `json:"title"`
 	Subject     string           `json:"subject"`
 	Grade       int              `json:"grade"`
-	Variety     string           `json:"variety" doc:"Jenis ujian atau jenis LKPD"`
+	Variety     string           `json:"variety" doc:"Jenis ujian, jenis LKPD, atau semester modul ajar"`
 	Items       int              `json:"items" doc:"Jumlah soal atau butir"`
 	Sources     []DocumentSource `json:"sources"`
 	Status      string           `json:"status" enum:"draft,queued,running,ready,failed"`

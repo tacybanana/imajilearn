@@ -1,15 +1,14 @@
 "use client";
 
 import { api, call } from "@imajilearn/api-client";
-import { asApiError, useErrorText, useI18n, useLoad } from "@imajilearn/ui";
+import { useI18n, useLoad } from "@imajilearn/ui";
 import { ArrowLeftIcon, FileSpreadsheetIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
 import { loadSubjects, Problem } from "../../classwork/shell";
-import { AskDelete, useNotify } from "../../notify";
 import { Skeleton } from "../../skeleton";
-import { useDocument, type DocumentInfo, type Store } from "../documents/use-document";
+import { useDocumentActions } from "../documents/library";
+import { useDocument, type Store } from "../documents/use-document";
 import { loadMaterials } from "../load";
 import "../studio.css";
 import type { Worksheet } from "./worksheet";
@@ -31,39 +30,11 @@ export const loadWorksheets = () => call(api.GET("/api/v1/worksheets"));
 const loadHome = () =>
   Promise.all([loadMaterials(), loadSubjects(), loadWorksheets()]).then(([materials, subjects, { items, limit }]) => ({ materials, subjects, worksheets: items, limit }));
 
-/** Copying and deleting work the same in the library and in an open worksheet. */
-function useActions() {
-  const { t } = useI18n();
-  const errorText = useErrorText();
-  const notify = useNotify();
-  const [deleting, setDeleting] = useState<DocumentInfo>();
-  return {
-    copy: async ({ id }: DocumentInfo) => {
-      try {
-        const copy = await call(api.POST("/api/v1/worksheets/{id}/copies", { ...byId(id), body: { id: crypto.randomUUID() } }));
-        notify(t("studio.worksheetDuplicated"));
-        return copy;
-      } catch (error) {
-        notify(errorText(asApiError(error)), "error");
-      }
-    },
-    remove: setDeleting,
-    question: (onDone: () => void) =>
-      deleting && (
-        <AskDelete
-          title={t("studio.confirmDeleteNamed", { name: deleting.title })}
-          body={<p>{t("studio.worksheetDeleteConsequence")}</p>}
-          action={t("studio.deleteWorksheet")}
-          onClose={() => setDeleting(undefined)}
-          onConfirm={async () => {
-            await call(api.DELETE("/api/v1/worksheets/{id}", { params: { path: { id: deleting.id }, query: { version: deleting.version } } }));
-            notify(t("studio.worksheetDeleted"), "delete");
-            onDone();
-          }}
-        />
-      ),
-  };
-}
+const actions = {
+  copy: (id: string, newId: string) => call(api.POST("/api/v1/worksheets/{id}/copies", { ...byId(id), body: { id: newId } })),
+  remove: (id: string, version: number) => call(api.DELETE("/api/v1/worksheets/{id}", { params: { path: { id }, query: { version } } })),
+  texts: { copied: "studio.worksheetDuplicated", deleted: "studio.worksheetDeleted", consequence: "studio.worksheetDeleteConsequence", remove: "studio.deleteWorksheet" },
+};
 
 export function WorksheetStudio() {
   const { t } = useI18n();
@@ -91,7 +62,7 @@ function Home() {
   const { t } = useI18n();
   const router = useRouter();
   const search = useSearchParams();
-  const actions = useActions();
+  const { copy, remove, question } = useDocumentActions(actions);
   const { data, error, reload } = useLoad("worksheets", loadHome);
   if (!data) return error ? <Problem error={error} retry={reload} /> : <Skeleton kind="schedule-page" label={t("studio.loadingWorksheetStudio")} />;
   const { materials, subjects, worksheets, limit } = data;
@@ -114,16 +85,16 @@ function Home() {
   return (
     <>
       <WorksheetLibrary
-        worksheets={worksheets}
+        documents={worksheets}
         limit={limit}
         onNew={() => router.push("/lkpd?create=1")}
         onOpen={(id) => open({ id })}
         onCopy={async (worksheet) => {
-          if (await actions.copy(worksheet)) reload();
+          if (await copy(worksheet)) reload();
         }}
-        onDelete={actions.remove}
+        onDelete={remove}
       />
-      {actions.question(reload)}
+      {question(reload)}
     </>
   );
 }
@@ -137,7 +108,7 @@ function Opened({ id }: { id: string }) {
 
 function Editor({ worksheet }: { worksheet: Worksheet }) {
   const router = useRouter();
-  const actions = useActions();
+  const { copy, remove, question } = useDocumentActions(actions);
   const editor = useDocument(worksheet, store, { manual: true });
   const leave = () => {
     editor.discard();
@@ -149,14 +120,14 @@ function Editor({ worksheet }: { worksheet: Worksheet }) {
         editor={editor}
         onBack={leave}
         onDuplicate={async () => {
-          const copy = await actions.copy(editor.document);
-          if (!copy) return;
+          const made = await copy(editor.document);
+          if (!made) return;
           editor.discard();
-          router.push(`/lkpd?hasil=${copy.id}`);
+          router.push(`/lkpd?hasil=${made.id}`);
         }}
-        onDelete={() => actions.remove(editor.document)}
+        onDelete={() => remove(editor.document)}
       />
-      {actions.question(leave)}
+      {question(leave)}
     </>
   );
 }

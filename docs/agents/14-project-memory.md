@@ -47,6 +47,7 @@
 - Tab dan kartu Studio hanya menampilkan jenis yang sudah punya halaman. Tambahkan bersama fiturnya.
 - Model baru butuh aturan di `internal/studio/visual.go`, adegan di `apps/guru/app/studio/visual/`, dan satu baris di `scenes.ts`.
 - Jenis dokumen baru cukup menambah satu `docKind` di `internal/studio` dan mendaftarkannya di `studio.go`. Di layar, `useDocument` sudah menangani simpan otomatis, bentrok versi, dan kemajuan.
+- Pustaka, pemilih sumber, serta aksi salin dan hapus dokumen ada di `apps/guru/app/studio/documents/` dan dipakai LKPD serta Modul Ajar.
 - `useDocument(..., { manual: true })` dipakai layar yang punya tombol Simpan, seperti LKPD dan Modul Ajar.
 - Media yang pernah selesai dikenali dari `generated_at`, bukan `status`. Status kembali `queued` selama satu gambarnya dibuat ulang.
 - Penyedia AI sungguhan belum pernah dipanggil. Uji memakai server tiruan dan `AI=fixture`.
@@ -61,4 +62,4 @@
 
 ### Akun
 
-T-01 sampai T-07b dan T-07d sampai T-07g menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-07c. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.
+T-01 sampai T-07 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-06b. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.

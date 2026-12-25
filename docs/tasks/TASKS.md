@@ -19,7 +19,7 @@ Status: Planned, In progress, In review (PR terbuka), Blocked, Done (sudah masuk
 | T-07e | Soal dan ujian | In review | [PR 12](https://github.com/tacybanana/imajilearn/pull/12) | [Naskah](../evidence/T-07e/naskah.png), [perbandingan](../evidence/T-07e/perbandingan.png), uji Go, 38 uji unit, 14 uji browser |
 | T-07d | LKPD | In review | [PR 13](https://github.com/tacybanana/imajilearn/pull/13) | [Teka-teki silang](../evidence/T-07d/silang.png), [perbandingan](../evidence/T-07d/perbandingan.png), uji Go, 41 uji unit, 20 uji browser |
 | T-07g | Naskah dan materi pada kelas | In review | [PR 14](https://github.com/tacybanana/imajilearn/pull/14) | [Perbandingan](../evidence/T-07g/perbandingan.png), uji Go, 41 uji unit, 9 uji browser |
-| T-07c | Modul Ajar | Planned | - | - |
+| T-07c | Modul Ajar | In review | [PR 15](https://github.com/tacybanana/imajilearn/pull/15) | [Halaman cetak](../evidence/T-07c/cetak.png), [perbandingan](../evidence/T-07c/perbandingan.png), uji Go, 43 uji unit, 11 uji browser |
 | T-06b | Ruang Kelas dan portal siswa | Planned | - | - |
 | T-08 | Supervisi, laporan, pustaka | Planned | - | - |
 | T-09 | Operasional platform | Planned | - | - |

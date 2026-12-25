@@ -1,7 +1,7 @@
 "use client";
 
 import { useI18n } from "@imajilearn/ui";
-import { BookOpenTextIcon, BoxIcon, ClipboardCheckIcon, ExternalLinkIcon, FileSpreadsheetIcon, Music2Icon, PanelsTopLeftIcon, SparklesIcon } from "lucide-react";
+import { BookOpenCheckIcon, BookOpenTextIcon, BoxIcon, ClipboardCheckIcon, ExternalLinkIcon, FileSpreadsheetIcon, Music2Icon, PanelsTopLeftIcon, SparklesIcon } from "lucide-react";
 import Image from "next/image";
 import { Mascot } from "../../mascot";
 import "../../studio/studio.css";
@@ -14,6 +14,7 @@ const tools = [
   { href: "/visual?create=1", label: "studio.interactiveVisual", Icon: BoxIcon, tone: "yellow" },
   { href: "/ujian?create=1", label: "studio.examStudio", Icon: ClipboardCheckIcon, tone: "lilac" },
   { href: "/lkpd?create=1", label: "studio.lkpd", Icon: FileSpreadsheetIcon, tone: "mint" },
+  { href: "/modul-ajar?create=1", label: "studio.lessonPlan", Icon: BookOpenCheckIcon, tone: "blue" },
 ];
 
 export function CreateMedia() {

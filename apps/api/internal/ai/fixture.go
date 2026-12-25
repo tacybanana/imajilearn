@@ -38,6 +38,9 @@ func (fixtureWriter) Write(_ context.Context, r Request) (json.RawMessage, []Usa
 	case "worksheet":
 		out, err := fixtureWorksheet(raw)
 		return out, used, err
+	case "lesson_plan":
+		out, err := json.Marshal(fixturePlan(data.Title, sentences(data.Text)))
+		return out, used, err
 	}
 	answer, ok := fixtures[r.Feature]
 	if !ok {
@@ -246,4 +249,15 @@ func fixtureWorksheet(raw json.RawMessage) (json.RawMessage, error) {
 		})
 	}
 	return json.Marshal(out)
+}
+
+func fixturePlan(title string, facts []string) map[string]any {
+	fact := cut(facts[0], 200)
+	return map[string]any{
+		"topic": cut(title, 120), "outcome": "Siswa memahami " + cut(title, 100) + ".", "objectives": []string{"Menjelaskan isi materi.", "Memberi contoh dari kehidupan sehari-hari."},
+		"dimensions": []string{"PENALARAN_KRITIS", "KOLABORASI"}, "questions": []string{"Apa yang sudah kamu ketahui?", "Mengapa hal ini penting?"},
+		"opening": []string{"Salam dan doa.", "Apersepsi: " + fact}, "support": []string{"Membaca materi bersama guru."}, "regular": []string{"Berdiskusi dalam kelompok."},
+		"enrichment": []string{"Mencari contoh lain di sekitar sekolah."}, "closing": []string{"Menyimpulkan pelajaran."},
+		"formative": "Tanya jawab lisan.", "summative": "Tes tertulis singkat.", "rubric": "Tepat, lengkap, dan jelas.", "reflection": "Bagian mana yang paling sulit?", "notes": "Siapkan alat tulis.",
+	}
 }

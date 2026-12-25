@@ -761,6 +761,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/lesson-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pustaka, terbaru lebih dulu */
+        get: operations["listLessonPlans"];
+        put?: never;
+        /** Siapkan dokumen dari materi atau teks. Permintaan ulang dengan ID yang sama tidak membuat dokumen kedua */
+        post: operations["createLessonPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lesson-plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Satu dokumen beserta isinya */
+        get: operations["getLessonPlan"];
+        /** Simpan perubahan guru */
+        put: operations["updateLessonPlan"];
+        post?: never;
+        /** Hapus dokumen */
+        delete: operations["deleteLessonPlan"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lesson-plans/{id}/copies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Duplikat dokumen */
+        post: operations["copyLessonPlan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lesson-plans/{id}/generation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Isi dokumen dengan AI */
+        post: operations["generateLessonPlan"];
+        /** Hentikan pembuatan. Bagian yang sudah jadi tetap ada */
+        delete: operations["stopLessonPlan"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/materials": {
         parameters: {
             query?: never;
@@ -1813,6 +1885,14 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
+        Attachment: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "worksheet" | "exam";
+            /** @description Diisi server */
+            title: string;
+        };
         AttendanceCard: {
             /** @description Isi QR kartu untuk dipindai guru */
             card: string;
@@ -2092,6 +2172,17 @@ export interface components {
             /** @description Kosong memakai nama bawaan */
             title: string;
         };
+        DocumentCreateLessonPlanBody: {
+            body: components["schemas"]["LessonPlan"];
+            /** Format: int64 */
+            grade: number;
+            /** Format: uuid */
+            id: string;
+            sources: components["schemas"]["SourceInput"][];
+            subject: string;
+            /** @description Kosong memakai nama bawaan */
+            title: string;
+        };
         DocumentCreateWorksheetBody: {
             body: components["schemas"]["Worksheet"];
             /** Format: int64 */
@@ -2128,7 +2219,7 @@ export interface components {
             total: number;
             /** Format: date-time */
             updatedAt: string;
-            /** @description Jenis ujian atau jenis LKPD */
+            /** @description Jenis ujian, jenis LKPD, atau semester modul ajar */
             variety: string;
             /** Format: int64 */
             version: number;
@@ -2163,7 +2254,39 @@ export interface components {
             total: number;
             /** Format: date-time */
             updatedAt: string;
-            /** @description Jenis ujian atau jenis LKPD */
+            /** @description Jenis ujian, jenis LKPD, atau semester modul ajar */
+            variety: string;
+            /** Format: int64 */
+            version: number;
+            /** @description Menunggu layanan AI sebelum mencoba lagi */
+            waiting: boolean;
+        };
+        DocumentLessonPlan: {
+            body: components["schemas"]["LessonPlan"];
+            /** Format: int64 */
+            done: number;
+            /** Format: date-time */
+            generatedAt: string | null;
+            /** Format: int64 */
+            grade: number;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int64
+             * @description Jumlah soal atau butir
+             */
+            items: number;
+            problem: components["schemas"]["MediaProblem"];
+            sources: components["schemas"]["DocumentSource"][];
+            /** @enum {string} */
+            status: "draft" | "queued" | "running" | "ready" | "failed";
+            subject: string;
+            title: string;
+            /** Format: int64 */
+            total: number;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Jenis ujian, jenis LKPD, atau semester modul ajar */
             variety: string;
             /** Format: int64 */
             version: number;
@@ -2182,6 +2305,15 @@ export interface components {
         };
         DocumentUpdateExamBody: {
             body: components["schemas"]["Exam"];
+            /** Format: int64 */
+            grade: number;
+            subject: string;
+            title: string;
+            /** Format: int64 */
+            version: number;
+        };
+        DocumentUpdateLessonPlanBody: {
+            body: components["schemas"]["LessonPlan"];
             /** Format: int64 */
             grade: number;
             subject: string;
@@ -2223,7 +2355,7 @@ export interface components {
             total: number;
             /** Format: date-time */
             updatedAt: string;
-            /** @description Jenis ujian atau jenis LKPD */
+            /** @description Jenis ujian, jenis LKPD, atau semester modul ajar */
             variety: string;
             /** Format: int64 */
             version: number;
@@ -2498,6 +2630,36 @@ export interface components {
             teacherId: string;
             /** Format: int64 */
             weekday: number;
+        };
+        LessonPlan: {
+            attachments: components["schemas"]["Attachment"][];
+            content?: components["schemas"]["PlanContent"];
+            /** Format: int64 */
+            meetings: number;
+            /**
+             * Format: int64
+             * @description Menit per jam pelajaran
+             */
+            minutes: number;
+            /**
+             * Format: int64
+             * @description Jam pelajaran
+             */
+            periods: number;
+            /** @description Diisi server */
+            school: string;
+            /**
+             * Format: int64
+             * @enum {integer}
+             */
+            semester: 1 | 2;
+            /** @description Diisi server */
+            teacher: string;
+            /**
+             * Format: int64
+             * @description Awal tahun ajaran, diisi server
+             */
+            year: number;
         };
         LiveLesson: {
             /** Format: int64 */
@@ -2970,6 +3132,28 @@ export interface components {
             payments: "simulation" | "closed";
             /** @enum {string} */
             phase: "unpaid" | "active" | "grace" | "ended";
+        };
+        PlanContent: {
+            closing: string[];
+            /** @description Kode dimensi profil lulusan */
+            dimensions: string[];
+            enrichment: string[];
+            formative: string;
+            notes: string;
+            /** @description Tujuan pembelajaran */
+            objectives: string[];
+            opening: string[];
+            /** @description Capaian pembelajaran */
+            outcome: string;
+            /** @description Pertanyaan pemantik */
+            questions: string[];
+            reflection: string;
+            regular: string[];
+            rubric: string;
+            summative: string;
+            /** @description Kegiatan inti untuk siswa yang perlu bimbingan */
+            support: string[];
+            topic: string;
         };
         Presence: {
             /** Format: int64 */
@@ -5610,6 +5794,266 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    listLessonPlans: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentList"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    createLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentCreateLessonPlanBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentLessonPlan"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentLessonPlan"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    updateLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentUpdateLessonPlanBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentLessonPlan"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    deleteLessonPlan: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    copyLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentCopyBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentLessonPlan"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    generateLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentGenerationBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentLessonPlan"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    stopLessonPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentLessonPlan"];
+                };
             };
             /** @description Error */
             default: {

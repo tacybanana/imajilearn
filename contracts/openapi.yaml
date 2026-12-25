@@ -248,6 +248,25 @@ components:
         - day
         - documentId
       type: object
+    Attachment:
+      additionalProperties: false
+      properties:
+        id:
+          format: uuid
+          type: string
+        kind:
+          enum:
+            - worksheet
+            - exam
+          type: string
+        title:
+          description: Diisi server
+          type: string
+      required:
+        - kind
+        - id
+        - title
+      type: object
     AttendanceCard:
       additionalProperties: false
       properties:
@@ -967,6 +986,39 @@ components:
         - sources
         - body
       type: object
+    DocumentCreateLessonPlanBody:
+      additionalProperties: false
+      properties:
+        body:
+          $ref: "#/components/schemas/LessonPlan"
+        grade:
+          format: int64
+          maximum: 6
+          minimum: 1
+          type: integer
+        id:
+          format: uuid
+          type: string
+        sources:
+          items:
+            $ref: "#/components/schemas/SourceInput"
+          maxItems: 30
+          type: array
+        subject:
+          maxLength: 100
+          type: string
+        title:
+          description: Kosong memakai nama bawaan
+          maxLength: 120
+          type: string
+      required:
+        - id
+        - title
+        - subject
+        - grade
+        - sources
+        - body
+      type: object
     DocumentCreateWorksheetBody:
       additionalProperties: false
       properties:
@@ -1048,7 +1100,7 @@ components:
           format: date-time
           type: string
         variety:
-          description: Jenis ujian atau jenis LKPD
+          description: Jenis ujian, jenis LKPD, atau semester modul ajar
           type: string
         version:
           format: int64
@@ -1129,7 +1181,7 @@ components:
           format: date-time
           type: string
         variety:
-          description: Jenis ujian atau jenis LKPD
+          description: Jenis ujian, jenis LKPD, atau semester modul ajar
           type: string
         version:
           format: int64
@@ -1138,6 +1190,80 @@ components:
           description: Menunggu layanan AI sebelum mencoba lagi
           type: boolean
       required:
+        - id
+        - title
+        - subject
+        - grade
+        - variety
+        - items
+        - sources
+        - status
+        - done
+        - total
+        - waiting
+        - problem
+        - version
+        - updatedAt
+        - generatedAt
+      type: object
+    DocumentLessonPlan:
+      additionalProperties: false
+      properties:
+        body:
+          $ref: "#/components/schemas/LessonPlan"
+        done:
+          format: int64
+          type: integer
+        generatedAt:
+          format: date-time
+          type:
+            - string
+            - "null"
+        grade:
+          format: int64
+          type: integer
+        id:
+          format: uuid
+          type: string
+        items:
+          description: Jumlah soal atau butir
+          format: int64
+          type: integer
+        problem:
+          $ref: "#/components/schemas/MediaProblem"
+        sources:
+          items:
+            $ref: "#/components/schemas/DocumentSource"
+          type: array
+        status:
+          enum:
+            - draft
+            - queued
+            - running
+            - ready
+            - failed
+          type: string
+        subject:
+          type: string
+        title:
+          type: string
+        total:
+          format: int64
+          type: integer
+        updatedAt:
+          format: date-time
+          type: string
+        variety:
+          description: Jenis ujian, jenis LKPD, atau semester modul ajar
+          type: string
+        version:
+          format: int64
+          type: integer
+        waiting:
+          description: Menunggu layanan AI sebelum mencoba lagi
+          type: boolean
+      required:
+        - body
         - id
         - title
         - subject
@@ -1189,6 +1315,32 @@ components:
       properties:
         body:
           $ref: "#/components/schemas/Exam"
+        grade:
+          format: int64
+          maximum: 6
+          minimum: 1
+          type: integer
+        subject:
+          maxLength: 100
+          type: string
+        title:
+          maxLength: 120
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - version
+        - title
+        - subject
+        - grade
+        - body
+      type: object
+    DocumentUpdateLessonPlanBody:
+      additionalProperties: false
+      properties:
+        body:
+          $ref: "#/components/schemas/LessonPlan"
         grade:
           format: int64
           maximum: 6
@@ -1284,7 +1436,7 @@ components:
           format: date-time
           type: string
         variety:
-          description: Jenis ujian atau jenis LKPD
+          description: Jenis ujian, jenis LKPD, atau semester modul ajar
           type: string
         version:
           format: int64
@@ -2026,6 +2178,59 @@ components:
         - start
         - end
         - subject
+      type: object
+    LessonPlan:
+      additionalProperties: false
+      properties:
+        attachments:
+          items:
+            $ref: "#/components/schemas/Attachment"
+          maxItems: 6
+          type: array
+        content:
+          $ref: "#/components/schemas/PlanContent"
+        meetings:
+          format: int64
+          maximum: 4
+          minimum: 1
+          type: integer
+        minutes:
+          description: Menit per jam pelajaran
+          format: int64
+          maximum: 45
+          minimum: 30
+          type: integer
+        periods:
+          description: Jam pelajaran
+          format: int64
+          maximum: 12
+          minimum: 1
+          type: integer
+        school:
+          description: Diisi server
+          type: string
+        semester:
+          enum:
+            - 1
+            - 2
+          format: int64
+          type: integer
+        teacher:
+          description: Diisi server
+          type: string
+        year:
+          description: Awal tahun ajaran, diisi server
+          format: int64
+          type: integer
+      required:
+        - semester
+        - periods
+        - minutes
+        - meetings
+        - attachments
+        - year
+        - school
+        - teacher
       type: object
     LiveLesson:
       additionalProperties: false
@@ -3213,6 +3418,77 @@ components:
         - phase
         - payments
         - invoices
+      type: object
+    PlanContent:
+      additionalProperties: false
+      properties:
+        closing:
+          items:
+            type: string
+          type: array
+        dimensions:
+          description: Kode dimensi profil lulusan
+          items:
+            type: string
+          type: array
+        enrichment:
+          items:
+            type: string
+          type: array
+        formative:
+          type: string
+        notes:
+          type: string
+        objectives:
+          description: Tujuan pembelajaran
+          items:
+            type: string
+          type: array
+        opening:
+          items:
+            type: string
+          type: array
+        outcome:
+          description: Capaian pembelajaran
+          type: string
+        questions:
+          description: Pertanyaan pemantik
+          items:
+            type: string
+          type: array
+        reflection:
+          type: string
+        regular:
+          items:
+            type: string
+          type: array
+        rubric:
+          type: string
+        summative:
+          type: string
+        support:
+          description: Kegiatan inti untuk siswa yang perlu bimbingan
+          items:
+            type: string
+          type: array
+        topic:
+          type: string
+      required:
+        - topic
+        - outcome
+        - objectives
+        - dimensions
+        - questions
+        - opening
+        - support
+        - regular
+        - enrichment
+        - closing
+        - formative
+        - summative
+        - rubric
+        - reflection
+        - notes
       type: object
     Presence:
       additionalProperties: false
@@ -6896,6 +7172,207 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Ubah jurnal yang sudah ada
+  /api/v1/lesson-plans:
+    get:
+      operationId: listLessonPlans
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentList"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Pustaka, terbaru lebih dulu
+    post:
+      operationId: createLessonPlan
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentCreateLessonPlanBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentLessonPlan"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Siapkan dokumen dari materi atau teks. Permintaan ulang dengan ID yang sama tidak membuat dokumen kedua
+  /api/v1/lesson-plans/{id}:
+    delete:
+      operationId: deleteLessonPlan
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - explode: false
+          in: query
+          name: version
+          required: true
+          schema:
+            format: int64
+            type: integer
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Hapus dokumen
+    get:
+      operationId: getLessonPlan
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentLessonPlan"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Satu dokumen beserta isinya
+    put:
+      operationId: updateLessonPlan
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentUpdateLessonPlanBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentLessonPlan"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Simpan perubahan guru
+  /api/v1/lesson-plans/{id}/copies:
+    post:
+      operationId: copyLessonPlan
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentCopyBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentLessonPlan"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Duplikat dokumen
+  /api/v1/lesson-plans/{id}/generation:
+    delete:
+      operationId: stopLessonPlan
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentLessonPlan"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Hentikan pembuatan. Bagian yang sudah jadi tetap ada
+    post:
+      operationId: generateLessonPlan
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DocumentGenerationBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DocumentLessonPlan"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Isi dokumen dengan AI
   /api/v1/materials:
     get:
       operationId: listMaterials

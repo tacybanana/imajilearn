@@ -2,12 +2,11 @@
 
 import { api, call, type Schemas } from "@imajilearn/api-client";
 import { useAction, useErrorText, useI18n } from "@imajilearn/ui";
-import { ArrowLeftIcon, ArrowRightIcon, CheckIcon, FileTextIcon, SearchIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { isPdf, SectionDialog, useScopeText, type Material } from "../documents/sources";
+import { SourceForm, useSource } from "../documents/source-form";
+import type { Material } from "../documents/sources";
 import { counts, panelCounts, templates, types, wordLength, type Body, type Template, type Type, type Worksheet } from "./worksheet";
-
-const textLimit = 40_000;
 
 type Props = {
   materials: Material[];
@@ -30,7 +29,6 @@ const nouns: Record<Exclude<Type, "foldable">, { noun: string; label: string }> 
 export function WorksheetConfig({ materials, subjects, used, limit, from, onCancel, onCreated }: Props) {
   const { t } = useI18n();
   const errorText = useErrorText();
-  const scope = useScopeText();
   const { run, busy, error } = useAction();
   // The same number goes out again after a failed request, so a retry never makes a second worksheet.
   const [id] = useState(() => crypto.randomUUID());
@@ -39,13 +37,7 @@ export function WorksheetConfig({ materials, subjects, used, limit, from, onCanc
   const [count, setCount] = useState(String(counts.crossword.usual));
   const [cover, setCover] = useState(false);
   const [diagram, setDiagram] = useState(true);
-  const [manual, setManual] = useState(false);
-  const [source, setSource] = useState<{ material: Material; pages: number[] } | undefined>(() => (from && !from.problem ? { material: from, pages: [] } : undefined));
-  const [choosing, setChoosing] = useState<Material | undefined>(() => (from?.problem && isPdf(from) ? from : undefined));
-  const [folder, setFolder] = useState("all");
-  const [query, setQuery] = useState("");
-  const [sourceTitle, setSourceTitle] = useState("");
-  const [sourceText, setSourceText] = useState("");
+  const source = useSource(subjects, from);
   const [title, setTitle] = useState("");
   const [grade, setGrade] = useState(4);
   const [typedSubject, setSubject] = useState<string>();
@@ -62,8 +54,8 @@ export function WorksheetConfig({ materials, subjects, used, limit, from, onCanc
   const full = used >= limit;
   // The youngest get the word bank unless the teacher decides otherwise.
   const bank = chosenBank ?? grade <= 3;
-  const subject = typedSubject ?? (manual ? "" : (subjects.find(({ id }) => id === source?.material.subjectId)?.name ?? ""));
-  const topic = (manual ? sourceTitle : source?.material.title)?.trim() || subject.trim();
+  const subject = typedSubject ?? source.subject;
+  const topic = source.topic || subject.trim();
   const name = t(`studio.worksheetTypes.${type}`);
 
   const chooseType = (next: Type) => {
@@ -76,16 +68,9 @@ export function WorksheetConfig({ materials, subjects, used, limit, from, onCanc
     setCount(String(panelCounts[next].usual));
     setProblem("");
   };
-  const chooseMaterial = (material: Material) => {
-    setProblem("");
-    if (isPdf(material)) setChoosing(material);
-    else if (material.problem) setProblem(t("studio.materialUnreadableManual"));
-    else setSource({ material, pages: [] });
-  };
-
   const missing = () => {
-    if (!manual && !source) return t("studio.selectSourceFirst");
-    if (manual && !sourceText.trim()) return t("studio.enterWorksheetSource");
+    const unsourced = source.missing("studio.enterWorksheetSource");
+    if (unsourced) return unsourced;
     const n = Number(count);
     if (Number.isInteger(n) && n >= range.min && n <= range.max) return "";
     const { min, max } = range;
@@ -109,14 +94,11 @@ export function WorksheetConfig({ materials, subjects, used, limit, from, onCanc
         notes: "",
         picture: "",
       };
-      const sources = [manual ? { title: sourceTitle, text: sourceText } : { materialId: source!.material.id, pages: source!.pages }];
-      const made = await call(api.POST("/api/v1/worksheets", { body: { id, title, subject, grade, sources, body } }));
+      const made = await call(api.POST("/api/v1/worksheets", { body: { id, title, subject, grade, sources: source.request(), body } }));
       onCreated(await call(api.POST("/api/v1/worksheets/{id}/generation", { params: { path: { id } }, body: { version: made.version } })));
     });
   };
 
-  const active = materials.filter(({ archived }) => !archived);
-  const shown = active.filter(({ title, subjectId }) => (folder === "all" || (subjectId ?? "none") === folder) && title.toLowerCase().includes(query.trim().toLowerCase()));
   const [shortest, longest] = wordLength(grade);
   const check = (label: string, checked: boolean, onChange: (checked: boolean) => void) => (
     <label className="lkpd-checkbox-row">
@@ -168,106 +150,22 @@ export function WorksheetConfig({ materials, subjects, used, limit, from, onCanc
               ))}
             </div>
           </div>
-          <div className="lkpd-source-switch" role="group" aria-label={t("studio.worksheetSource")}>
-            {[false, true].map((value) => (
-              <button
-                key={String(value)}
-                type="button"
-                aria-pressed={manual === value}
-                disabled={busy}
-                onClick={() => {
-                  setManual(value);
-                  setProblem("");
-                }}
-              >
-                {t(value ? "studio.manualText" : "studio.savedMaterials")}
-              </button>
-            ))}
-          </div>
-          {manual ? (
-            <>
-              <div className="lkpd-field">
-                <label htmlFor="lkpd-source-title">{t("studio.sourceTitleOptional")}</label>
-                <input
-                  id="lkpd-source-title"
-                  maxLength={120}
-                  placeholder={t("studio.sourceTitleExample")}
-                  value={sourceTitle}
-                  onChange={(event) => setSourceTitle(event.target.value)}
-                />
-              </div>
-              <div className="lkpd-field">
-                <label htmlFor="lkpd-source-text">{t("studio.sourceMaterialText")}</label>
-                <textarea
-                  id="lkpd-source-text"
-                  maxLength={textLimit}
-                  placeholder={t("studio.worksheetSourcePlaceholder")}
-                  value={sourceText}
-                  onChange={(event) => {
-                    setSourceText(event.target.value);
-                    setProblem("");
-                  }}
-                />
-                <div className="lkpd-field-meta">
-                  <span>{t("studio.worksheetSourceHelp")}</span>
-                  <span>
-                    {sourceText.length.toLocaleString("id-ID")} {t("studio.sourceCountLimit")}
-                  </span>
-                </div>
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="lkpd-source-tools">
-                <div className="lkpd-source-filter">
-                  <select className="input" aria-label={t("studio.filterWorksheetMaterialSubject")} value={folder} onChange={(event) => setFolder(event.target.value)}>
-                    <option value="all">{t("studio.allSubjects")}</option>
-                    <option value="none">{t("studio.noSubject")}</option>
-                    {subjects.map(({ id, name }) => (
-                      <option key={id} value={id}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <label className="lkpd-search-field">
-                  <SearchIcon size={18} aria-hidden />
-                  <input
-                    type="search"
-                    aria-label={t("studio.searchMaterials")}
-                    placeholder={t("studio.searchMaterials")}
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                  />
-                </label>
-              </div>
-              {active.length ? (
-                <div className="lkpd-source-list" role="radiogroup" aria-label={t("studio.selectOneMaterial")}>
-                  {shown.map((material) => {
-                    const selected = source?.material.id === material.id;
-                    return (
-                      <div className="lkpd-source-entry" key={material.id}>
-                        <label className="lkpd-source-option">
-                          <input type="radio" name="lkpd-material" checked={selected} onChange={() => chooseMaterial(material)} />
-                          <FileTextIcon size={20} aria-hidden />
-                          <span>{material.title}</span>
-                          {selected ? <CheckIcon size={18} aria-hidden /> : <span aria-hidden />}
-                        </label>
-                        {selected && isPdf(material) && (
-                          <button type="button" className="lkpd-source-scope" onClick={() => setChoosing(material)}>
-                            {scope(source.pages)} {t("studio.changeSection")}
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                  {!shown.length && <p>{t("studio.noMatchingMaterials")}</p>}
-                </div>
-              ) : (
-                <p>{t("studio.noMaterialsPasteText")}</p>
-              )}
-            </>
-          )}
+          <SourceForm
+            source={source}
+            materials={materials}
+            subjects={subjects}
+            busy={busy}
+            onProblem={setProblem}
+            texts={{
+              source: "studio.worksheetSource",
+              filter: "studio.filterWorksheetMaterialSubject",
+              section: "studio.worksheetSection",
+              noMaterials: "studio.noMaterialsPasteText",
+              titleExample: "studio.sourceTitleExample",
+              textExample: "studio.worksheetSourcePlaceholder",
+              help: "studio.worksheetSourceHelp",
+            }}
+          />
         </section>
         <section className="lkpd-config-section lkpd-config-options" aria-labelledby="lkpd-options-heading">
           <h2 id="lkpd-options-heading">{t("studio.worksheetSettingsStep")}</h2>
@@ -372,18 +270,6 @@ export function WorksheetConfig({ materials, subjects, used, limit, from, onCanc
           </button>
         </section>
       </form>
-      {choosing && (
-        <SectionDialog
-          title={t("studio.worksheetSection")}
-          material={choosing}
-          pages={source?.material.id === choosing.id ? source.pages : []}
-          onChoose={(pages) => {
-            setSource({ material: choosing, pages });
-            setProblem("");
-          }}
-          onClose={() => setChoosing(undefined)}
-        />
-      )}
     </div>
   );
 }

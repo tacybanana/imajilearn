@@ -102,3 +102,47 @@ step("printing shows only the paper", async () => {
   assert.ok(pages.length > 5000);
   await page.emulateMedia({ media: null });
 });
+
+step("a lesson plan takes the papers along, and is edited and printed", async () => {
+  await page.goto(`${base}/modul-ajar`);
+  await button("Buat Modul Ajar pertama").click();
+  await button("Teks manual").click();
+  await page.getByLabel("Judul sumber (opsional)").fill("Daur Air");
+  await page.getByLabel("Teks materi sumber").fill("Air laut menguap karena panas matahari. Uap air menjadi awan. Awan menurunkan hujan.");
+  await page.getByLabel("Menit per JP", { exact: false }).fill("20");
+  await button("Buat Modul Ajar").click();
+  await page.locator("#lp-options-heading ~ [role=alert]").waitFor();
+  await page.getByLabel("Menit per JP", { exact: false }).fill("35");
+  await page.getByLabel("PTS / UTS", { exact: false }).check();
+  await button("Buat Modul Ajar").click();
+  await page.waitForURL(/hasil=/);
+  await page.getByLabel("Capaian pembelajaran").and(page.locator("textarea:enabled")).waitFor({ timeout: 20_000 });
+  await page.getByRole("heading", { name: "Modul Ajar · Daur Air" }).waitFor();
+  await translated();
+  await inspect(page, "modul-isi");
+
+  await page.getByRole("textbox", { name: "Penutup 1" }).fill("  ");
+  await button("Simpan").click();
+  await page.getByRole("alert").getByText("Setiap bagian langkah", { exact: false }).waitFor();
+  await page.getByRole("textbox", { name: "Penutup 1" }).fill("Menyanyikan lagu daur air.");
+  assert.equal(await page.getByLabel("Kolaborasi").isChecked(), true);
+  await page.getByLabel("Kreativitas").check();
+  assert.equal(await page.getByLabel("Kewargaan").isDisabled(), true, "three dimensions at most");
+  assert.equal(await page.getByRole("link", { name: "Cetak Modul Ajar A4" }).count(), 0, "unsaved changes are not printed");
+  await button("Simpan").click();
+  await page.getByRole("status").getByText("Modul Ajar", { exact: false }).first().waitFor();
+  const print = await page.locator("a", { hasText: "Cetak Modul Ajar A4" }).and(page.locator("[href]")).getAttribute("href");
+  await page.goto(base + print);
+  await page.getByText("Menyanyikan lagu daur air.").waitFor();
+  await page.getByText(/^Ujian: PTS/).waitFor();
+  await page.emulateMedia({ media: "print" });
+  assert.equal(await button("Cetak A4").isVisible(), false);
+  await page.emulateMedia({ media: null });
+  await page.setViewportSize(viewports.mobile);
+  await inspect(page, "modul-hp-cetak");
+  await page.goto(`${base}/modul-ajar`);
+  await page.locator(".lkpd-saved-open").click();
+  await page.getByRole("heading", { name: "Identitas" }).waitFor();
+  await inspect(page, "modul-hp");
+  await page.setViewportSize(viewports.laptop);
+});
