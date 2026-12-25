@@ -1,15 +1,15 @@
 "use client";
 
 import { api, call } from "@imajilearn/api-client";
-import { EnvelopeSimpleIcon, GoogleLogoIcon, LinkIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { useAccount } from "./account";
 import { Confirm, Form, PasswordField, SelectField, TextField, text } from "./controls";
 import { useAction, useLoad } from "./hooks";
+import { useI18n } from "./i18n";
 import { loginPath, safeReturn } from "./return-path";
-import { Notice, Ready } from "./states";
+import { ErrorNotice, Notice, Ready } from "./states";
 
 export type Surface = "guru" | "school" | "pwa";
 
@@ -17,94 +17,162 @@ export type Surface = "guru" | "school" | "pwa";
 type AuthProps = { surface: Surface; basePath?: string };
 
 const googleErrors: Record<string, string> = {
-  dibatalkan: "Masuk dengan Google dibatalkan.",
-  "terlalu-sering": "Terlalu banyak percobaan. Tunggu 15 menit.",
-  "google-dipakai": "Akun Google itu sudah terhubung dengan akun ImajiLearn lain.",
-  google: "Google belum dapat memproses akun ini. Coba lagi atau pakai email.",
+  dibatalkan: "google.cancelled",
+  "terlalu-sering": "google.rate",
+  "google-dipakai": "google.conflict",
 };
 
-function useReturnTo() {
-  return safeReturn(useSearchParams().get("lanjut"));
+function GoogleNotice() {
+  const { t } = useI18n();
+  const reason = useSearchParams().get("galat");
+  return reason && <Notice tone="danger">{t(googleErrors[reason] ?? "google.failed")}</Notice>;
 }
 
+const useReturnTo = () => safeReturn(useSearchParams().get("lanjut"));
+const withReturn = (path: string, returnTo: string) => `${path}?lanjut=${encodeURIComponent(returnTo)}`;
+
+/** Wording that only the School sign-in uses. */
+const schoolText = {
+  signIn: "Masuk ke ImajiLearn Sekolah",
+  create: "Buat akun ImajiLearn",
+  google: "Masuk dengan Google",
+  remember: "Ingat email saya di perangkat ini supaya tidak perlu mengetiknya lagi saat masuk berikutnya.",
+};
+
+/** Artwork and wording follow https://developers.google.com/identity/branding-guidelines */
 function GoogleButton({ surface, basePath = "", returnTo, connect }: AuthProps & { returnTo: string; connect?: boolean }) {
+  const { t } = useI18n();
   const query = new URLSearchParams({ surface, returnTo, ...(connect && { connect: "true" }) });
   return (
-    <a className={connect ? "btn" : "btn btn-block"} href={`${basePath}/api/v1/auth/google/start?${query}`}>
-      <GoogleLogoIcon size={20} weight="bold" aria-hidden /> {connect ? "Hubungkan Google" : "Lanjutkan dengan Google"}
+    <a className="google-action" href={`${basePath}/api/v1/auth/google/start?${query}`}>
+      <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden focusable="false">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+      </svg>
+      <span>{connect ? t("account.linkGoogle") : surface === "school" ? schoolText.google : t("googleContinue")}</span>
     </a>
   );
 }
 
-export function AuthFrame({ brand, aside, children }: { brand: ReactNode; aside: ReactNode; children: ReactNode }) {
+const emailKey = "imajilearn_email";
+
+/** Keeps the address on this device only while the box stays ticked. Sign-in works without storage. */
+function storeEmail(email: string) {
+  try {
+    if (email) localStorage.setItem(emailKey, email);
+    else localStorage.removeItem(emailKey);
+  } catch {
+    // The address is simply not remembered.
+  }
+}
+
+function readEmail() {
+  try {
+    return localStorage.getItem(emailKey) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+const never = () => () => {};
+
+/** `beside` sits next to the Google button. */
+type EntryProps = AuthProps & { beside?: ReactNode };
+
+function GoogleOptions({ beside, ...props }: EntryProps & { returnTo: string }) {
+  const { t } = useI18n();
   return (
-    <div className="auth">
-      <div className="auth-main">
-        <Link href="/" className="auth-brand" aria-label="Halaman depan">
-          {brand}
-        </Link>
-        <main>
-          <Suspense>{children}</Suspense>
-        </main>
+    <>
+      <GoogleNotice />
+      <div className="auth-options">
+        <GoogleButton {...props} />
+        {beside}
       </div>
-      <aside>{aside}</aside>
-    </div>
+      <p className="divider">{props.surface === "school" ? "atau" : t("auth.orEmail")}</p>
+    </>
   );
 }
 
-export function LoginScreen(props: AuthProps) {
+export function LoginScreen(props: EntryProps) {
+  const { t } = useI18n();
   const router = useRouter();
   const params = useSearchParams();
   const returnTo = useReturnTo();
-  const reason = params.get("galat");
+  const school = props.surface === "school";
+  const saved = useSyncExternalStore(never, school ? readEmail : () => "", () => "");
+  const register = withReturn("/daftar", returnTo);
   return (
     <>
-      <h1>Masuk</h1>
-      {reason && <Notice tone="warning">{googleErrors[reason] ?? googleErrors.google}</Notice>}
-      <GoogleButton {...props} returnTo={returnTo} />
-      <p className="divider">atau</p>
+      <h1>{school ? schoolText.signIn : t("auth.signIn")}</h1>
+      <GoogleOptions {...props} returnTo={returnTo} />
       <Form
+        // The saved address is only known in the browser, so the form starts over once it arrives.
+        key={saved}
         onSubmit={async (data) => {
           const body = { email: text(data, "email"), password: String(data.get("password")), returnTo };
           const result = await call(api.POST("/api/v1/auth/login", { body }));
+          if (school) storeEmail(data.get("remember") ? body.email : "");
           router.replace(safeReturn(result.returnTo));
         }}
       >
         {({ busy, error, field }) => (
           <>
-            <TextField label="Email" name="email" type="email" autoComplete="username" required defaultValue={params.get("email") ?? ""} error={field("email")} />
-            <PasswordField label="Kata sandi" name="password" autoComplete="current-password" required error={field("password")} />
+            <TextField
+              label={t("email")}
+              name="email"
+              type="email"
+              autoComplete="username"
+              required
+              placeholder={school ? "nama@email.com" : undefined}
+              defaultValue={params.get("email") ?? saved}
+              error={field("email")}
+            />
+            <PasswordField label={t("password")} name="password" autoComplete="current-password" required placeholder={school ? "Masukkan kata sandi" : undefined} error={field("password")} />
+            {school && (
+              <label className="check">
+                <input type="checkbox" name="remember" defaultChecked={saved !== ""} />
+                {schoolText.remember}
+              </label>
+            )}
             {error?.code === "EMAIL_UNVERIFIED" && (
-              <Link className="link" href={`/daftar/cek-email?lanjut=${encodeURIComponent(returnTo)}`}>
-                Kirim ulang tautan verifikasi
+              <Link className="link" href={withReturn("/daftar/cek-email", returnTo)}>
+                {t("auth.resendLink")}
               </Link>
             )}
             <button className="btn btn-primary btn-block" disabled={busy}>
-              Masuk
+              {t(busy ? "processing" : "login")}
             </button>
           </>
         )}
       </Form>
-      <p className="auth-links">
-        <Link className="link" href="/lupa-sandi">
-          Lupa kata sandi
+      {school ? (
+        <Link className="btn btn-block" href={register}>
+          Buat akun dengan email
         </Link>
-        <Link className="link" href={`/daftar?lanjut=${encodeURIComponent(returnTo)}`}>
-          Buat akun
-        </Link>
+      ) : (
+        <p className="auth-switch">
+          {t("auth.noAccount")}
+          <Link href={register}>{t("register")}</Link>
+        </p>
+      )}
+      <p className="auth-switch">
+        <Link href="/lupa-sandi">{t("auth.forgot")}</Link>
       </p>
     </>
   );
 }
 
-export function RegisterScreen(props: AuthProps) {
+export function RegisterScreen(props: EntryProps) {
+  const { t } = useI18n();
   const router = useRouter();
   const returnTo = useReturnTo();
+  const school = props.surface === "school";
   return (
     <>
-      <h1>Buat akun</h1>
-      <GoogleButton {...props} returnTo={returnTo} />
-      <p className="divider">atau</p>
+      <h1>{school ? schoolText.create : t("auth.createTeacher")}</h1>
+      <GoogleOptions {...props} returnTo={returnTo} />
       <Form
         onSubmit={async (data) => {
           const body = { name: text(data, "name"), email: text(data, "email"), password: String(data.get("password")), returnTo };
@@ -114,58 +182,64 @@ export function RegisterScreen(props: AuthProps) {
       >
         {({ busy, field }) => (
           <>
-            <TextField label="Nama lengkap" name="name" autoComplete="name" required maxLength={100} error={field("name")} />
-            <TextField label="Email" name="email" type="email" autoComplete="username" required error={field("email")} />
-            <PasswordField label="Kata sandi" name="password" autoComplete="new-password" required minLength={8} maxLength={128} hint="Minimal 8 karakter" error={field("password")} />
+            <TextField label={school ? "Nama lengkap" : t("name")} name="name" autoComplete="name" required maxLength={100} error={field("name")} />
+            <TextField label={t("email")} name="email" type="email" autoComplete="username" required placeholder={school ? "nama@email.com" : undefined} error={field("email")} />
+            <PasswordField label={t("password")} name="password" autoComplete="new-password" required placeholder={school ? "Masukkan kata sandi" : undefined} error={field("password")} />
             <button className="btn btn-primary btn-block" disabled={busy}>
-              Buat akun
+              {t(busy ? "processing" : "auth.create")}
             </button>
           </>
         )}
       </Form>
-      <p className="auth-links">
-        <Link className="link" href={loginPath(returnTo)}>
-          Sudah punya akun
+      {school ? (
+        <Link className="btn btn-block" href={loginPath(returnTo)}>
+          Sudah punya akun? Masuk
         </Link>
-      </p>
+      ) : (
+        <p className="auth-switch">
+          {t("auth.hasAccount")}
+          <Link href={loginPath(returnTo)}>{t("login")}</Link>
+        </p>
+      )}
     </>
   );
 }
 
+/** Centred card for the short steps around sign-in and payment. */
+export function CardPage({ children }: { children: ReactNode }) {
+  return (
+    <main className="card-page">
+      <section>{children}</section>
+    </main>
+  );
+}
+
 export function CheckEmailScreen() {
-  const params = useSearchParams();
+  const email = useSearchParams().get("email");
   const returnTo = useReturnTo();
-  const email = params.get("email");
   const { run, busy, error } = useAction();
   const [sent, setSent] = useState(false);
   return (
     <>
-      <EnvelopeSimpleIcon size={40} aria-hidden />
-      <h1>Cek email untuk verifikasi</h1>
-      <p>
-        Tautan verifikasi dikirim ke {email ? <strong>{email}</strong> : "email yang kamu daftarkan"}. Tautan berlaku satu jam. Periksa juga folder spam.
-      </p>
-      {sent && <Notice tone="success">Tautan baru terkirim. Tautan sebelumnya tidak berlaku lagi.</Notice>}
-      {error && <Notice tone="danger">{error.message}</Notice>}
-      <button
-        type="button"
-        className="btn btn-primary btn-block"
-        disabled={busy}
-        onClick={() => {
-          setSent(false);
-          void run(() => call(api.POST("/api/v1/auth/verification/resend"))).then(setSent);
-        }}
-      >
-        Kirim ulang tautan
-      </button>
-      <p className="auth-links">
-        <Link className="link" href={`/daftar?lanjut=${encodeURIComponent(returnTo)}`}>
-          Ganti email
-        </Link>
-        <Link className="link" href={loginPath(returnTo)}>
-          Masuk dengan akun lain
-        </Link>
-      </p>
+      <h1>Verifikasi email</h1>
+      <p>Buka tautan yang dikirim ke {email ? <strong>{email}</strong> : "email akunmu"}. Tautan berlaku satu jam.</p>
+      {sent && <p role="status">Email verifikasi dikirim. Periksa kotak masuk atau spam.</p>}
+      <ErrorNotice error={error} />
+      <div className="actions">
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy}
+          onClick={() => {
+            setSent(false);
+            void run(() => call(api.POST("/api/v1/auth/verification/resend"))).then(setSent);
+          }}
+        >
+          {busy ? "Memproses…" : "Kirim ulang email"}
+        </button>
+        <Link href={loginPath(returnTo)}>Masuk</Link>
+        <Link href={withReturn("/daftar", returnTo)}>Ganti email</Link>
+      </div>
     </>
   );
 }
@@ -194,47 +268,31 @@ export function VerifyScreen() {
 function Activation({ token }: { token: string | undefined }) {
   const router = useRouter();
   const { run, busy, error } = useAction();
+  const expired = token === "" || error?.code === "LINK_EXPIRED";
   const verify = () =>
     run(async () => {
       const result = await call(api.POST("/api/v1/auth/verification", { body: { token: token ?? "" } }));
       const returnTo = safeReturn(result.returnTo);
       router.replace(result.signedIn ? returnTo : `${loginPath(returnTo)}&email=${encodeURIComponent(result.email)}`);
     });
-  if (token === "" || error?.code === "LINK_EXPIRED") {
-    return (
-      <>
-        <h1>Tautan tidak berlaku</h1>
-        <p>Tautan sudah dipakai atau kedaluwarsa. Bila akunmu sudah aktif, langsung masuk.</p>
-        <Link className="btn btn-primary btn-block" href="/masuk">
-          Masuk
-        </Link>
-        <p className="auth-links">
-          <Link className="link" href="/daftar/cek-email">
-            Minta tautan baru
-          </Link>
-        </p>
-      </>
-    );
-  }
   return (
     <>
-      <EnvelopeSimpleIcon size={40} aria-hidden />
-      <h1>Aktifkan akun ImajiLearn</h1>
-      {error?.code === "ACCOUNT_EXISTS" ? (
-        <>
-          <Notice>{error.message}</Notice>
-          <Link className="btn btn-primary btn-block" href="/masuk">
-            Masuk
+      <h1>Verifikasi email</h1>
+      {expired ? <p role="alert">Tautan sudah dipakai atau kedaluwarsa. Bila akunmu sudah aktif, langsung masuk.</p> : <ErrorNotice error={error} />}
+      <div className="actions">
+        {expired ? (
+          <Link className="btn btn-primary" href="/daftar/cek-email">
+            Minta tautan baru
           </Link>
-        </>
-      ) : (
-        <>
-          {error && <Notice tone="danger">{error.message}</Notice>}
-          <button type="button" className="btn btn-primary btn-block" disabled={busy || token === undefined} onClick={verify}>
-            Verifikasi email
-          </button>
-        </>
-      )}
+        ) : (
+          error?.code !== "ACCOUNT_EXISTS" && (
+            <button type="button" className="btn btn-primary" disabled={busy || token === undefined} onClick={verify}>
+              {busy ? "Memproses…" : "Konfirmasi email"}
+            </button>
+          )
+        )}
+        <Link href="/masuk">Masuk</Link>
+      </div>
     </>
   );
 }
@@ -244,14 +302,16 @@ export function ForgotScreen() {
   if (sentTo) {
     return (
       <>
-        <EnvelopeSimpleIcon size={40} aria-hidden />
         <h1>Cek emailmu</h1>
         <p>
           Bila <strong>{sentTo}</strong> punya akun, tautan untuk membuat kata sandi baru sudah dikirim. Tautan berlaku satu jam.
         </p>
-        <button type="button" className="btn btn-block" onClick={() => setSentTo(undefined)}>
-          Pakai email lain
-        </button>
+        <div className="actions">
+          <button type="button" className="btn btn-primary" onClick={() => setSentTo(undefined)}>
+            Pakai email lain
+          </button>
+          <Link href="/masuk">Masuk</Link>
+        </div>
       </>
     );
   }
@@ -268,17 +328,15 @@ export function ForgotScreen() {
         {({ busy, field }) => (
           <>
             <TextField label="Email" name="email" type="email" autoComplete="username" required error={field("email")} />
-            <button className="btn btn-primary btn-block" disabled={busy}>
-              Kirim tautan
-            </button>
+            <div className="actions">
+              <button className="btn btn-primary" disabled={busy}>
+                {busy ? "Memproses…" : "Kirim tautan"}
+              </button>
+              <Link href="/masuk">Kembali ke halaman masuk</Link>
+            </div>
           </>
         )}
       </Form>
-      <p className="auth-links">
-        <Link className="link" href="/masuk">
-          Kembali ke halaman masuk
-        </Link>
-      </p>
     </>
   );
 }
@@ -289,6 +347,7 @@ export function ResetScreen() {
   return (
     <>
       <h1>Buat kata sandi baru</h1>
+      <p>Perangkat lain akan keluar.</p>
       <Form
         onSubmit={async (data) => {
           const body = { token: token || "tidak-ada-token-di-tautan", password: String(data.get("password")) };
@@ -298,15 +357,13 @@ export function ResetScreen() {
       >
         {({ busy, error, field }) => (
           <>
-            <PasswordField label="Kata sandi baru" name="password" autoComplete="new-password" required minLength={8} maxLength={128} hint="Minimal 8 karakter. Perangkat lain akan keluar." error={field("password")} />
-            <button className="btn btn-primary btn-block" disabled={busy}>
-              Simpan dan masuk
-            </button>
-            {error?.code === "LINK_EXPIRED" && (
-              <Link className="link" href="/lupa-sandi">
-                Minta tautan baru
-              </Link>
-            )}
+            <PasswordField label="Kata sandi baru" name="password" autoComplete="new-password" required error={field("password")} />
+            <div className="actions">
+              <button className="btn btn-primary" disabled={busy}>
+                {busy ? "Memproses…" : "Simpan dan masuk"}
+              </button>
+              {error?.code === "LINK_EXPIRED" && <Link href="/lupa-sandi">Minta tautan baru</Link>}
+            </div>
           </>
         )}
       </Form>
@@ -319,13 +376,13 @@ export function LinkGoogleScreen() {
   const state = useLoad("google-link", () => call(api.GET("/api/v1/auth/google/link")));
   return (
     <>
-      <LinkIcon size={40} aria-hidden />
       <h1>Hubungkan akun Google</h1>
       <Ready state={state}>
         {(link) => (
           <>
             <p>
-              <strong>{link.email}</strong> sudah punya akun ImajiLearn. {link.hasPassword ? "Masukkan kata sandinya untuk menghubungkan Google." : "Akun itu terhubung dengan akun Google lain."}
+              <strong>{link.email}</strong> sudah punya akun ImajiLearn.{" "}
+              {link.hasPassword ? "Masukkan kata sandinya untuk menghubungkan Google." : "Akun itu terhubung dengan akun Google lain."}
             </p>
             {link.hasPassword && (
               <Form
@@ -338,8 +395,8 @@ export function LinkGoogleScreen() {
                   <>
                     <input type="hidden" name="username" autoComplete="username" value={link.email} readOnly />
                     <PasswordField label="Kata sandi ImajiLearn" name="password" autoComplete="current-password" required error={field("password")} />
-                    <button className="btn btn-primary btn-block" disabled={busy}>
-                      Hubungkan dan masuk
+                    <button className="btn btn-primary" disabled={busy}>
+                      {busy ? "Memproses…" : "Hubungkan dan masuk"}
                     </button>
                   </>
                 )}
@@ -348,14 +405,10 @@ export function LinkGoogleScreen() {
           </>
         )}
       </Ready>
-      <p className="auth-links">
-        <Link className="link" href="/masuk">
-          Pakai akun lain
-        </Link>
-        <Link className="link" href="/lupa-sandi">
-          Lupa kata sandi
-        </Link>
-      </p>
+      <div className="actions">
+        <Link href="/masuk">Pakai akun lain</Link>
+        <Link href="/lupa-sandi">Lupa kata sandi</Link>
+      </div>
     </>
   );
 }
@@ -366,88 +419,128 @@ const zones = [
   ["Asia/Jayapura", "WIT"],
 ] as const;
 
-export function AccountScreen({ surface, basePath = "" }: AuthProps) {
+type SavedProps = { onSaved: (message: string) => void };
+
+/** School and grade only matter to teachers, so the School app leaves them out and keeps the stored values. */
+export function ProfileForm({ teaching, onSaved }: SavedProps & { teaching?: boolean }) {
+  const { t } = useI18n();
   const { me, reload } = useAccount();
-  const pathname = usePathname();
-  const failure = useSearchParams().get("galat");
-  const [saved, setSaved] = useState<string>();
-  const [unlinking, setUnlinking] = useState(false);
   return (
-    <div className="stack">
-      {failure && <Notice tone="warning">{googleErrors[failure] ?? googleErrors.google}</Notice>}
-      {saved && <Notice tone="success">{saved}</Notice>}
-      <section className="card">
-        <h2>Profil</h2>
-        <Form
-          onSubmit={async (data) => {
-            setSaved(undefined);
-            const timezone = text(data, "timezone") as (typeof zones)[number][0];
-            await call(api.PATCH("/api/v1/me", { body: { name: text(data, "name"), timezone } }));
-            reload();
-            setSaved("Profil tersimpan.");
-          }}
-        >
-          {({ busy, field }) => (
+    <Form
+      onSubmit={async (data) => {
+        const body = {
+          name: text(data, "name"),
+          timezone: text(data, "timezone") as (typeof zones)[number][0],
+          school: teaching ? text(data, "school") : me.school,
+          grade: teaching ? Number(data.get("grade")) : me.grade,
+        };
+        await call(api.PATCH("/api/v1/me", { body }));
+        reload();
+        onSaved(t("account.profileSaved"));
+      }}
+    >
+      {({ busy, field }) => (
+        <>
+          <TextField label={t("name")} name="name" autoComplete="name" required maxLength={100} defaultValue={me.name} error={field("name")} />
+          <TextField label={t("email")} type="email" value={me.email} readOnly />
+          {teaching && (
             <>
-              <TextField label="Nama lengkap" name="name" autoComplete="name" required maxLength={100} defaultValue={me.name} error={field("name")} />
-              <TextField label="Email" value={me.email} disabled readOnly />
-              <SelectField label="Zona waktu" name="timezone" defaultValue={me.timezone}>
-                {zones.map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
+              <TextField label={t("account.school")} name="school" autoComplete="organization" maxLength={100} defaultValue={me.school} error={field("school")} />
+              <SelectField label={t("account.teachingGrade")} name="grade" defaultValue={me.grade}>
+                <option value={0}>{t("account.chooseGrade")}</option>
+                {[1, 2, 3, 4, 5, 6].map((grade) => (
+                  <option key={grade} value={grade}>
+                    {t("account.grade", { grade })}
                   </option>
                 ))}
               </SelectField>
-              <button className="btn btn-primary" disabled={busy}>
-                Simpan profil
-              </button>
             </>
           )}
-        </Form>
-      </section>
-      <section className="card">
-        <h2>Kata sandi</h2>
-        {me.hasPassword ? (
-          <Form
-            onSubmit={async (data) => {
-              setSaved(undefined);
-              const body = { currentPassword: String(data.get("current")), newPassword: String(data.get("next")) };
-              await call(api.POST("/api/v1/me/password", { body }));
-              setSaved("Kata sandi diganti. Perangkat lain sudah keluar.");
-            }}
-          >
-            {({ busy, field }) => (
-              <>
-                <PasswordField label="Kata sandi saat ini" name="current" autoComplete="current-password" required error={field("currentPassword")} />
-                <PasswordField label="Kata sandi baru" name="next" autoComplete="new-password" required minLength={8} maxLength={128} hint="Minimal 8 karakter" error={field("newPassword")} />
-                <button className="btn btn-primary" disabled={busy}>
-                  Ganti kata sandi
-                </button>
-              </>
-            )}
-          </Form>
-        ) : (
-          <SetPassword email={me.email} />
-        )}
-      </section>
-      <section className="card row-between">
-        <div>
-          <h2>Google</h2>
-          <p>{me.googleLinked ? "Terhubung" : "Belum terhubung"}</p>
-        </div>
-        {me.googleLinked ? (
-          <button type="button" className="btn" onClick={() => setUnlinking(true)}>
-            Lepas Google
+          <SelectField label={t("account.timezone")} name="timezone" defaultValue={me.timezone}>
+            {zones.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </SelectField>
+          <button className="btn btn-primary" disabled={busy}>
+            {t(busy ? "saving" : "saveChanges")}
           </button>
-        ) : (
-          <GoogleButton surface={surface} basePath={basePath} returnTo={pathname} connect />
-        )}
-      </section>
+        </>
+      )}
+    </Form>
+  );
+}
+
+export function PasswordForm({ onSaved }: SavedProps) {
+  const { t } = useI18n();
+  const { me } = useAccount();
+  const [mismatch, setMismatch] = useState(false);
+  const [round, setRound] = useState(0);
+  if (!me.hasPassword) return <SetPassword email={me.email} />;
+  return (
+    <Form
+      key={round}
+      onSubmit={async (data) => {
+        const body = { currentPassword: String(data.get("current")), newPassword: String(data.get("next")) };
+        setMismatch(body.newPassword !== data.get("repeat"));
+        if (body.newPassword !== data.get("repeat")) return;
+        await call(api.POST("/api/v1/me/password", { body }));
+        setRound(round + 1);
+        onSaved(t("account.otherDevices"));
+      }}
+    >
+      {({ busy, field }) => (
+        <>
+          <PasswordField label={t("account.currentPassword")} name="current" autoComplete="current-password" required error={field("currentPassword")} />
+          <PasswordField label={t("account.newPassword")} name="next" autoComplete="new-password" required error={field("newPassword")} />
+          <PasswordField label={t("account.repeatPassword")} name="repeat" autoComplete="off" required error={mismatch ? t("account.passwordMismatch") : undefined} />
+          <button className="btn btn-primary" disabled={busy}>
+            {t(busy ? "processing" : "account.changePassword")}
+          </button>
+        </>
+      )}
+    </Form>
+  );
+}
+
+function SetPassword({ email }: { email: string }) {
+  const { t } = useI18n();
+  const { run, busy, error } = useAction();
+  const [sent, setSent] = useState(false);
+  if (sent) return <Notice tone="success">{t("account.setPasswordSent", { email })}</Notice>;
+  return (
+    <>
+      <p>{t("account.noPassword")}</p>
+      <ErrorNotice error={error} />
+      <button type="button" className="btn" disabled={busy} onClick={() => run(() => call(api.POST("/api/v1/auth/password/forgot", { body: { email } }))).then(setSent)}>
+        {t("account.setPassword")}
+      </button>
+    </>
+  );
+}
+
+export function GoogleLink(props: AuthProps) {
+  const { t } = useI18n();
+  const { me, reload } = useAccount();
+  const pathname = usePathname();
+  const [unlinking, setUnlinking] = useState(false);
+  return (
+    <section className="account-google">
+      <h2>{t(me.googleLinked ? "account.googleLinked" : "account.linkGoogle")}</h2>
+      <GoogleNotice />
+      {me.googleLinked ? (
+        <button type="button" className="btn" onClick={() => setUnlinking(true)}>
+          {t("account.unlinkGoogle")}
+        </button>
+      ) : (
+        <GoogleButton {...props} returnTo={pathname} connect />
+      )}
       {unlinking && (
         <Confirm
-          title="Lepas akun Google"
-          body="Setelah dilepas, masuk memakai email dan kata sandi."
-          action="Lepas Google"
+          title={t("account.unlinkGoogle")}
+          body={t("account.unlinkBody")}
+          action={t("account.unlinkGoogle")}
           onClose={() => setUnlinking(false)}
           onConfirm={async () => {
             await call(api.DELETE("/api/v1/me/google"));
@@ -455,21 +548,6 @@ export function AccountScreen({ surface, basePath = "" }: AuthProps) {
           }}
         />
       )}
-    </div>
-  );
-}
-
-function SetPassword({ email }: { email: string }) {
-  const { run, busy, error } = useAction();
-  const [sent, setSent] = useState(false);
-  if (sent) return <Notice tone="success">Tautan untuk membuat kata sandi dikirim ke {email}.</Notice>;
-  return (
-    <>
-      <p>Akun ini masuk lewat Google.</p>
-      {error && <Notice tone="danger">{error.message}</Notice>}
-      <button type="button" className="btn" disabled={busy} onClick={() => run(() => call(api.POST("/api/v1/auth/password/forgot", { body: { email } }))).then(setSent)}>
-        Kirim tautan buat kata sandi
-      </button>
-    </>
+    </section>
   );
 }

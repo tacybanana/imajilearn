@@ -17,6 +17,9 @@
 
 ## Antarmuka
 
+- Tampilan mengikuti produk lama: tata letak, warna, tipografi, ikon, animasi, dan copy. Yang ditulis ulang adalah kode dan logic-nya. Jangan mendesain ulang tanpa permintaan pemilik produk.
+- Bandingkan tangkapan layar lama dan baru pada laptop dan ponsel sebelum membuka PR. Tulis setiap perbedaan yang disengaja di badan PR.
+- Bagian yang hanya mockup atau termasuk backlog tidak ditampilkan sebagai fitur nyata.
 - Copy fungsional, singkat, dan sentence case. Data contoh diberi satu label.
 - Tampilkan keadaan kosong, memuat, gagal, dan tanpa akses sebagai keadaan berbeda.
 - Periksa 1366x768, 1280x600, dan ponsel 390 px. Hormati `prefers-reduced-motion`.

@@ -1,16 +1,16 @@
-"use client";
-
-import { PageHeader } from "@imajilearn/ui";
-import { AccountScreen } from "@imajilearn/ui/auth";
+import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Page } from "../shell";
+import { Account } from "./account";
+
+export const metadata: Metadata = { title: "Akun saya" };
 
 export default function AccountPage() {
   return (
-    <>
-      <PageHeader title="Akun" />
+    <Page title="Akun saya">
       <Suspense>
-        <AccountScreen surface="school" />
+        <Account />
       </Suspense>
-    </>
+    </Page>
   );
 }

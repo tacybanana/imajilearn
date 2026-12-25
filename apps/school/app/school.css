@@ -1,56 +1,17 @@
 :root {
-  --font: "IBM Plex Sans", system-ui, sans-serif;
-  --bg: #f4f6f9;
-  --surface: #fff;
-  --sunken: #f1f5f9;
-  --ink: #0f172a;
-  --muted: #475569;
-  --line: #e2e8f0;
-  --accent: #2563eb;
-  --accent-strong: #1d4ed8;
-  --accent-soft: #eff6ff;
-  --radius: 1rem;
-  --radius-control: 0.625rem;
+  --font: "IBM Plex Sans", Arial, sans-serif;
+}
+
+body {
+  font-variant-numeric: tabular-nums;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  color: var(--ink);
+  gap: 10px;
   font-size: 1.0625rem;
-  letter-spacing: -0.01em;
   white-space: nowrap;
-}
-
-.auth {
-  background: var(--surface);
-}
-
-.auth-brand {
-  color: inherit;
-  text-decoration: none;
-}
-
-.auth aside {
-  background: #14304f;
-}
-
-.nav-group a[aria-current] {
-  background: var(--ink);
-  color: #fff;
-}
-
-.school-name {
-  padding: 0.5rem 0.625rem;
-  border-radius: var(--radius-control);
-  background: var(--sunken);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.narrow {
-  max-width: 34rem;
 }
 
 /* Landing */

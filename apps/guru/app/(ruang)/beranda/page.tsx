@@ -1,8 +1,8 @@
-"use client";
+import type { Metadata } from "next";
+import { Home } from "./home";
 
-import { PageHeader, useAccount } from "@imajilearn/ui";
+export const metadata: Metadata = { title: "Beranda" };
 
 export default function HomePage() {
-  const { me } = useAccount();
-  return <PageHeader title={`Halo, ${me.name}`} />;
+  return <Home />;
 }

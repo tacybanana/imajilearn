@@ -1,129 +1,191 @@
 "use client";
 
 import { api, call, type Schemas } from "@imajilearn/api-client";
-import { Form, Loading, RequireAccount, Ready, Shell, useLoad, type NavGroup } from "@imajilearn/ui";
-import { ConsentCheck, DataPolicy } from "@imajilearn/ui/school";
-import { ChalkboardTeacherIcon, CreditCardIcon, GearIcon, HouseIcon, LockKeyIcon, UserCircleIcon, UsersThreeIcon } from "@phosphor-icons/react";
+import { Failure, Form, Loading, useLoad } from "@imajilearn/ui";
+import { useFragment } from "@imajilearn/ui/auth";
+import { DataConsent } from "@imajilearn/ui/school";
+import { FilePlusIcon, ShieldCheckIcon, UserPlusIcon } from "@phosphor-icons/react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { createContext, use, useEffect, type ReactNode } from "react";
-import { Brand } from "../brand";
+import { usePathname } from "next/navigation";
+import { createContext, use, type ReactNode } from "react";
+import { Page, Shell } from "./shell";
 
 type School = Schemas["School"];
+type Session = { school?: School; reload: () => void };
 
-const SchoolContext = createContext<{ school: School; reload: () => void } | null>(null);
+const SessionContext = createContext<Session>({ reload: () => {} });
+export const useSession = () => use(SessionContext);
 
+/** For pages behind the gate below, where a school is certain. */
 export function useSchool() {
-  const value = use(SchoolContext);
-  if (!value) throw new Error("useSchool must be used inside SchoolFrame");
-  return value;
+  const { school, reload } = useSession();
+  if (!school) throw new Error("useSchool must be used on a page that needs a school");
+  return { school, reload };
 }
 
 /** Pages that stay open without an active plan. The API applies the same rule. */
-const withoutPlan = ["/langganan", "/pengaturan", "/akun"];
+const withoutPlan = ["/pengaturan", "/akun"];
+const withoutSchool = ["/baru", "/gabung", "/akun"];
 
-function navigation(role: School["role"]): NavGroup[] {
-  const admin = role === "ADMIN";
-  return [
-    {
-      items: [
-        { href: "/beranda", label: "Beranda", icon: HouseIcon },
-        { href: "/anggota", label: "Anggota", icon: UsersThreeIcon },
-      ],
-    },
-    {
-      label: "Pengaturan",
-      items: [
-        ...(admin
-          ? [
-              { href: "/pengaturan", label: "Profil sekolah", icon: GearIcon },
-              { href: "/langganan", label: "Langganan", icon: CreditCardIcon },
-            ]
-          : []),
-        { href: "/akun", label: "Akun", icon: UserCircleIcon },
-      ],
-    },
-  ];
-}
-
-function PlanGate({ school }: { school: School }) {
-  const admin = school.role === "ADMIN";
+function Prompt({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="state">
-      <LockKeyIcon size={28} aria-hidden />
-      <p>
-        {school.plan.phase === "unpaid" ? "Aktifkan paket sekolah untuk membuka dasbor." : "Paket sekolah sudah berakhir. Data tetap tersimpan."}
-        {!admin && " Hubungi admin sekolah."}
-      </p>
-      {admin && (
-        <Link className="btn btn-primary" href="/langganan">
-          <CreditCardIcon size={20} aria-hidden /> Buka Langganan
-        </Link>
-      )}
+      <h2>{title}</h2>
+      {children}
     </div>
   );
 }
 
-function ConsentGate({ school, reload }: { school: School; reload: () => void }) {
+function Onboarding() {
   return (
-    <section className="card narrow">
-      <h1>Kebijakan data {school.name}</h1>
-      <DataPolicy />
-      <Form onSubmit={() => call(api.POST("/api/v1/school/consent", { body: { consentVersion: school.consentVersion } })).then(reload)}>
-        {({ busy }) => (
-          <>
-            <ConsentCheck />
-            <button className="btn btn-primary" disabled={busy}>
-              Setujui kebijakan
-            </button>
-          </>
-        )}
-      </Form>
-    </section>
+    <Page title="Ringkasan">
+      <div className="grid">
+        <section className="card stack">
+          <h2 className="heading">
+            <UserPlusIcon size={18} aria-hidden /> Gabung sekolah
+          </h2>
+          <p className="muted">Gunakan tautan undangan dari admin sekolah.</p>
+          <div>
+            <Link className="btn btn-primary" href="/gabung">
+              Gunakan undangan
+            </Link>
+          </div>
+        </section>
+        <section className="card stack">
+          <h2 className="heading">
+            <FilePlusIcon size={18} aria-hidden /> Buat sekolah
+          </h2>
+          <p className="muted">Pendaftar menjadi admin sekolah.</p>
+          <div>
+            <Link className="btn" href="/baru">
+              Daftarkan sekolah
+            </Link>
+          </div>
+        </section>
+      </div>
+    </Page>
   );
 }
 
-function Frame({ children }: { children: ReactNode }) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const state = useLoad("school", () => call(api.GET("/api/v1/school")));
-  const missing = state.error?.status === 404;
-  useEffect(() => {
-    if (missing) router.replace("/baru");
-  }, [missing, router]);
-  if (missing) return <Loading />;
+function ConsentUpdate({ school, reload }: { school: School; reload: () => void }) {
   return (
-    <Ready state={state}>
-      {(school) => {
-        if (school.role === "TEACHER") {
-          return (
-            <main className="state">
-              <ChalkboardTeacherIcon size={36} aria-hidden />
-              <h1>{school.name}</h1>
-              <p>Jadwal dan kelas resmimu ada di ImajiLearn Guru.</p>
-              <a className="btn btn-primary" href={`${school.guruUrl}/beranda`}>
-                Buka ImajiLearn Guru
-              </a>
-            </main>
-          );
-        }
-        const open = school.plan.phase === "active" || withoutPlan.includes(pathname);
-        return (
-          <SchoolContext value={{ school, reload: state.reload }}>
-            <Shell brand={<Brand />} groups={navigation(school.role)} context={<p className="school-name">{school.name}</p>}>
-              {school.consentRequired ? <ConsentGate school={school} reload={state.reload} /> : open ? children : <PlanGate school={school} />}
-            </Shell>
-          </SchoolContext>
-        );
-      }}
-    </Ready>
+    <Form className="card form" onSubmit={() => call(api.POST("/api/v1/school/consent", { body: { consentVersion: school.consentVersion } })).then(reload)}>
+      {({ busy }) => (
+        <>
+          <h2 className="heading">
+            <ShieldCheckIcon size={18} aria-hidden /> Persetujuan data diperbarui
+          </h2>
+          <DataConsent />
+          <button className="btn btn-primary" disabled={busy}>
+            {busy ? "Menyimpan…" : "Setujui versi baru"}
+          </button>
+        </>
+      )}
+    </Form>
+  );
+}
+
+function PlanPrompt({ school }: { school: School }) {
+  const admin = school.role === "ADMIN";
+  return (
+    <Prompt title={school.plan.phase === "unpaid" ? "Paket sekolah belum aktif" : "Paket sekolah berakhir"}>
+      <p>{admin ? "Data tetap tersimpan. Aktifkan paket untuk membuka dashboard." : "Data tetap tersimpan. Hubungi admin sekolah."}</p>
+      {admin && (
+        <Link className="btn btn-primary" href="/langganan">
+          Buka paket sekolah
+        </Link>
+      )}
+    </Prompt>
+  );
+}
+
+function Gate({ school, reload, children }: Session & { children: ReactNode }) {
+  const pathname = usePathname();
+  // An invitation for someone else on this device still needs the join page, which offers to switch accounts.
+  const invited = useFragment("undangan") !== "";
+  if (!school) {
+    if (pathname === "/beranda") return <Onboarding />;
+    if (withoutSchool.includes(pathname)) return children;
+    return (
+      <Page title="Ringkasan">
+        <Prompt title="Belum terdaftar di sekolah">
+          <div className="actions">
+            <Link className="btn btn-primary" href="/gabung">
+              <UserPlusIcon size={18} aria-hidden /> Gabung sekolah
+            </Link>
+            <Link className="btn" href="/baru">
+              <FilePlusIcon size={18} aria-hidden /> Buat sekolah
+            </Link>
+          </div>
+        </Prompt>
+      </Page>
+    );
+  }
+  if (pathname === "/akun" || (pathname === "/gabung" && invited)) return children;
+  if (pathname === "/baru" || pathname === "/gabung") {
+    return (
+      <Page title={pathname === "/baru" ? "Buat sekolah" : "Gabung sekolah"}>
+        <Prompt title={`Sudah terdaftar di ${school.name}`}>
+          <Link className="btn btn-primary" href="/beranda">
+            Buka ringkasan
+          </Link>
+        </Prompt>
+      </Page>
+    );
+  }
+  if (school.role === "TEACHER") {
+    return (
+      <Page title="Ringkasan">
+        <Prompt title="Jadwal dan kelas resmi Anda ada di ImajiLearn Guru">
+          <a className="btn btn-primary" href={`${school.guruUrl}/beranda`}>
+            Buka ImajiLearn Guru
+          </a>
+        </Prompt>
+      </Page>
+    );
+  }
+  if (school.consentRequired) {
+    return (
+      <Page title="Ringkasan">
+        <ConsentUpdate school={school} reload={reload} />
+      </Page>
+    );
+  }
+  if (school.plan.phase === "active" || withoutPlan.includes(pathname)) return children;
+  return (
+    <Page title="Ringkasan">
+      <PlanPrompt school={school} />
+    </Page>
   );
 }
 
 export function SchoolFrame({ children }: { children: ReactNode }) {
+  const { data: school, error, reload } = useLoad("school", () => call(api.GET("/api/v1/school")));
+  const known = school !== undefined || error?.status === 404;
   return (
-    <RequireAccount>
-      <Frame>{children}</Frame>
-    </RequireAccount>
+    <SessionContext value={{ school, reload }}>
+      <Shell>
+        {known ? (
+          <Gate school={school} reload={reload}>
+            {children}
+          </Gate>
+        ) : (
+          <Page title="Ringkasan">{error ? <Failure error={error} retry={reload} /> : <Loading label="Memuat data sekolah…" />}</Page>
+        )}
+      </Shell>
+    </SessionContext>
+  );
+}
+
+/** For pages with a smaller audience than all staff. The API enforces the same rule. */
+export function AdminOnly({ children }: { children: ReactNode }) {
+  const { school } = useSchool();
+  if (school.role === "ADMIN") return children;
+  return (
+    <Prompt title="Akses khusus admin sekolah">
+      <Link className="btn" href="/beranda">
+        Kembali ke ringkasan
+      </Link>
+    </Prompt>
   );
 }

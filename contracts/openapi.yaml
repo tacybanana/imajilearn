@@ -258,12 +258,21 @@ components:
           type: string
         googleLinked:
           type: boolean
+        grade:
+          description: 0 berarti belum dipilih
+          format: int64
+          maximum: 6
+          minimum: 0
+          type: integer
         hasPassword:
           type: boolean
         id:
           format: uuid
           type: string
         name:
+          type: string
+        school:
+          description: Catatan guru, bukan keanggotaan sekolah
           type: string
         timezone:
           enum:
@@ -274,6 +283,8 @@ components:
       required:
         - hasPassword
         - googleLinked
+        - school
+        - grade
         - id
         - email
         - name
@@ -636,9 +647,17 @@ components:
     UpdateInputBody:
       additionalProperties: false
       properties:
+        grade:
+          format: int64
+          maximum: 6
+          minimum: 0
+          type: integer
         name:
           maxLength: 100
           minLength: 1
+          type: string
+        school:
+          maxLength: 100
           type: string
         timezone:
           enum:
@@ -649,6 +668,8 @@ components:
       required:
         - name
         - timezone
+        - school
+        - grade
       type: object
     UpdateInputBody1:
       additionalProperties: false
@@ -1291,7 +1312,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
           description: Error
-      summary: Ubah nama dan zona waktu
+      summary: Ubah profil
   /api/v1/me/google:
     delete:
       operationId: unlinkGoogle

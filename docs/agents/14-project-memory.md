@@ -15,9 +15,13 @@
 | ADR-09 | Penyegaran `last_seen_at` paling sering tiap lima menit | Mengurangi penulisan tanpa mengubah batas diam 24 jam secara berarti |
 | ADR-10 | Undangan hanya lewat email atau tautan yang terikat email; kode massal dihapus | Persetujuan data dan peran harus sampai ke orang yang tepat |
 | ADR-11 | Paket yang berakhir menutup dasbor sekolah, tetapi admin tetap dapat membuka profil dan langganan | Admin perlu jalan untuk memperpanjang |
+| ADR-12 | Tampilan mengikuti produk lama; hanya kode dan logic yang ditulis ulang | Keputusan pemilik produk. Menggantikan desain baru di PR 2, 3, dan 4 |
+| ADR-13 | `packages/ui/src/base.css` memuat gaya Sekolah lama sebagai dasar, lalu `guru.css` menimpa dengan nilai Guru | Satu komponen melayani dua tampilan tanpa cabang di TSX |
+| ADR-14 | Gulir halus landing memakai Lenis dan berhenti saat `prefers-reduced-motion` aktif | Permintaan pemilik produk. Source lama tidak memuat Lenis |
 
 ## Pelajaran
 
+- Bandingkan tampilan memakai app lama yang berjalan dengan data sintetis. Membaca CSS lama saja melewatkan urutan penimpaan.
 - Data operasional terbaru produk lama hanya ada sebagai perubahan lokal, bukan di remote. Jangan menganggap skema produksi sama dengan source lokal.
 - Huma melewati struct tertanam yang namanya tidak diekspor, sehingga cookie di dalamnya selalu kosong.
 - Uji lama mencatat 855 lulus, 1 gagal karena harapan menu usang, dan 14 dilewati karena tanpa PostgreSQL.
@@ -26,4 +30,4 @@
 
 ### Akun
 
-T-01 sampai T-04 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-05.
+T-01 sampai T-04b menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-04c, lalu T-05.

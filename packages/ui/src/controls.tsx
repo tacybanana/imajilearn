@@ -1,10 +1,11 @@
 "use client";
 
 import type { ApiError } from "@imajilearn/api-client";
-import { EyeIcon, EyeSlashIcon, MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useId, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from "react";
 import { useAction } from "./hooks";
-import { Notice } from "./states";
+import { useI18n } from "./i18n";
+import { Icon } from "./icons";
+import { ErrorNotice } from "./states";
 
 type FieldProps = { label: string; error?: string; hint?: ReactNode };
 
@@ -65,14 +66,33 @@ export function SelectField({ label, error, hint, children, ...input }: FieldPro
 
 export function PasswordField({ label, error, hint, ...input }: FieldProps & ComponentProps<"input">) {
   const id = useId();
+  const { t } = useI18n();
   const [visible, setVisible] = useState(false);
-  const Icon = visible ? EyeSlashIcon : EyeIcon;
+  const [long, setLong] = useState(false);
+  const creating = input.autoComplete === "new-password";
+  const rule = creating && (
+    <span className="password-rule" data-valid={long || undefined}>
+      <span>
+        <Icon name="check" size={13} />
+      </span>
+      {t(long ? "auth.passwordValid" : "auth.passwordMin")}
+    </span>
+  );
+  const note = { error, hint: hint ?? rule };
   return (
-    <FieldFrame id={id} label={label} error={error} hint={hint}>
+    <FieldFrame id={id} label={label} {...note}>
       <span className="input-group">
-        <input className="input" {...input} {...described(id, { error, hint })} type={visible ? "text" : "password"} />
-        <button type="button" className="icon-btn" aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"} onClick={() => setVisible(!visible)}>
-          <Icon size={20} aria-hidden />
+        <input
+          className="input"
+          maxLength={128}
+          minLength={creating ? 8 : undefined}
+          onChange={creating ? (event) => setLong(event.target.value.length >= 8) : undefined}
+          {...input}
+          {...described(id, note)}
+          type={visible ? "text" : "password"}
+        />
+        <button type="button" className="icon-btn" aria-label={t(visible ? "auth.hidePassword" : "auth.showPassword")} onClick={() => setVisible(!visible)}>
+          <Icon name={visible ? "eyeOff" : "eye"} size={22} />
         </button>
       </span>
     </FieldFrame>
@@ -82,7 +102,7 @@ export function PasswordField({ label, error, hint, ...input }: FieldProps & Com
 export function SearchField({ label, ...input }: { label: string } & ComponentProps<"input">) {
   return (
     <span className="search">
-      <MagnifyingGlassIcon size={18} aria-hidden />
+      <Icon name="search" size={18} />
       <input className="input" type="search" aria-label={label} placeholder={label} {...input} />
     </span>
   );
@@ -90,7 +110,7 @@ export function SearchField({ label, ...input }: { label: string } & ComponentPr
 
 export function FormError({ error }: { error?: ApiError }) {
   if (!error || Object.keys(error.fields).length > 0) return null;
-  return <Notice tone="danger">{error.message}</Notice>;
+  return <ErrorNotice error={error} />;
 }
 
 type FormProps = {
@@ -121,6 +141,7 @@ export const text = (data: FormData, name: string) => String(data.get(name) ?? "
 export function Dialog({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
+  const { t } = useI18n();
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
@@ -140,8 +161,8 @@ export function Dialog({ title, onClose, children, wide }: { title: string; onCl
     >
       <header>
         <h2 id={id}>{title}</h2>
-        <button type="button" className="icon-btn" aria-label="Tutup" onClick={onClose}>
-          <XIcon size={20} aria-hidden />
+        <button type="button" className="icon-btn" aria-label={t("closeDialog")} onClick={onClose}>
+          <Icon name="close" />
         </button>
       </header>
       {children}
@@ -152,6 +173,7 @@ export function Dialog({ title, onClose, children, wide }: { title: string; onCl
 type ConfirmProps = { title: string; body: ReactNode; action: string; danger?: boolean; onConfirm: () => Promise<unknown>; onClose: () => void };
 
 export function Confirm({ title, body, action, danger, onConfirm, onClose }: ConfirmProps) {
+  const { t } = useI18n();
   const { run, busy, error } = useAction();
   return (
     <Dialog title={title} onClose={onClose}>
@@ -159,7 +181,7 @@ export function Confirm({ title, body, action, danger, onConfirm, onClose }: Con
       <FormError error={error} />
       <footer>
         <button type="button" className="btn" data-autofocus onClick={onClose}>
-          Batal
+          {t("cancel")}
         </button>
         <button type="button" className={danger ? "btn btn-danger" : "btn btn-primary"} disabled={busy} onClick={() => run(onConfirm).then((ok) => ok && onClose())}>
           {action}

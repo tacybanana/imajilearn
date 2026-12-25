@@ -1,10 +1,12 @@
 import { appConfig } from "@imajilearn/ui/next-config";
 
+const signedIn = ["session", "__Host-session"];
+
 export default appConfig({
-  // Bookmarked addresses of the previous product.
   redirects: async () => [
+    // The dashboard used to live at the root, so signed-in people still land there.
+    ...signedIn.map((key) => ({ source: "/", has: [{ type: "cookie" as const, key }], destination: "/beranda", permanent: false })),
     { source: "/landing", destination: "/", permanent: false },
-    { source: "/undangan", destination: "/anggota", permanent: false },
     { source: "/verifikasi-email", destination: "/daftar/cek-email", permanent: false },
   ],
 });

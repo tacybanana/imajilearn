@@ -286,7 +286,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Ubah nama dan zona waktu */
+        /** Ubah profil */
         patch: operations["updateMe"];
         trace?: never;
     };
@@ -658,10 +658,17 @@ export interface components {
         Me: {
             email: string;
             googleLinked: boolean;
+            /**
+             * Format: int64
+             * @description 0 berarti belum dipilih
+             */
+            grade: number;
             hasPassword: boolean;
             /** Format: uuid */
             id: string;
             name: string;
+            /** @description Catatan guru, bukan keanggotaan sekolah */
+            school: string;
             /** @enum {string} */
             timezone: "Asia/Jakarta" | "Asia/Makassar" | "Asia/Jayapura";
         };
@@ -803,7 +810,10 @@ export interface components {
             returnTo: string;
         };
         UpdateInputBody: {
+            /** Format: int64 */
+            grade: number;
             name: string;
+            school: string;
             /** @enum {string} */
             timezone: "Asia/Jakarta" | "Asia/Makassar" | "Asia/Jayapura";
         };

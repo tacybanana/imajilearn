@@ -23,6 +23,7 @@ Guru menyiapkan perangkat ajar dan menjalankan kelas dengan lebih sedikit pekerj
 ### Landing
 
 - **REQ-SITE-01** Landing utama hanya memuat perkenalan singkat, mockup, serta CTA Guru dan Sekolah. Keduanya tautan biasa ke tab baru dari konfigurasi build. Diterima bila kedua tautan benar di desktop dan mobile, tanpa login atau panggilan API.
+- **REQ-UI-01** Tampilan semua app sama dengan produk lama. Diterima bila perbandingan tangkapan layar per halaman hanya berbeda pada bagian yang dicatat di PR.
 - **REQ-SITE-02** Landing Guru dan Sekolah menjelaskan produknya sendiri dan menyediakan Daftar serta Masuk.
 
 ### Akun

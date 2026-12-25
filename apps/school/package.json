@@ -9,9 +9,11 @@
     "typecheck": "next typegen && tsc -p ."
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "5.3.1",
     "@fontsource/ibm-plex-sans": "5.3.1",
     "@imajilearn/api-client": "*",
     "@imajilearn/ui": "*",
+    "@paper-design/shaders-react": "0.0.84",
     "@phosphor-icons/react": "2.1.10",
     "next": "16.5.3",
     "react": "19.3.1",

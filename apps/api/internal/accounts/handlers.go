@@ -88,8 +88,10 @@ type cookieOutput struct {
 
 type me struct {
 	Account
-	HasPassword  bool `json:"hasPassword"`
-	GoogleLinked bool `json:"googleLinked"`
+	HasPassword  bool   `json:"hasPassword"`
+	GoogleLinked bool   `json:"googleLinked"`
+	School       string `json:"school" doc:"Catatan guru, bukan keanggotaan sekolah"`
+	Grade        int    `json:"grade" minimum:"0" maximum:"6" doc:"0 berarti belum dipilih"`
 }
 
 // SessionCookie is exported because Huma skips embedded structs with unexported names.
@@ -349,8 +351,8 @@ func (s *Service) registerProfile() {
 		func(ctx context.Context, _ *struct{}) (*httpx.Out[me], error) {
 			out := me{Account: From(ctx)}
 			err := s.pool.QueryRow(ctx, `
-				select password_hash is not null, exists (select 1 from google_identities where account_id = a.id)
-				from accounts a where id = $1`, out.ID).Scan(&out.HasPassword, &out.GoogleLinked)
+				select school, grade, password_hash is not null, exists (select 1 from google_identities where account_id = a.id)
+				from accounts a where id = $1`, out.ID).Scan(&out.School, &out.Grade, &out.HasPassword, &out.GoogleLinked)
 			return httpx.OK(out), err
 		})
 
@@ -358,15 +360,18 @@ func (s *Service) registerProfile() {
 		Body struct {
 			Name     string `json:"name" minLength:"1" maxLength:"100"`
 			Timezone string `json:"timezone" enum:"Asia/Jakarta,Asia/Makassar,Asia/Jayapura"`
+			School   string `json:"school" maxLength:"100"`
+			Grade    int    `json:"grade" minimum:"0" maximum:"6"`
 		}
 	}
-	huma.Register(s.api, httpx.Op("updateMe", http.MethodPatch, "/me", "Ubah nama dan zona waktu", s.Require),
+	huma.Register(s.api, httpx.Op("updateMe", http.MethodPatch, "/me", "Ubah profil", s.Require),
 		func(ctx context.Context, in *updateInput) (*httpx.Out[message], error) {
 			name, err := validName(in.Body.Name)
 			if err != nil {
 				return nil, err
 			}
-			_, err = s.pool.Exec(ctx, `update accounts set name = $2, timezone = $3, updated_at = now() where id = $1`, From(ctx).ID, name, in.Body.Timezone)
+			_, err = s.pool.Exec(ctx, `update accounts set name = $2, timezone = $3, school = $4, grade = $5, updated_at = now() where id = $1`,
+				From(ctx).ID, name, in.Body.Timezone, strings.TrimSpace(in.Body.School), in.Body.Grade)
 			return httpx.OK(okBody), err
 		})
 

@@ -1,37 +1,35 @@
-import { ArrowSquareOutIcon, BuildingsIcon, ChalkboardTeacherIcon } from "@phosphor-icons/react/ssr";
+import { GraduationCapIcon, SchoolIcon } from "lucide-react";
 import { productLinks } from "../links";
-import { ProductMockup } from "./product-mockup";
 
 const links = productLinks({ GURU_URL: process.env.GURU_URL, SCHOOL_URL: process.env.SCHOOL_URL });
 
-export default function HomePage() {
+const products = [
+  { href: links.guru, Icon: GraduationCapIcon, name: "ImajiLearn Guru", detail: "Buat perangkat ajar, jalankan kelas, dan kelola penilaian." },
+  { href: links.school, Icon: SchoolIcon, name: "ImajiLearn Sekolah", detail: "Kelola administrasi, supervisi, dan pelaporan sekolah." },
+];
+
+export default function HubPage() {
   return (
-    <div className="page">
+    <main className="hub">
       <header>
-        {/* eslint-disable-next-line @next/next/no-img-element -- static export serves the SVG as is */}
-        <img src="/brand/imajilearn-wordmark.svg" alt="ImajiLearn" width={188} height={40} />
+        {/* eslint-disable @next/next/no-img-element -- static export serves the SVG as is */}
+        <img src="/brand/imajilearn-mark.svg" width={44} height={44} alt="" />
+        <img src="/brand/imajilearn-wordmark.svg" width={134} height={29} alt="ImajiLearn" />
+        {/* eslint-enable @next/next/no-img-element */}
       </header>
-      <main>
-        <section className="intro" aria-labelledby="title">
-          <h1 id="title">Mengajar lebih siap, sekolah lebih rapi</h1>
-          <p>Susun bahan ajar dan kelas di ImajiLearn Guru. Atur staf, jadwal, dan presensi di ImajiLearn Sekolah.</p>
-          <div className="actions" aria-describedby="new-tab">
-            <a className="cta cta-guru" href={links.guru} target="_blank" rel="noopener" aria-describedby="new-tab">
-              <ChalkboardTeacherIcon size={22} weight="bold" aria-hidden />
-              Untuk Guru
-            </a>
-            <a className="cta cta-school" href={links.school} target="_blank" rel="noopener" aria-describedby="new-tab">
-              <BuildingsIcon size={22} weight="bold" aria-hidden />
-              Untuk Sekolah
-            </a>
-          </div>
-          <p className="hint" id="new-tab">
-            <ArrowSquareOutIcon size={16} aria-hidden />
-            Terbuka di tab baru
-          </p>
-        </section>
-        <ProductMockup />
-      </main>
-    </div>
+      <h1>Untuk guru dan sekolah</h1>
+      <div className="hub-grid">
+        {products.map(({ href, Icon, name, detail }) => (
+          <a key={name} href={href} className="hub-card" target="_blank" rel="noopener" aria-describedby="new-tab">
+            <Icon size={30} aria-hidden />
+            <h2>{name}</h2>
+            <p>{detail}</p>
+          </a>
+        ))}
+      </div>
+      <p id="new-tab" hidden>
+        Terbuka di tab baru
+      </p>
+    </main>
   );
 }

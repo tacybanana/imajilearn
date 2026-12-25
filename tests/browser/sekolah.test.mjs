@@ -21,14 +21,14 @@ async function open(viewport = viewports.laptop) {
   return page;
 }
 
-async function register(page, name, email) {
-  await page.getByLabel("Nama lengkap").fill(name);
-  await page.getByLabel("Email").fill(email);
+async function register(page, name, email, nameLabel = "Nama lengkap") {
+  await page.getByLabel(nameLabel).fill(name);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Kata sandi", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Buat akun" }).click();
-  await page.getByRole("heading", { name: "Cek email untuk verifikasi" }).waitFor();
+  await page.getByRole("heading", { name: "Verifikasi email" }).waitFor();
   await page.goto(stack.mailLink(email));
-  await page.getByRole("button", { name: "Verifikasi email" }).click();
+  await page.getByRole("button", { name: "Konfirmasi email" }).click();
 }
 
 test("landing fits every viewport and the demo reports a clash", async () => {
@@ -53,52 +53,61 @@ test("a school pays, invites a teacher, and the teacher joins from another devic
   await admin.waitForURL(`${school}/baru`);
   await admin.getByLabel("Nama sekolah").fill("SD Uji Merdeka");
   await admin.getByLabel("NPSN").fill("12345678");
-  await admin.getByLabel("Saya setuju").check();
+  await admin.getByLabel("Saya menyetujui").check();
   await inspect(admin, "sekolah-baru");
-  await admin.getByRole("button", { name: "Daftarkan sekolah" }).click();
+  await admin.getByRole("button", { name: "Buat sekolah" }).click();
   await admin.waitForURL(`${school}/langganan`);
   await admin.goto(`${school}/anggota`);
-  await admin.getByText("Aktifkan paket sekolah untuk membuka dasbor.").waitFor();
-  await admin.getByRole("link", { name: "Buka Langganan" }).click();
+  await admin.getByRole("heading", { name: "Paket sekolah belum aktif" }).waitFor();
+  await admin.getByRole("link", { name: "Buka paket sekolah" }).click();
   await admin.getByRole("button", { name: "Buat tagihan" }).click();
-  await admin.getByRole("button", { name: "Bayar simulasi" }).click();
-  await admin.getByText("Aktif sampai").waitFor();
+  await admin.getByRole("button", { name: "Aktifkan paket simulasi" }).click();
+  await admin.getByText("Paket aktif sampai").waitFor();
   await inspect(admin, "sekolah-langganan");
-  await admin.getByRole("link", { name: "Beranda" }).click();
-  await admin.getByText("dari 20 kursi").waitFor();
+  await admin.getByRole("link", { name: "Buka dashboard sekolah" }).click();
+  await admin.getByRole("heading", { name: "Profil sekolah" }).waitFor();
   await inspect(admin, "sekolah-beranda");
 
-  await admin.getByRole("link", { name: "Undang staf" }).click();
-  await admin.waitForFunction(() => document.activeElement?.getAttribute("name") === "email");
-  await admin.getByLabel("Email staf").fill("guru@example.test");
+  // The menu search opens with a shortcut and works without a mouse.
+  await admin.keyboard.press("Control+k");
+  await admin.getByRole("combobox").fill("undang email");
+  await inspect(admin, "sekolah-cari");
+  await admin.keyboard.press("Enter");
+  await admin.waitForURL(`${school}/undangan`);
+  await admin.getByLabel("Email penerima").fill("guru@example.test");
   await admin.getByRole("button", { name: "Buat undangan" }).click();
-  await admin.getByRole("dialog").getByText("Email terkirim ke guru@example.test.").waitFor();
+  await admin.getByRole("heading", { name: "Tautan untuk guru@example.test" }).waitFor();
+  await admin.getByText("Email dikirim.").waitFor();
   await inspect(admin, "sekolah-undangan-siap");
-  await admin.getByRole("button", { name: "Tutup" }).click();
+  await admin.getByRole("button", { name: "Selesai" }).click();
 
   const teacher = await open(viewports.mobile);
   await teacher.goto(stack.mailLink("guru@example.test"));
   await teacher.waitForURL("**/masuk?lanjut=*");
-  await teacher.getByRole("link", { name: "Buat akun" }).click();
-  await register(teacher, "Guru Uji", "guru@example.test");
-  await teacher.getByRole("heading", { name: "Gabung dengan SD Uji Merdeka" }).waitFor();
+  await teacher.getByRole("link", { name: "Daftar", exact: true }).click();
+  await register(teacher, "Guru Uji", "guru@example.test", "Nama");
+  await teacher.getByText("SD Uji Merdeka mengundang guru@example.test").waitFor();
   await inspect(teacher, "guru-gabung");
-  await teacher.getByLabel("Saya setuju").check();
-  await teacher.getByRole("button", { name: "Setuju dan gabung" }).click();
+  await teacher.getByLabel("Saya menyetujui").check();
+  await teacher.getByRole("button", { name: "Gabung sekolah" }).click();
   await teacher.waitForURL(`${guru}/beranda`);
   await teacher.goto(`${guru}/langganan`);
-  await teacher.getByText("Akses Guru ditanggung SD Uji Merdeka.").waitFor();
+  await teacher.getByText("Akses Guru dari SD Uji Merdeka.").waitFor();
   await inspect(teacher, "guru-langganan-ponsel");
 
   await admin.reload();
+  await admin.getByLabel("Semua").check();
   await admin.getByRole("cell", { name: "Diterima" }).waitFor();
+  await inspect(admin, "sekolah-undangan");
+  await admin.getByRole("link", { name: "Anggota & Peran" }).click();
+  await admin.getByRole("button", { name: "Keluarkan Guru Uji" }).waitFor();
   await inspect(admin, "sekolah-anggota");
   await admin.setViewportSize(viewports.mobile);
   await inspect(admin, "sekolah-anggota-ponsel");
 
   // A teacher has no dashboard here, even through a direct address.
   await teacher.goto(`${school}/masuk?lanjut=/anggota`);
-  await teacher.getByLabel("Email").fill("guru@example.test");
+  await teacher.getByLabel("Email", { exact: true }).fill("guru@example.test");
   await teacher.getByLabel("Kata sandi", { exact: true }).fill(password);
   await teacher.getByRole("button", { name: "Masuk", exact: true }).click();
   await teacher.getByRole("link", { name: "Buka ImajiLearn Guru" }).waitFor();
@@ -110,16 +119,16 @@ test("a school pays, invites a teacher, and the teacher joins from another devic
 test("an invitation for another email offers an account switch", async () => {
   const admin = await open();
   await admin.goto(`${school}/masuk`);
-  await admin.getByLabel("Email").fill("kepala@example.test");
+  await admin.getByLabel("Email", { exact: true }).fill("kepala@example.test");
   await admin.getByLabel("Kata sandi", { exact: true }).fill(password);
   await admin.getByRole("button", { name: "Masuk", exact: true }).click();
   await admin.waitForURL("**/beranda");
-  await admin.goto(`${school}/anggota?undang=1`);
-  await admin.getByLabel("Email staf").fill("operator@example.test");
+  await admin.goto(`${school}/undangan`);
+  await admin.getByLabel("Email penerima").fill("operator@example.test");
   await admin.getByLabel("Peran").selectOption("OPERATOR");
   await admin.getByLabel("Kirim undangan lewat email").uncheck();
   await admin.getByRole("button", { name: "Buat undangan" }).click();
-  const link = await admin.getByLabel("Tautan undangan").inputValue();
+  const link = await admin.locator("code").innerText();
   assert.ok(link.startsWith(`${school}/gabung#`));
   await admin.goto(link);
   await admin.getByText("Undangan ini untuk o***@example.test").waitFor();

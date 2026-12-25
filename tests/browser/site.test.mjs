@@ -5,8 +5,8 @@ import { launch, viewports } from "./browser.mjs";
 
 const base = process.env.SITE_URL ?? "http://localhost:3100";
 const targets = {
-  "Untuk Guru": process.env.GURU_URL ?? "http://localhost:3101",
-  "Untuk Sekolah": process.env.SCHOOL_URL ?? "http://localhost:3102",
+  "ImajiLearn Guru": process.env.GURU_URL ?? "http://localhost:3101",
+  "ImajiLearn Sekolah": process.env.SCHOOL_URL ?? "http://localhost:3102",
 };
 let browser;
 

@@ -1,10 +1,13 @@
-import { Suspense } from "react";
+import type { Metadata } from "next";
+import { Page } from "../shell";
 import { Members } from "./members";
+
+export const metadata: Metadata = { title: "Anggota dan peran" };
 
 export default function MembersPage() {
   return (
-    <Suspense>
+    <Page title="Anggota dan peran">
       <Members />
-    </Suspense>
+    </Page>
   );
 }

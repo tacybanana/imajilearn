@@ -2,12 +2,16 @@
 export function Brand() {
   return (
     <span className="brand">
-      <img src="/brand/imajilearn-school-mark.svg" alt="" width={32} height={32} />
+      <DarkMark size={32} />
       <span>
         ImajiLearn <strong>Sekolah</strong>
       </span>
     </span>
   );
+}
+
+export function DarkMark({ size }: { size: number }) {
+  return <img src="/brand/imajilearn-school-mark.svg" alt="" width={size} height={size} />;
 }
 
 export function LightMark({ size }: { size: number }) {

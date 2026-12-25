@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/nunito-sans/wght.css";
 import "@imajilearn/ui/base.css";
 import "./guru.css";
+import "./icon-motion.css";
+import { Providers } from "./providers";
 
 export const metadata: Metadata = {
   title: { default: "ImajiLearn Guru", template: "%s | ImajiLearn Guru" },
@@ -14,7 +16,9 @@ export const viewport: Viewport = { themeColor: "#fdfaf3" };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id">
-      <body>{children}</body>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

@@ -23,9 +23,10 @@ test("landing fits every viewport and its media tabs work with the keyboard", as
     const page = await open(viewport);
     await page.goto(guru);
     await inspect(page, `guru-landing-${name}`);
-    await page.getByRole("tab", { name: "Visual interaktif" }).focus();
+    assert.doesNotMatch(await page.locator("body").innerText(), /\blanding\.\w+/, "a text key without a translation");
+    await page.getByRole("tab", { name: "Visual interaktif" }).click();
     await page.keyboard.press("ArrowRight");
-    assert.equal(await page.getByRole("tab", { name: "Bacaan" }).getAttribute("aria-selected"), "true");
+    assert.equal(await page.getByRole("tab", { name: "LKPD dan ujian" }).getAttribute("aria-selected"), "true");
     await page.getByRole("tab", { name: "Visual interaktif" }).click();
     await inspect(page, `guru-media-${name}`);
     await page.context().close();
@@ -37,31 +38,33 @@ test("a protected page survives sign-up and email verification in a new tab", as
   await page.goto(`${guru}/akun#bagian`);
   await page.waitForURL("**/masuk?lanjut=*");
   await inspect(page, "guru-masuk");
-  await page.getByRole("link", { name: "Buat akun" }).click();
-  await page.getByLabel("Nama lengkap").fill("Bu Sari Uji");
+  await page.getByRole("link", { name: "Daftar", exact: true }).click();
+  await page.getByLabel("Nama").fill("Bu Sari Uji");
   await page.getByLabel("Email").fill("sari@example.test");
   await page.getByLabel("Kata sandi", { exact: true }).fill("kata-sandi-uji");
   await page.getByRole("button", { name: "Buat akun" }).click();
-  await page.getByRole("heading", { name: "Cek email untuk verifikasi" }).waitFor();
+  await page.getByRole("heading", { name: "Verifikasi email" }).waitFor();
   await inspect(page, "guru-cek-email");
 
   const old = stack.mailLink("sari@example.test");
-  await page.getByRole("button", { name: "Kirim ulang tautan" }).click();
-  await page.getByText("Tautan baru terkirim").waitFor();
+  await page.getByRole("button", { name: "Kirim ulang email" }).click();
+  await page.getByText("Email verifikasi dikirim.").waitFor();
 
   const tab = await page.context().newPage();
   await tab.goto(old);
-  await tab.getByRole("button", { name: "Verifikasi email" }).click();
-  await tab.getByRole("heading", { name: "Tautan tidak berlaku" }).waitFor();
+  await tab.getByRole("button", { name: "Konfirmasi email" }).click();
+  await tab.getByText("Tautan sudah dipakai atau kedaluwarsa.").waitFor();
   await tab.goto(stack.mailLink("sari@example.test"));
-  await tab.getByRole("button", { name: "Verifikasi email" }).click();
+  await tab.getByRole("button", { name: "Konfirmasi email" }).click();
   await tab.waitForURL(`${guru}/akun#bagian`);
-  await tab.getByRole("heading", { name: "Profil" }).waitFor();
+  await tab.getByRole("heading", { name: "Pengaturan akun" }).waitFor();
   await inspect(tab, "guru-akun");
 
-  await tab.getByLabel("Nama lengkap").fill("Sari Dewi");
-  await tab.getByRole("button", { name: "Simpan profil" }).click();
-  await tab.getByText("Profil tersimpan.").waitFor();
+  await tab.getByLabel("Nama").fill("Sari Dewi");
+  await tab.getByRole("button", { name: "Simpan perubahan" }).click();
+  await tab.getByText("Profil disimpan.").waitFor();
+  await tab.locator("summary").click();
+  await inspect(tab, "guru-menu-akun");
   await tab.getByRole("button", { name: "Keluar" }).click();
   await tab.waitForURL("**/masuk");
   await tab.goto(`${guru}/beranda`);
@@ -69,7 +72,7 @@ test("a protected page survives sign-up and email verification in a new tab", as
   await page.context().close();
 });
 
-test("phone: wrong password, reset link and drawer navigation", async () => {
+test("phone: wrong password, reset link and menu", async () => {
   const page = await open(viewports.mobile);
   await page.goto(`${guru}/masuk`);
   await page.getByLabel("Email").fill("sari@example.test");
@@ -84,13 +87,14 @@ test("phone: wrong password, reset link and drawer navigation", async () => {
   await page.goto(stack.mailLink("sari@example.test"));
   await page.getByLabel("Kata sandi baru").fill("kata-sandi-baru");
   await page.getByRole("button", { name: "Simpan dan masuk" }).click();
-  await page.getByRole("heading", { name: "Halo, Sari Dewi" }).waitFor();
-  await page.getByRole("button", { name: "Buka menu" }).click();
+  await page.getByRole("heading", { name: "Sari Dewi" }).waitFor();
+  await page.getByRole("button", { name: "Perluas menu" }).click();
   await page.waitForTimeout(300);
   await inspect(page, "guru-menu-ponsel");
-  await page.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Akun", exact: true }).click();
-  await page.getByRole("heading", { name: "Profil" }).waitFor();
-  await page.getByRole("dialog", { name: "Menu" }).waitFor({ state: "hidden" });
+  await page.getByRole("button", { name: "Tutup menu" }).click({ position: { x: 370, y: 600 } });
+  await page.locator("summary").click();
+  await page.getByRole("link", { name: "Profil" }).click();
+  await page.getByRole("heading", { name: "Pengaturan akun" }).waitFor();
   await inspect(page, "guru-akun-ponsel");
   await page.context().close();
 });

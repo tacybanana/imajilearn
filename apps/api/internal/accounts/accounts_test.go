@@ -147,9 +147,9 @@ func TestSessionLifecycle(t *testing.T) {
 	t.Parallel()
 	app := apitest.New(t)
 	c := app.SignUp("Sari", "a@example.test")
-	c.Do("PATCH", "/me", body{"name": "Sari Dewi", "timezone": "Asia/Makassar"}).OK()
-	c.Get("/me").OK().Is("name", "Sari Dewi").Is("timezone", "Asia/Makassar")
-	c.Do("PATCH", "/me", body{"name": "Sari", "timezone": "Europe/Paris"}).Fails(422, "VALIDATION_FAILED")
+	c.Do("PATCH", "/me", body{"name": "Sari Dewi", "timezone": "Asia/Makassar", "school": " SDN Contoh ", "grade": 5}).OK()
+	c.Get("/me").OK().Is("name", "Sari Dewi").Is("timezone", "Asia/Makassar").Is("school", "SDN Contoh").Is("grade", 5)
+	c.Do("PATCH", "/me", body{"name": "Sari", "timezone": "Europe/Paris", "school": "", "grade": 0}).Fails(422, "VALIDATION_FAILED")
 	c.Post("/me/password", body{"currentPassword": "salah", "newPassword": "kata-sandi-baru"}).Fails(422, "VALIDATION_FAILED")
 
 	other := app.Guru()
