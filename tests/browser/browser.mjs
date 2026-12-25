@@ -1,7 +1,7 @@
 // Shared Playwright launch. PLAYWRIGHT_CHROMIUM can point at an already installed browser.
 import { chromium } from "@playwright/test";
 
-export const launch = () => chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM || undefined });
+export const launch = (args = []) => chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM || undefined, args });
 
 export const viewports = {
   laptop: { width: 1366, height: 768 },

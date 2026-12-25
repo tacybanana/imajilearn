@@ -1039,6 +1039,17 @@ a.card svg,
   margin: 18mm 16mm;
 }
 
+.camera {
+  width: 100%;
+  max-width: 360px;
+}
+
+.qr {
+  display: block;
+  width: 224px;
+  max-width: 100%;
+}
+
 @media print {
   body {
     color: #000;

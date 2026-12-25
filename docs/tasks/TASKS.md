@@ -11,7 +11,7 @@ Status: Planned, In progress, In review (PR terbuka), Blocked, Done (sudah masuk
 | T-04 | Langganan, sekolah, undangan | In review | [PR 4](https://github.com/tacybanana/imajilearn/pull/4) | 10 uji integrasi baru, 3 uji browser, [tangkapan layar](../evidence/T-04/landing.png) |
 | T-04b | Samakan tampilan dengan produk lama (REQ-UI-01) | In review | [PR 5](https://github.com/tacybanana/imajilearn/pull/5) | Perbandingan [Guru](../evidence/T-04b/akun.png) dan [Sekolah](../evidence/T-04b/sekolah.png), 10 uji browser |
 | T-04c | Landing Sekolah dengan tampilan lama | In review | [PR 6](https://github.com/tacybanana/imajilearn/pull/6) | [Tangkapan layar](../evidence/T-04c/gelap.png), 6 uji browser |
-| T-05 | Kelas resmi, jadwal, presensi, ekspor | Planned | - | - |
+| T-05 | Kelas resmi, jadwal, presensi, ekspor | In review | [PR 7](https://github.com/tacybanana/imajilearn/pull/7) | [Tangkapan layar](../evidence/T-05/siswa.png), uji Go, 8 uji browser |
 | T-06 | Kelas pribadi dan portal siswa | Planned | - | - |
 | T-07 | Studio dan AI | Planned | - | - |
 | T-08 | Supervisi, laporan, pustaka | Planned | - | - |

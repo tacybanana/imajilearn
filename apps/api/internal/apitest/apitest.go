@@ -15,6 +15,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -242,8 +243,14 @@ func (a *App) SignUp(name, email string) *Client {
 	return c
 }
 
+// SchoolBody uses the current semester, because lessons only run inside the school's active one.
 func SchoolBody(name, npsn string) map[string]any {
-	return map[string]any{"name": name, "npsn": npsn, "timezone": "Asia/Jakarta", "academicYear": 2026, "semester": 1, "consentVersion": "2.0"}
+	now := time.Now().In(time.FixedZone("WIB", 7*3600))
+	year, semester := now.Year(), 1
+	if now.Month() < time.July {
+		year, semester = year-1, 2
+	}
+	return map[string]any{"name": name, "npsn": npsn, "timezone": "Asia/Jakarta", "academicYear": year, "semester": semester, "consentVersion": "2.0"}
 }
 
 // PaidSchool signs up an admin whose school has an active simulated plan.

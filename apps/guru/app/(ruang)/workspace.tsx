@@ -1,14 +1,17 @@
 "use client";
 
 import { signOut, useAccount, useAction, useI18n } from "@imajilearn/ui";
-import { CreditCardIcon, HouseIcon, LogOutIcon, MenuIcon, UserRoundIcon } from "lucide-react";
+import { CalendarDaysIcon, CreditCardIcon, HouseIcon, LogOutIcon, MenuIcon, UserRoundIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { BrandLink, LanguageSwitcher } from "../brand";
 import { useSidebar } from "./sidebar";
 
-const links = [{ href: "/beranda", label: "nav.home", Icon: HouseIcon }];
+const links = [
+  { href: "/beranda", label: "nav.home", Icon: HouseIcon },
+  { href: "/jadwal", label: "nav.schedule", Icon: CalendarDaysIcon },
+];
 
 export function Workspace({ children }: { children: ReactNode }) {
   const { t } = useI18n();

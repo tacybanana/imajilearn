@@ -1,5 +1,238 @@
 components:
   schemas:
+    AssessmentBody:
+      additionalProperties: false
+      properties:
+        day:
+          format: date
+          type: string
+        scores:
+          items:
+            $ref: "#/components/schemas/OfficialScore"
+          maxItems: 999
+          minItems: 1
+          type: array
+        title:
+          maxLength: 100
+          minLength: 1
+          type: string
+      required:
+        - day
+        - title
+        - scores
+      type: object
+    AssessmentList:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/OfficialAssessment"
+          type: array
+      required:
+        - items
+      type: object
+    AssessmentUpdateInputBody:
+      additionalProperties: false
+      properties:
+        day:
+          format: date
+          type: string
+        scores:
+          items:
+            $ref: "#/components/schemas/OfficialScore"
+          maxItems: 999
+          minItems: 1
+          type: array
+        title:
+          maxLength: 100
+          minLength: 1
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - version
+        - day
+        - title
+        - scores
+      type: object
+    AttendanceCard:
+      additionalProperties: false
+      properties:
+        card:
+          description: Isi QR kartu untuk dipindai guru
+          type: string
+        name:
+          type: string
+        pass:
+          description: Kode pribadi yang diketik siswa pada QR sesi
+          type: string
+        rollNumber:
+          format: int64
+          type: integer
+        studentId:
+          format: uuid
+          type: string
+      required:
+        - studentId
+        - name
+        - rollNumber
+        - card
+        - pass
+      type: object
+    AttendanceChange:
+      additionalProperties: false
+      properties:
+        previous:
+          description: Status yang dilihat guru sebelum mengubah
+          enum:
+            - ""
+            - H
+            - S
+            - I
+            - A
+          type: string
+        status:
+          description: Kosong untuk menghapus status
+          enum:
+            - ""
+            - H
+            - S
+            - I
+            - A
+          type: string
+        studentId:
+          format: uuid
+          type: string
+      required:
+        - studentId
+        - previous
+        - status
+      type: object
+    AttendanceDay:
+      additionalProperties: false
+      properties:
+        class:
+          $ref: "#/components/schemas/OfficialClass"
+        day:
+          format: date
+          type: string
+        live:
+          $ref: "#/components/schemas/LiveLesson"
+          description: Pelajaran yang sedang berlangsung
+        marks:
+          items:
+            $ref: "#/components/schemas/AttendanceMark"
+          type: array
+        roster:
+          items:
+            $ref: "#/components/schemas/OfficialStudent"
+          type: array
+        timezone:
+          type: string
+        today:
+          format: date
+          type: string
+      required:
+        - class
+        - timezone
+        - day
+        - today
+        - roster
+        - marks
+      type: object
+    AttendanceInputBody:
+      additionalProperties: false
+      properties:
+        entries:
+          description: Hanya siswa yang berubah
+          items:
+            $ref: "#/components/schemas/AttendanceChange"
+          maxItems: 999
+          minItems: 1
+          type: array
+      required:
+        - entries
+      type: object
+    AttendanceMark:
+      additionalProperties: false
+      properties:
+        recordedAt:
+          format: date-time
+          type: string
+        recordedBy:
+          type: string
+        source:
+          enum:
+            - manual
+            - card
+            - qr
+          type: string
+        status:
+          enum:
+            - H
+            - S
+            - I
+            - A
+          type: string
+        studentId:
+          format: uuid
+          type: string
+      required:
+        - studentId
+        - status
+        - source
+        - recordedBy
+        - recordedAt
+      type: object
+    AttendanceSession:
+      additionalProperties: false
+      properties:
+        expiresAt:
+          format: date-time
+          type: string
+        token:
+          type: string
+      required:
+        - token
+        - expiresAt
+      type: object
+    CardSheet:
+      additionalProperties: false
+      properties:
+        cards:
+          items:
+            $ref: "#/components/schemas/AttendanceCard"
+          type: array
+        className:
+          type: string
+      required:
+        - className
+        - cards
+      type: object
+    CardsInputBody:
+      additionalProperties: false
+      properties:
+        replaceStudentId:
+          description: Ganti kartu satu siswa. Kartu lamanya berhenti berlaku
+          type: string
+      type: object
+    ClaimAttendanceInputBody:
+      additionalProperties: false
+      properties:
+        pass:
+          description: Kode pribadi pada kartu siswa
+          maxLength: 100
+          minLength: 8
+          type: string
+        session:
+          maxLength: 100
+          minLength: 20
+          type: string
+      required:
+        - session
+        - pass
+      type: object
     ClaimInputBody:
       additionalProperties: false
       properties:
@@ -12,6 +245,47 @@ components:
       required:
         - token
         - consentVersion
+      type: object
+    Claimed:
+      additionalProperties: false
+      properties:
+        status:
+          enum:
+            - present
+            - already_present
+            - manual_kept
+          type: string
+      required:
+        - status
+      type: object
+    ClassCreateInputBody:
+      additionalProperties: false
+      properties:
+        homeroomId:
+          description: Keanggotaan guru kelas
+          type: string
+        name:
+          maxLength: 60
+          minLength: 1
+          type: string
+      required:
+        - name
+      type: object
+    ClassUpdateInputBody:
+      additionalProperties: false
+      properties:
+        homeroomId:
+          type: string
+        name:
+          maxLength: 60
+          minLength: 1
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - name
+        - version
       type: object
     ConfirmInputBody:
       additionalProperties: false
@@ -71,6 +345,35 @@ components:
         - timezone
         - academicYear
         - semester
+      type: object
+    DraftInputBody:
+      additionalProperties: false
+      properties:
+        daysOff:
+          items:
+            format: date
+            type: string
+          maxItems: 190
+          type: array
+        lessons:
+          items:
+            $ref: "#/components/schemas/LessonInput"
+          maxItems: 2000
+          type: array
+        timezone:
+          description: Mengubah zona waktu sekolah. Kosong bila tetap
+          enum:
+            - Asia/Jakarta
+            - Asia/Makassar
+            - Asia/Jayapura
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - version
+        - daysOff
+        - lessons
       type: object
     Error:
       additionalProperties: false
@@ -233,6 +536,162 @@ components:
         - periodDays
         - createdAt
       type: object
+    JournalBody:
+      additionalProperties: false
+      properties:
+        day:
+          format: date
+          type: string
+        note:
+          maxLength: 1000
+          minLength: 1
+          type: string
+        title:
+          maxLength: 100
+          minLength: 1
+          type: string
+      required:
+        - day
+        - title
+        - note
+      type: object
+    JournalList:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/OfficialJournal"
+          type: array
+      required:
+        - items
+      type: object
+    JournalUpdateInputBody:
+      additionalProperties: false
+      properties:
+        day:
+          format: date
+          type: string
+        note:
+          maxLength: 1000
+          minLength: 1
+          type: string
+        title:
+          maxLength: 100
+          minLength: 1
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - version
+        - day
+        - title
+        - note
+      type: object
+    Lesson:
+      additionalProperties: false
+      properties:
+        classId:
+          format: uuid
+          type: string
+        className:
+          type: string
+        end:
+          format: int64
+          type: integer
+        room:
+          type: string
+        start:
+          description: Menit sejak pukul 00.00
+          format: int64
+          type: integer
+        subject:
+          type: string
+        teacherId:
+          format: uuid
+          type: string
+        teacherName:
+          type: string
+        valid:
+          description: Salah bila gurunya sudah tidak aktif
+          type: boolean
+        weekday:
+          description: 0 untuk Minggu
+          format: int64
+          maximum: 6
+          minimum: 0
+          type: integer
+      required:
+        - classId
+        - className
+        - teacherId
+        - teacherName
+        - weekday
+        - start
+        - end
+        - subject
+        - room
+        - valid
+      type: object
+    LessonInput:
+      additionalProperties: false
+      properties:
+        classId:
+          format: uuid
+          type: string
+        end:
+          format: int64
+          maximum: 1439
+          minimum: 1
+          type: integer
+        room:
+          maxLength: 60
+          type: string
+        start:
+          format: int64
+          maximum: 1438
+          minimum: 0
+          type: integer
+        subject:
+          maxLength: 100
+          minLength: 1
+          type: string
+        teacherId:
+          format: uuid
+          type: string
+        weekday:
+          format: int64
+          maximum: 6
+          minimum: 0
+          type: integer
+      required:
+        - classId
+        - teacherId
+        - weekday
+        - start
+        - end
+        - subject
+      type: object
+    LiveLesson:
+      additionalProperties: false
+      properties:
+        end:
+          format: int64
+          type: integer
+        endsAt:
+          format: date-time
+          type: string
+        start:
+          format: int64
+          type: integer
+        subject:
+          type: string
+      required:
+        - subject
+        - start
+        - end
+        - endsAt
+      type: object
     LoginInputBody:
       additionalProperties: false
       properties:
@@ -340,6 +799,213 @@ components:
       required:
         - status
       type: object
+    NewStudent:
+      additionalProperties: false
+      properties:
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        rollNumber:
+          format: int64
+          maximum: 999
+          minimum: 1
+          type: integer
+      required:
+        - name
+        - rollNumber
+      type: object
+    OfficialAssessment:
+      additionalProperties: false
+      properties:
+        day:
+          format: date
+          type: string
+        id:
+          format: uuid
+          type: string
+        recordedBy:
+          type: string
+        scores:
+          items:
+            $ref: "#/components/schemas/OfficialScore"
+          type: array
+        title:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - id
+        - day
+        - title
+        - version
+        - recordedBy
+        - updatedAt
+        - scores
+      type: object
+    OfficialClass:
+      additionalProperties: false
+      properties:
+        academicYear:
+          format: int64
+          type: integer
+        access:
+          description: Guru yang hanya punya jadwal mendapat akses presensi
+          enum:
+            - full
+            - attendance
+          type: string
+        homeroomId:
+          format: uuid
+          type: string
+        homeroomName:
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        students:
+          description: Siswa aktif
+          format: int64
+          type: integer
+        version:
+          format: int64
+          type: integer
+      required:
+        - id
+        - name
+        - academicYear
+        - version
+        - students
+        - access
+      type: object
+    OfficialClassDetail:
+      additionalProperties: false
+      properties:
+        academicYear:
+          format: int64
+          type: integer
+        access:
+          description: Guru yang hanya punya jadwal mendapat akses presensi
+          enum:
+            - full
+            - attendance
+          type: string
+        attendanceDays:
+          description: Tanggal yang sudah punya presensi, terbaru dulu. Kosong untuk akses presensi saja
+          items:
+            type: string
+          type: array
+        homeroomId:
+          format: uuid
+          type: string
+        homeroomName:
+          type: string
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        roster:
+          items:
+            $ref: "#/components/schemas/OfficialStudent"
+          type: array
+        students:
+          description: Siswa aktif
+          format: int64
+          type: integer
+        version:
+          format: int64
+          type: integer
+      required:
+        - roster
+        - attendanceDays
+        - id
+        - name
+        - academicYear
+        - version
+        - students
+        - access
+      type: object
+    OfficialClassList:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/OfficialClass"
+          type: array
+      required:
+        - items
+      type: object
+    OfficialJournal:
+      additionalProperties: false
+      properties:
+        day:
+          format: date
+          type: string
+        id:
+          format: uuid
+          type: string
+        note:
+          type: string
+        recordedBy:
+          type: string
+        title:
+          type: string
+        updatedAt:
+          format: date-time
+          type: string
+        version:
+          format: int64
+          type: integer
+      required:
+        - id
+        - day
+        - title
+        - note
+        - version
+        - recordedBy
+        - updatedAt
+      type: object
+    OfficialScore:
+      additionalProperties: false
+      properties:
+        studentId:
+          format: uuid
+          type: string
+        value:
+          format: double
+          maximum: 100
+          minimum: 0
+          type: number
+      required:
+        - studentId
+        - value
+      type: object
+    OfficialStudent:
+      additionalProperties: false
+      properties:
+        active:
+          type: boolean
+        id:
+          format: uuid
+          type: string
+        name:
+          type: string
+        rollNumber:
+          format: int64
+          type: integer
+      required:
+        - id
+        - name
+        - rollNumber
+        - active
+      type: object
     PasswordInputBody:
       additionalProperties: false
       properties:
@@ -432,6 +1098,15 @@ components:
       required:
         - token
       type: object
+    PublishInputBody:
+      additionalProperties: false
+      properties:
+        version:
+          format: int64
+          type: integer
+      required:
+        - version
+      type: object
     RegisterInputBody:
       additionalProperties: false
       properties:
@@ -493,6 +1168,31 @@ components:
       required:
         - role
         - version
+      type: object
+    ScanInputBody:
+      additionalProperties: false
+      properties:
+        card:
+          maxLength: 100
+          minLength: 8
+          type: string
+      required:
+        - card
+      type: object
+    ScanResult:
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+        status:
+          enum:
+            - present
+            - already_present
+            - manual_kept
+          type: string
+      required:
+        - name
+        - status
       type: object
     School:
       additionalProperties: false
@@ -644,6 +1344,153 @@ components:
       required:
         - returnTo
       type: object
+    StudentUpdateInputBody:
+      additionalProperties: false
+      properties:
+        active:
+          type: boolean
+        name:
+          maxLength: 80
+          minLength: 1
+          type: string
+        rollNumber:
+          format: int64
+          maximum: 999
+          minimum: 1
+          type: integer
+      required:
+        - name
+        - rollNumber
+        - active
+      type: object
+    StudentsCreateInputBody:
+      additionalProperties: false
+      properties:
+        students:
+          items:
+            $ref: "#/components/schemas/NewStudent"
+          maxItems: 200
+          minItems: 1
+          type: array
+      required:
+        - students
+      type: object
+    Timetable:
+      additionalProperties: false
+      properties:
+        academicYear:
+          format: int64
+          type: integer
+        daysOff:
+          items:
+            type: string
+          type: array
+        lessons:
+          items:
+            $ref: "#/components/schemas/Lesson"
+          type: array
+        publishedAt:
+          format: date-time
+          type: string
+        publishedVersion:
+          description: Nol bila belum pernah terbit
+          format: int64
+          type: integer
+        semester:
+          format: int64
+          type: integer
+        timezone:
+          type: string
+        today:
+          format: date
+          type: string
+      required:
+        - academicYear
+        - semester
+        - timezone
+        - today
+        - publishedVersion
+        - daysOff
+        - lessons
+      type: object
+    TimetableConflict:
+      additionalProperties: false
+      properties:
+        kind:
+          enum:
+            - class
+            - teacher
+            - room
+          type: string
+        message:
+          type: string
+        name:
+          type: string
+        start:
+          format: int64
+          type: integer
+        weekday:
+          format: int64
+          type: integer
+      required:
+        - weekday
+        - start
+        - kind
+        - name
+        - message
+      type: object
+    TimetableDraft:
+      additionalProperties: false
+      properties:
+        academicYear:
+          format: int64
+          type: integer
+        changed:
+          description: Draf berbeda dari jadwal terbit
+          type: boolean
+        conflicts:
+          items:
+            $ref: "#/components/schemas/TimetableConflict"
+          type: array
+        daysOff:
+          items:
+            type: string
+          type: array
+        lessons:
+          items:
+            $ref: "#/components/schemas/Lesson"
+          type: array
+        publishedAt:
+          format: date-time
+          type: string
+        publishedVersion:
+          description: Nol bila belum pernah terbit
+          format: int64
+          type: integer
+        semester:
+          format: int64
+          type: integer
+        timezone:
+          type: string
+        today:
+          format: date
+          type: string
+        version:
+          description: Nol sebelum draf pertama disimpan
+          format: int64
+          type: integer
+      required:
+        - version
+        - conflicts
+        - changed
+        - academicYear
+        - semester
+        - timezone
+        - today
+        - publishedVersion
+        - daysOff
+        - lessons
+      type: object
     UpdateInputBody:
       additionalProperties: false
       properties:
@@ -746,6 +1593,29 @@ info:
   version: 1.0.0
 openapi: 3.1.0
 paths:
+  /api/v1/attendance/claims:
+    post:
+      operationId: claimAttendance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimAttendanceInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Claimed"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Siswa mencatat Hadir lewat QR sesi
   /api/v1/auth/google/callback:
     get:
       operationId: googleCallback
@@ -1426,6 +2296,548 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Ubah profil sekolah
+  /api/v1/school/archive:
+    get:
+      operationId: downloadArchive
+      parameters:
+        - explode: false
+          in: query
+          name: format
+          schema:
+            default: xlsx
+            enum:
+              - json
+              - xlsx
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                contentEncoding: base64
+                type: string
+          description: OK
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Content-Type:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Unduh arsip kelas resmi, juga selama masa unduh
+  /api/v1/school/classes:
+    get:
+      operationId: listOfficialClasses
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfficialClassList"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Kelas resmi yang boleh dibuka
+    post:
+      operationId: createOfficialClass
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassCreateInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfficialClassDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Buat kelas resmi pada tahun ajaran aktif
+  /api/v1/school/classes/{id}:
+    get:
+      operationId: getOfficialClass
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfficialClassDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Kelas resmi dan daftar siswanya
+    put:
+      operationId: updateOfficialClass
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassUpdateInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfficialClassDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Ubah nama dan guru kelas
+  /api/v1/school/classes/{id}/assessments:
+    get:
+      operationId: listAssessments
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssessmentList"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Nilai kelas resmi
+    post:
+      operationId: createAssessment
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssessmentBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssessmentList"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Catat penilaian kelas resmi
+  /api/v1/school/classes/{id}/assessments/{assessmentId}:
+    put:
+      operationId: updateAssessment
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: assessmentId
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssessmentUpdateInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssessmentList"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Ubah penilaian kelas resmi
+  /api/v1/school/classes/{id}/attendance:
+    get:
+      operationId: getAttendance
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: Kosong untuk hari ini menurut zona sekolah
+          explode: false
+          in: query
+          name: day
+          schema:
+            description: Kosong untuk hari ini menurut zona sekolah
+            format: date
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceDay"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Presensi kelas pada satu tanggal
+  /api/v1/school/classes/{id}/attendance/scans:
+    post:
+      operationId: scanAttendanceCard
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScanInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScanResult"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Catat Hadir dari kartu siswa saat pelajaran berlangsung
+  /api/v1/school/classes/{id}/attendance/session:
+    delete:
+      operationId: closeAttendanceSession
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Tutup QR sesi
+    post:
+      operationId: openAttendanceSession
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceSession"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Buka QR sesi. QR sebelumnya langsung gugur
+  /api/v1/school/classes/{id}/attendance/{day}:
+    put:
+      operationId: saveAttendance
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: day
+          required: true
+          schema:
+            format: date
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttendanceInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceDay"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Isi presensi manual
+  /api/v1/school/classes/{id}/cards:
+    post:
+      operationId: printAttendanceCards
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CardsInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CardSheet"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Siapkan kartu presensi untuk dicetak
+  /api/v1/school/classes/{id}/journals:
+    get:
+      operationId: listJournals
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalList"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Jurnal kelas resmi
+    post:
+      operationId: createJournal
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JournalBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalList"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Tulis jurnal kelas resmi
+  /api/v1/school/classes/{id}/journals/{journalId}:
+    put:
+      operationId: updateJournal
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: journalId
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JournalUpdateInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JournalList"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Ubah jurnal kelas resmi
+  /api/v1/school/classes/{id}/students:
+    post:
+      operationId: addOfficialStudents
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentsCreateInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfficialClassDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Tambah siswa ke kelas resmi
+  /api/v1/school/classes/{id}/students/{studentId}:
+    put:
+      operationId: updateOfficialStudent
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - in: path
+          name: studentId
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentUpdateInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfficialClassDetail"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Ubah data siswa atau nonaktifkan
   /api/v1/school/consent:
     post:
       operationId: consentToSchool
@@ -1651,6 +3063,85 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Buat tagihan paket sekolah
+  /api/v1/school/timetable:
+    get:
+      operationId: getTimetable
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Timetable"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Jadwal terbit. Guru hanya menerima pelajarannya sendiri
+  /api/v1/school/timetable/draft:
+    get:
+      operationId: getTimetableDraft
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimetableDraft"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Draf jadwal semester aktif beserta benturannya
+    put:
+      operationId: saveTimetableDraft
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DraftInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimetableDraft"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Simpan seluruh draf jadwal
+  /api/v1/school/timetable/publication:
+    post:
+      operationId: publishTimetable
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PublishInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimetableDraft"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Terbitkan draf jadwal
   /api/v1/schools:
     post:
       operationId: createSchool

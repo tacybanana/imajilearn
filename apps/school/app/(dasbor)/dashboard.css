@@ -585,3 +585,7 @@
     padding: 0;
   }
 }
+
+.plain-labels .field label {
+  font-weight: 400;
+}

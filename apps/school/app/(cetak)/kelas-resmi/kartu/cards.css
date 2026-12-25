@@ -1,0 +1,44 @@
+.sheet {
+  max-width: 68rem;
+  margin-inline: auto;
+  padding: 1.25rem;
+}
+
+.sheet select {
+  width: auto;
+}
+
+.sheet ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+}
+
+.sheet li {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+}
+
+.sheet .qr {
+  width: 126px;
+}
+
+.sheet code {
+  overflow-wrap: anywhere;
+  font-size: 0.75rem;
+}
+
+@media print {
+  .sheet {
+    padding: 0;
+  }
+
+  .sheet ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .sheet li {
+    break-inside: avoid;
+  }
+}

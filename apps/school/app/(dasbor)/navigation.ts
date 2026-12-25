@@ -1,5 +1,19 @@
 import type { Role } from "@imajilearn/ui/school";
-import { BuildingsIcon, EnvelopeSimpleOpenIcon, FilePlusIcon, GearSixIcon, SquaresFourIcon, UserCircleIcon, UserPlusIcon, UsersIcon, type Icon } from "@phosphor-icons/react";
+import {
+  ActivityIcon,
+  BuildingsIcon,
+  CalendarDotsIcon,
+  EnvelopeSimpleOpenIcon,
+  FilePlusIcon,
+  FolderIcon,
+  GearSixIcon,
+  GraduationCapIcon,
+  SquaresFourIcon,
+  UserCircleIcon,
+  UserPlusIcon,
+  UsersIcon,
+  type Icon,
+} from "@phosphor-icons/react";
 
 export type NavLink = { href: string; label: string; icon: Icon; roles?: Role[]; shortcut?: string; keywords?: string };
 export type NavGroup = { title: string; icon: Icon; links: NavLink[] };
@@ -19,6 +33,16 @@ const groups: NavGroup[] = [
       settings,
       { href: "/akun", label: "Akun Saya", icon: UserCircleIcon, keywords: "kata sandi google profil" },
     ],
+  },
+  {
+    title: "Pemantauan ImajiLearn",
+    icon: ActivityIcon,
+    links: [{ href: "/kelas-resmi", label: "Kelas Resmi", icon: GraduationCapIcon, roles: staff, keywords: "penugasan murid nilai presensi jurnal cadangan" }],
+  },
+  {
+    title: "Administrasi Sekolah",
+    icon: FolderIcon,
+    links: [{ href: "/kalender", label: "Kalender & Jadwal", icon: CalendarDotsIcon, roles: staff, keywords: "libur pelajaran" }],
   },
 ];
 

@@ -3,8 +3,7 @@
 import { ApiError } from "@imajilearn/api-client";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export const asApiError = (error: unknown) =>
-  error instanceof ApiError ? error : new ApiError(0, "UNKNOWN", "Terjadi kendala. Coba lagi.");
+export const asApiError = (error: unknown) => (error instanceof ApiError ? error : new ApiError(0, "UNKNOWN", "Terjadi kendala. Coba lagi."));
 
 type Load<T> = { key: string; data?: T; error?: ApiError };
 
@@ -24,7 +23,13 @@ export function useLoad<T>(key: string | null, load: () => Promise<T>) {
     let live = true;
     latest.current().then(
       (data) => live && setState({ key, data }),
-      (error: unknown) => live && setState((old) => ({ key, data: old?.key === key ? old.data : undefined, error: asApiError(error) })),
+      (caught: unknown) => {
+        if (!live) return;
+        const error = asApiError(caught);
+        // Someone who lost access must not keep reading what is already on screen.
+        const denied = [401, 403, 404].includes(error.status);
+        setState((old) => ({ key, data: old?.key === key && !denied ? old.data : undefined, error }));
+      },
     );
     return () => {
       live = false;

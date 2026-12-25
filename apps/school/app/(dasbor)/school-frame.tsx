@@ -151,7 +151,9 @@ function Gate({ school, reload, children }: Session & { children: ReactNode }) {
       </Page>
     );
   }
-  if (school.plan.phase === "active" || withoutPlan.includes(pathname)) return children;
+  // During the grace period admins can still download the archive there.
+  const archive = school.plan.phase === "grace" && school.role === "ADMIN" && pathname === "/kelas-resmi";
+  if (school.plan.phase === "active" || archive || withoutPlan.includes(pathname)) return children;
   return (
     <Page title="Ringkasan">
       <PlanPrompt school={school} />

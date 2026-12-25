@@ -1,5 +1,6 @@
 export * from "./account";
 export * from "./controls";
+export * from "./download";
 export * from "./format";
 export * from "./hooks";
 export * from "./i18n";

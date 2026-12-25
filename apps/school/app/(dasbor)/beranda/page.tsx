@@ -3,7 +3,7 @@
 import { api, call } from "@imajilearn/api-client";
 import { mediumDate, useLoad } from "@imajilearn/ui";
 import { roleLabel } from "@imajilearn/ui/school";
-import { BuildingsIcon, EnvelopeSimpleOpenIcon, ShieldCheckIcon, UsersIcon } from "@phosphor-icons/react";
+import { BuildingsIcon, EnvelopeSimpleOpenIcon, GraduationCapIcon, ShieldCheckIcon, UsersIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useSchool } from "../school-frame";
 import { Page } from "../shell";
@@ -68,6 +68,9 @@ export default function OverviewPage() {
         </Link>
         <Link className="card" href="/undangan">
           <EnvelopeSimpleOpenIcon size={20} aria-hidden /> Undang guru
+        </Link>
+        <Link className="card" href="/kelas-resmi">
+          <GraduationCapIcon size={20} aria-hidden /> Kelas resmi
         </Link>
         {school.role === "ADMIN" && (
           <Link className="card" href="/langganan">

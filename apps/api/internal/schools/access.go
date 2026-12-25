@@ -91,11 +91,16 @@ func New(cfg config.Config, pool *pgxpool.Pool, sender mail.Sender, api huma.API
 	return &Service{pool: pool, cfg: cfg, mail: sender, api: api, acc: acc, bill: bill}
 }
 
+const memberByAccount, memberByID = `m.account_id = $1`, `m.id = $1`
+
 func findMember(ctx context.Context, q db.Q, a accounts.Account) (Member, error) {
-	m := Member{Account: a}
-	err := q.QueryRow(ctx, `select m.id, m.school_id, m.role, m.consent_version, s.timezone, `+billing.PhaseSQL+`
-		from memberships m join schools s on s.id = m.school_id left join subscriptions sub on sub.school_id = s.id
-		where m.account_id = $1 and m.ended_at is null`, a.ID).Scan(&m.ID, &m.SchoolID, &m.Role, &m.consent, &m.Timezone, &m.Phase)
+	return loadMember(ctx, q, memberByAccount, a.ID)
+}
+
+func loadMember(ctx context.Context, q db.Q, by, id string) (m Member, err error) {
+	err = q.QueryRow(ctx, `select a.id, a.email, a.name, a.timezone, m.id, m.school_id, m.role, m.consent_version, s.timezone, `+billing.PhaseSQL+`
+		from memberships m join accounts a on a.id = m.account_id join schools s on s.id = m.school_id left join subscriptions sub on sub.school_id = s.id
+		where `+by+` and m.ended_at is null`, id).Scan(&m.Account.ID, &m.Account.Email, &m.Account.Name, &m.Account.Timezone, &m.ID, &m.SchoolID, &m.Role, &m.consent, &m.Timezone, &m.Phase)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return m, errNoSchool
 	}
@@ -130,6 +135,21 @@ func (s *Service) Op(id, method, path, summary string, rule Rule) huma.Operation
 	return httpx.Op(id, method, path, summary, s.acc.Require, s.Guard(rule))
 }
 
+// Acting loads a member who is not the caller, such as the teacher behind an attendance session, and applies the rule.
+func Acting(ctx context.Context, q db.Q, membershipID string, rule Rule) (Member, error) {
+	m, err := loadMember(ctx, q, memberByID, membershipID)
+	if err != nil {
+		return m, err
+	}
+	return m, rule.check(m)
+}
+
+// LockShared lets many readers and scanners run together while blocking changes to members, plan and timetable.
+func LockShared(ctx context.Context, tx pgx.Tx, schoolID string) error {
+	_, err := tx.Exec(ctx, `select 1 from schools where id = $1 for share`, schoolID)
+	return err
+}
+
 func lockSchool(ctx context.Context, tx pgx.Tx, schoolID string) error {
 	_, err := tx.Exec(ctx, `select 1 from schools where id = $1 for no key update`, schoolID)
 	return err
@@ -138,8 +158,17 @@ func lockSchool(ctx context.Context, tx pgx.Tx, schoolID string) error {
 // Change runs a mutation with the school locked. The rule is checked again inside the lock,
 // because a request that finished meanwhile may have changed the caller's role or ended the membership.
 func (s *Service) Change(ctx context.Context, rule Rule, fn func(pgx.Tx, Member) error) error {
+	return s.locked(ctx, lockSchool, rule, fn)
+}
+
+// Share is Change for work that may run in parallel within one school.
+func (s *Service) Share(ctx context.Context, rule Rule, fn func(pgx.Tx, Member) error) error {
+	return s.locked(ctx, LockShared, rule, fn)
+}
+
+func (s *Service) locked(ctx context.Context, lock func(context.Context, pgx.Tx, string) error, rule Rule, fn func(pgx.Tx, Member) error) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		if err := lockSchool(ctx, tx, From(ctx).SchoolID); err != nil {
+		if err := lock(ctx, tx, From(ctx).SchoolID); err != nil {
 			return err
 		}
 		m, err := findMember(ctx, tx, accounts.From(ctx))

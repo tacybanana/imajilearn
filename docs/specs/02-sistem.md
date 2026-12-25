@@ -4,16 +4,16 @@
 
 Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pada origin yang sama; reverse proxy produksi atau `rewrites` Next.js meneruskannya ke Go. Setiap app dapat dibangun dan dirilis terpisah.
 
-| Modul Go | Pemilik data |
-|---|---|
-| `accounts` | Akun, identitas Google, sesi, token email |
-| `billing` | Paket, tagihan, pembayaran, hak akses paket |
-| `schools` | Sekolah, anggota, undangan, persetujuan data |
-| `official` | Kelas resmi, penugasan, jadwal, presensi, arsip |
-| `classroom` | Kelas pribadi, buku nilai, ruang kelas, portal siswa |
-| `studio` | Modul ajar, media, LKPD, ujian |
-| `supervision` | Pengajuan, catatan, laporan, pustaka |
-| `ops` | Pengaturan platform, kuota AI, pemakaian, audit |
+| Modul Go      | Pemilik data                                         |
+| ------------- | ---------------------------------------------------- |
+| `accounts`    | Akun, identitas Google, sesi, token email            |
+| `billing`     | Paket, tagihan, pembayaran, hak akses paket          |
+| `schools`     | Sekolah, anggota, undangan, persetujuan data         |
+| `official`    | Kelas resmi, penugasan, jadwal, presensi, arsip      |
+| `classroom`   | Kelas pribadi, buku nilai, ruang kelas, portal siswa |
+| `studio`      | Modul ajar, media, LKPD, ujian                       |
+| `supervision` | Pengajuan, catatan, laporan, pustaka                 |
+| `ops`         | Pengaturan platform, kuota AI, pemakaian, audit      |
 
 ## Kontrak
 
@@ -39,6 +39,16 @@ Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pa
 - Setiap operasi sekolah memakai `schools.Rule`: peran, fase paket, dan versi persetujuan. Mutasi memeriksa aturan itu lagi setelah baris sekolah terkunci.
 - Token undangan 256 bit disimpan sebagai hash. Tautannya hanya muncul pada jawaban pembuatan atau pengiriman ulang. Tautan guru membuka app Guru; tautan admin dan operator membuka app Sekolah.
 - Akun lain yang memegang tautan hanya melihat alamat tujuan yang disamarkan, tanpa nama sekolah.
+
+## Kelas resmi dan jadwal
+
+- Akses kelas dihitung per permintaan. Admin dan operator membaca semua kelas; guru yang ditugaskan mendapat akses `full`; guru yang hanya punya pelajaran terbit mendapat akses `attendance` untuk hari berjalan. Kelas di luar akses dijawab 404.
+- Draf dan jadwal terbit disimpan terpisah. Penerbitan menolak benturan kelas, guru, atau ruang serta guru yang sudah keluar, lalu menaikkan versi terbit.
+- Zona waktu dapat diubah dari draf jadwal dan langsung berlaku untuk seluruh sekolah.
+- Pelajaran berlangsung bila hari, jam, semester, dan hari libur cocok pada zona sekolah menurut jam database. Pemindaian kartu dan QR sesi memeriksa syarat ini di setiap permintaan.
+- QR sesi hidup paling lama lima menit atau sampai pelajaran selesai. Versi jadwal, pelajaran, dan hak guru diperiksa lagi saat siswa mencatat hadir, sehingga terbit ulang dan pencabutan hak langsung menggugurkannya.
+- Satu status per siswa, kelas, dan tanggal. Pindai hanya menyisipkan Hadir bila belum ada status. Pengisian manual mengirim status yang dilihat guru, dan ditolak bila status itu sudah berubah.
+- Kode kartu dan kode pribadi hanya keluar lewat halaman cetak admin. Arsip XLSX dan JSON tidak memuatnya.
 
 ## Data
 
