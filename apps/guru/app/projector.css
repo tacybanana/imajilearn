@@ -1,0 +1,62 @@
+.projector-bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.projector-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-inline-start: auto;
+  min-height: 46px;
+  padding: 12px 20px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: var(--rust);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: normal;
+  text-align: center;
+  transition:
+    background-color 150ms,
+    scale 150ms ease-out;
+}
+body:has(.projector.is-active) {
+  overflow: hidden;
+}
+.projector.is-active {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(4px, 1.5dvh, 16px);
+  padding: clamp(6px, 2dvh, 24px) clamp(12px, 4vw, 64px);
+  background: #fffdf7;
+  overflow: clip;
+}
+.projector.is-active .projector-bar {
+  margin: 0;
+}
+.projector.is-active .projector-frame {
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+}
+.projector.is-active .projector-content {
+  transform: scale(var(--projector-scale, 1));
+  transform-origin: top center;
+}
+
+.projector.is-active :is(.projector-content, .projector-content > article) {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-width: 0;
+}
