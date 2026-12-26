@@ -1,0 +1,222 @@
+.class-page,
+.class-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.class-part,
+.mobile-class .session-part {
+  gap: 12px;
+}
+
+.info-note a {
+  color: var(--rust);
+  font-weight: 750;
+}
+
+.session-part-head .btn {
+  flex: none;
+}
+
+.counts {
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.session-part-head {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.recap-list {
+  display: grid;
+  gap: 6px;
+}
+
+.recap-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font-size: 14px;
+}
+
+.recap-list li.is-alert {
+  border-color: #e3b4a8;
+  background: #fbf3ef;
+}
+
+.recap-list small {
+  display: block;
+}
+
+.recap-list strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.class-cards {
+  display: grid;
+  gap: 12px;
+}
+
+.class-cards > li {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.recent-notes {
+  display: grid;
+  gap: 8px;
+}
+
+.recent-notes li {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
+
+.recent-notes li > span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.recent-notes strong {
+  color: var(--ink);
+}
+
+.mobile-class .check small {
+  display: block;
+}
+
+.mobile-class .field-hint {
+  margin: 0;
+  justify-self: end;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The day sits next to the class, although it belongs to the sheet below. */
+.class-page:has(> .session-part) {
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 12px;
+}
+
+.class-page > .session-part {
+  display: contents;
+}
+
+:is(.class-page, .class-page > .session-part) > * {
+  grid-column: 1 / -1;
+}
+
+.class-page:has(> .session-part) > .field {
+  grid-column: 1;
+}
+
+.class-page > .session-part > .filters {
+  display: grid;
+  gap: 6px;
+  grid-area: 1 / 2;
+}
+
+/* Toolkit */
+.toolkit,
+.tool-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.mobile-class .toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin: 0;
+}
+
+.toolbar .input {
+  width: 100%;
+}
+
+.present-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.present-toggle input {
+  width: 24px;
+  height: 24px;
+}
+
+.tool-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0;
+}
+
+.tool-tabs button {
+  justify-content: center;
+  min-height: 46px;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.toolkit .projector:not(.is-active) > .projector-bar {
+  display: none;
+}
+
+.projector:not(.is-active) .stage {
+  min-height: 260px;
+  padding: 24px 16px;
+}
+
+.projector:not(.is-active) .stage-label {
+  font-size: 15px;
+}
+
+.tool-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0;
+}
+
+.tool-actions > :only-of-type {
+  grid-column: 1 / -1;
+}
+
+.projector:not(.is-active) .groups {
+  grid-template-columns: minmax(0, 1fr);
+}

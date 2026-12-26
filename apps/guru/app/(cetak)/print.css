@@ -1,0 +1,368 @@
+.print {
+  min-height: 100dvh;
+  background: #f5f2e8;
+  color: #1c2d30;
+  padding: 24px 20px 64px;
+}
+
+.print-bar {
+  max-width: 1120px;
+  margin: 0 auto 24px;
+  padding: 16px 20px;
+  border: 1px solid #dce2da;
+  border-radius: 18px;
+  background: #fffdf8;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.print-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.papers {
+  display: grid;
+  gap: 24px;
+  justify-items: center;
+}
+
+.paper {
+  width: min(100%, 210mm);
+  min-height: 297mm;
+  padding: 14mm;
+  background: #fff;
+  color: #111;
+  border: 1px solid #d7ded4;
+  border-radius: 8px;
+  box-shadow: 0 8px 28px #243e4314;
+  font-size: 11pt;
+  line-height: 1.45;
+}
+
+.paper.is-landscape {
+  width: min(100%, 297mm);
+  min-height: 210mm;
+}
+
+.paper-head {
+  border-bottom: 2pt solid #111;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+  text-align: center;
+}
+
+.paper-head h1 {
+  margin: 0 0 4px;
+  font-size: 14pt;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: #111;
+}
+
+.paper-head p {
+  margin: 0;
+  font-size: 11pt;
+  font-weight: 700;
+  color: #222;
+}
+
+.paper-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 20px;
+  margin-bottom: 14px;
+  font-size: 10.5pt;
+}
+
+.paper-facts > div {
+  display: flex;
+  gap: 8px;
+}
+
+.paper-facts > div strong {
+  min-width: 115px;
+}
+
+.paper-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 12px;
+  font-size: 10pt;
+}
+
+.paper-table th,
+.paper-table td {
+  border: 0.8pt solid #111;
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.paper-table th {
+  font-weight: 800;
+  background: #f5f5f5;
+  color: #111;
+}
+
+.paper-table td.is-center,
+.paper-table th.is-center {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-box {
+  border: 0.8pt solid #111;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.paper-box h2,
+.paper-box h3 {
+  margin: 0 0 6px;
+  font-size: 11pt;
+}
+
+.paper-stats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.paper-stats > div {
+  border: 0.8pt solid #111;
+  padding: 6px 8px;
+  text-align: center;
+}
+
+.paper-stats > div span {
+  display: block;
+  font-size: 9pt;
+}
+
+.paper-stats > div strong {
+  display: block;
+  font-size: 12pt;
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-note {
+  margin: 6px 0 14px;
+  font-size: 9.5pt;
+  font-style: italic;
+}
+
+.signatures {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 24px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.signatures > div {
+  text-align: center;
+  font-size: 10.5pt;
+}
+
+.signature-space {
+  height: 54px;
+}
+
+.signature-name {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@page portrait-a4 {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@page landscape-a4 {
+  size: A4 landscape;
+  margin: 12mm;
+}
+
+.paper.is-portrait {
+  page: portrait-a4;
+}
+
+.paper.is-landscape {
+  page: landscape-a4;
+}
+
+@media print {
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #fff !important;
+  }
+
+  .papers {
+    display: block !important;
+  }
+
+  .paper,
+  .paper.is-landscape {
+    width: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .paper:not(:last-child) {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .paper-table th {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .paper-table tr,
+  .paper-box {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+
+@media (max-width: 760px) {
+  .paper {
+    padding: 16px;
+    min-height: auto;
+  }
+  .paper-facts,
+  .paper-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.paper-notes {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 9.5pt;
+}
+.paper-notes li {
+  margin-bottom: 3px;
+  overflow-wrap: anywhere;
+}
+
+.paper-box .paper-table {
+  margin-bottom: 0;
+}
+
+.paper-box .character-table {
+  margin-bottom: 6px;
+}
+
+.paper-box p {
+  margin: 0 0 6px;
+  font-size: 9.5pt;
+}
+
+.paper-box p:last-child {
+  margin-bottom: 0;
+}
+
+.paper-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.paper-pair .paper-box {
+  margin-bottom: 0;
+}
+
+.paper-table small {
+  display: block;
+  margin-top: 2px;
+  font-size: 8.5pt;
+  font-weight: 400;
+}
+
+.paper-table th small {
+  margin: 0;
+  font-size: 8pt;
+}
+
+.paper-table .is-grade {
+  font-size: 12pt;
+  font-weight: 800;
+}
+
+.paper-table .is-final {
+  font-weight: 800;
+}
+
+.report-table th:nth-child(1) {
+  width: 34px;
+}
+
+.report-table th:nth-child(2) {
+  width: 24%;
+}
+
+.report-table th:nth-child(3) {
+  width: 78px;
+}
+
+.report-table th:nth-child(4) {
+  width: 112px;
+}
+
+.character-table th:nth-child(2) {
+  width: 70px;
+}
+
+.character-table th:nth-child(3) {
+  width: 150px;
+}
+
+.print-loading,
+.print > .banner {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.print-empty {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* Wide tables scroll inside their sheet on a phone. */
+@media screen and (max-width: 760px) {
+  .papers {
+    justify-items: stretch;
+  }
+
+  .paper {
+    min-width: 0;
+    overflow-x: auto;
+  }
+}
