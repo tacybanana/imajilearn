@@ -550,7 +550,7 @@ func (s *Service) registerGradebooks() {
 		if err := httpx.Limit(ctx, s.pool, "grade-export", accounts.From(ctx).ID, 60, time.Hour); err != nil {
 			return nil, err
 		}
-		var file *httpx.File
+		var render func() (*httpx.File, error)
 		err := s.snapshot(ctx, func(tx pgx.Tx, me accounts.Account) error {
 			c, err := detail(ctx, tx, me.ID, classroomID)
 			if err != nil {
@@ -572,10 +572,14 @@ func (s *Service) registerGradebooks() {
 			if err != nil {
 				return err
 			}
-			file, err = gradeWorkbook(c, list, semester, subjectID != "", summary)
+			render = func() (*httpx.File, error) { return gradeWorkbook(c, list, semester, subjectID != "", summary) }
 			return err
 		})
-		return file, err
+		if err != nil {
+			return nil, err
+		}
+		// Written after the transaction, so that a large class does not hold a database connection meanwhile.
+		return render()
 	}
 	huma.Register(s.api, s.reading("exportClassroom", "/classrooms/{id}/gradebooks/{semester}/export", "Excel semua mapel satu kelas"),
 		func(ctx context.Context, in *semesterInput) (*httpx.File, error) {

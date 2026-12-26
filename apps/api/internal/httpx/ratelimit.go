@@ -32,13 +32,9 @@ func Limit(ctx context.Context, q db.Q, scope, subject string, max int, window t
 	return nil
 }
 
-// Exhausted returns ErrTooMany when a window is full, without counting an attempt. It suits limits that only count failures.
-func Exhausted(ctx context.Context, q db.Q, scope, subject string, max int) error {
-	var full bool
-	err := q.QueryRow(ctx, `select exists (select 1 from rate_limits where key = $1 and window_ends > now() and count >= $2)`, limitKey(scope, subject), max).Scan(&full)
-	if err == nil && full {
-		err = ErrTooMany
-	}
+// GiveBack undoes one count of Limit. It suits limits that only failures should use up.
+func GiveBack(ctx context.Context, q db.Q, scope, subject string) error {
+	_, err := q.Exec(ctx, `update rate_limits set count = count - 1 where key = $1 and count > 0`, limitKey(scope, subject))
 	return err
 }
 

@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -197,11 +198,17 @@ func TestWrongPINsFromOneConnectionLeaveTheClassOpen(t *testing.T) {
 		}
 		return "0000"
 	}
-	// Requests that check no PIN use nothing up.
+	// Requests that check no PIN use nothing up, and neither do right ones.
 	for range 130 {
 		r.signIn(browser, id(1), "0000").Fails(401, "PIN_INVALID")
 	}
-	for range 30 {
+	for range 5 {
+		r.signIn(browser, r.budi, r.pins[r.budi]).OK()
+	}
+	if n := r.app.Count(`select coalesce(sum(count), 0)::int from rate_limits where key like 'room-pin%'`); n != 0 {
+		t.Fatalf("%d tries counted", n)
+	}
+	for range 60 {
 		r.app.Exec(`update student_pins set wrong = 0, blocked = false, locked_until = null`)
 		r.signIn(browser, r.budi, wrong(r.pins[r.budi])).Fails(401, "PIN_INVALID")
 	}
@@ -226,10 +233,42 @@ func TestATeacherWithoutAPlanCanStillCloseTheRoom(t *testing.T) {
 func TestClassCodesCannotBeGuessed(t *testing.T) {
 	r := open(t)
 	browser := r.app.Guru()
-	for range 60 {
-		browser.Get("/rooms/ZZZZZZ").Fails(404, "PORTAL_NOT_FOUND")
+	for range 5 {
+		browser.Get("/rooms/" + r.code).OK()
 	}
-	browser.Get("/rooms/"+r.code).Fails(429, "RATE_LIMITED")
+	browser.Get("/rooms/ZZZZZZ").Fails(404, "PORTAL_NOT_FOUND")
+	if n := r.app.Count(`select count from rate_limits where key like 'room-miss:%'`); n != 1 {
+		t.Fatalf("%d misses counted, want 1", n)
+	}
+	r.app.Exec(`update rate_limits set count = 599 where key like 'room-miss:%'`)
+	browser.Get("/rooms/ZZZZZZ").Fails(404, "PORTAL_NOT_FOUND")
+	browser.Get("/rooms/ZZZZZZ").Fails(429, "RATE_LIMITED")
+}
+
+func TestPINTriesAtOnceMeetTheSameLimit(t *testing.T) {
+	r := open(t)
+	browser := r.app.Guru()
+	wrong := "0000"
+	if r.pins[r.budi] == wrong {
+		wrong = "1111"
+	}
+	r.signIn(browser, r.budi, wrong).Fails(401, "PIN_INVALID")
+	r.app.Exec(`update rate_limits set count = 58 where key like 'room-pin-ip:%'`)
+	r.app.Exec(`update student_pins set wrong = 0`)
+	var refused atomic.Int32
+	var group sync.WaitGroup
+	for range 8 {
+		group.Go(func() {
+			res, err := browser.Try("POST", "/rooms/"+r.code+"/session", body{"studentId": r.budi, "pin": wrong})
+			if err == nil && res.Status == 429 {
+				refused.Add(1)
+			}
+		})
+	}
+	group.Wait()
+	if tried := r.app.Count(`select wrong from student_pins where student_id = $1`, r.budi); tried != 2 || refused.Load() != 6 {
+		t.Fatalf("%d tries were checked and %d refused, want 2 and 6", tried, refused.Load())
+	}
 }
 
 func TestExamFromSharingToGradebook(t *testing.T) {

@@ -174,7 +174,7 @@ func TestTwoSchoolsStayApart(t *testing.T) {
 	member := guru.Get("/school").OK().Str("membershipId")
 	inv := one.Post("/school/invitations", map[string]any{"email": "x@example.test", "role": "OPERATOR", "sendEmail": false}).OK().Str("invitation.id")
 
-	two.Do("PATCH", "/school/members/"+member, map[string]any{"role": "ADMIN", "version": 1}).Fails(404, "MEMBER_NOT_FOUND")
+	two.Do("PATCH", "/school/members/"+member, map[string]any{"role": "ADMIN", "version": 1, "currentPassword": apitest.Password}).Fails(404, "MEMBER_NOT_FOUND")
 	two.Do("DELETE", "/school/members/"+member, nil).Fails(404, "MEMBER_NOT_FOUND")
 	two.Do("DELETE", "/school/invitations/"+inv, nil).Fails(404, "INVITATION_NOT_FOUND")
 	if n := two.Get("/school/members").OK().Len("items"); n != 1 {
@@ -190,7 +190,7 @@ func TestInvitationsEndWithTheRoleThatSentThem(t *testing.T) {
 	admin := app.PaidSchool("SD Uji", "admin@example.test")
 	id := func(c *apitest.Client) string { return c.Get("/school").OK().Str("membershipId") }
 	send := func(by *apitest.Client, email, role string) *apitest.Response {
-		return by.Post("/school/invitations", map[string]any{"email": email, "role": role, "sendEmail": false}).OK()
+		return by.Post("/school/invitations", map[string]any{"email": email, "role": role, "sendEmail": false, "currentPassword": apitest.Password}).OK()
 	}
 	status := func(email string) (v string) {
 		if err := app.Pool.QueryRow(t.Context(), `select case when revoked_at is null then 'open' else 'revoked' end from invitations where email = $1`, email).Scan(&v); err != nil {
@@ -234,9 +234,13 @@ func TestRolesAndLastAdmin(t *testing.T) {
 	operator.Get("/school/plan").Fails(403, "FORBIDDEN")
 	admin.Do("DELETE", "/school/membership", nil).Fails(409, "LAST_ADMIN")
 	admin.Do("PATCH", "/school/members/"+id(admin), map[string]any{"role": "TEACHER", "version": 1}).Fails(409, "LAST_ADMIN")
-	admin.Do("PATCH", "/school/members/"+id(operator), map[string]any{"role": "ADMIN", "version": 9}).Fails(409, "VERSION_CONFLICT")
+	admin.Do("PATCH", "/school/members/"+id(operator), map[string]any{"role": "ADMIN", "version": 9, "currentPassword": apitest.Password}).Fails(409, "VERSION_CONFLICT")
 	app.Mail.Take()
-	admin.Do("PATCH", "/school/members/"+id(operator), map[string]any{"role": "ADMIN", "version": 1}).OK().Is("role", "ADMIN")
+	for _, password := range []string{"", "salah-sekali"} {
+		admin.Do("PATCH", "/school/members/"+id(operator), map[string]any{"role": "ADMIN", "version": 1, "currentPassword": password}).Fails(422, "VALIDATION_FAILED")
+		admin.Post("/school/invitations", map[string]any{"email": "z@example.test", "role": "ADMIN", "sendEmail": false, "currentPassword": password}).Fails(422, "VALIDATION_FAILED")
+	}
+	admin.Do("PATCH", "/school/members/"+id(operator), map[string]any{"role": "ADMIN", "version": 1, "currentPassword": apitest.Password}).OK().Is("role", "ADMIN")
 	told := map[string]bool{}
 	for _, m := range app.Mail.Take() {
 		told[m.To] = strings.Contains(m.Subject, "Admin baru")

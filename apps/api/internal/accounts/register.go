@@ -153,40 +153,53 @@ func (s *Service) verify(ctx context.Context, token, browser, password string) (
 	return accountID, returnTo, err
 }
 
-// login returns the account ID for a correct email and password.
-func (s *Service) login(ctx context.Context, email, password string) (string, error) {
+// login returns the account for a correct email and password, with the hash that was matched.
+func (s *Service) login(ctx context.Context, email, password string) (proof, error) {
 	email = normalizeEmail(email)
 	ip := httpx.ClientFrom(ctx).IP
 	if err := httpx.Limit(ctx, s.pool, "login-ip", ip, 60, 15*time.Minute); err != nil {
-		return "", err
+		return proof{}, err
 	}
 	if err := httpx.Limit(ctx, s.pool, "login", email+"|"+ip, 5, 15*time.Minute); err != nil {
-		return "", err
+		return proof{}, err
 	}
-	// Guesses spread over many addresses still meet a limit. It is high, so that a stranger cannot easily lock the owner out.
-	if err := httpx.Limit(ctx, s.pool, "login-email", email, 100, time.Hour); err != nil {
-		return "", err
+	// Guesses spread over many addresses still meet a limit. It is high, because reaching it also shuts the owner out until a reset.
+	if err := httpx.Limit(ctx, s.pool, "login-email", email, 300, time.Hour); err != nil {
+		return proof{}, err
 	}
 	var id string
 	var hash *string
 	err := s.pool.QueryRow(ctx, `select id, password_hash from accounts where email = $1`, email).Scan(&id, &hash)
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-		return "", err
+		return proof{}, err
 	}
 	if hash == nil {
 		pending, err := s.pendingMatches(ctx, email, password)
 		if err != nil {
-			return "", err
+			return proof{}, err
 		}
 		if pending {
-			return "", httpx.Fail(http.StatusForbidden, "EMAIL_UNVERIFIED", "Buka tautan verifikasi yang dikirim ke emailmu sebelum masuk.")
+			return proof{}, httpx.Fail(http.StatusForbidden, "EMAIL_UNVERIFIED", "Buka tautan verifikasi yang dikirim ke emailmu sebelum masuk.")
 		}
-		return "", errCredentials
+		return proof{}, errCredentials
 	}
 	if !verifyPassword(ctx, password, *hash) {
-		return "", errCredentials
+		return proof{}, errCredentials
 	}
-	return id, httpx.ClearLimit(ctx, s.pool, "login", email+"|"+ip)
+	return proof{id, *hash}, httpx.ClearLimit(ctx, s.pool, "login", email+"|"+ip)
+}
+
+// proof is a password that was right a moment ago.
+type proof struct{ accountID, hash string }
+
+// hold locks the account while its password is still the proven one. A reset takes the same lock before it ends the sessions,
+// so a sign-in that raced it either finds the new password or is ended with the others.
+func (p proof) hold(ctx context.Context, tx pgx.Tx) error {
+	tag, err := tx.Exec(ctx, `select 1 from accounts where id = $1 and password_hash = $2 for share`, p.accountID, p.hash)
+	if err == nil && tag.RowsAffected() == 0 {
+		err = errCredentials
+	}
+	return err
 }
 
 var errCredentials = httpx.Fail(http.StatusUnauthorized, "INVALID_CREDENTIALS", "Email atau kata sandi salah.")
@@ -254,6 +267,9 @@ func (s *Service) resetPassword(ctx context.Context, token, password string) (id
 }
 
 func replacePassword(ctx context.Context, tx pgx.Tx, id, hash string) error {
+	if _, err := tx.Exec(ctx, `update accounts set password_hash = $2, updated_at = now() where id = $1`, id, hash); err != nil {
+		return err
+	}
 	for _, sql := range []string{
 		`delete from password_resets where account_id = $1`,
 		`delete from google_links where account_id = $1`,
@@ -264,12 +280,11 @@ func replacePassword(ctx context.Context, tx pgx.Tx, id, hash string) error {
 			return err
 		}
 	}
-	_, err := tx.Exec(ctx, `update accounts set password_hash = $2, updated_at = now() where id = $1`, id, hash)
-	return err
+	return nil
 }
 
-// provePassword asks the signed-in owner for the password again before a change to how the account is opened.
-func (s *Service) provePassword(ctx context.Context, id, current string) error {
+// ProvePassword asks the signed-in owner for the password again before a change to how the account is opened.
+func (s *Service) ProvePassword(ctx context.Context, id, current string) error {
 	if err := httpx.Limit(ctx, s.pool, "password", id, 10, time.Hour); err != nil {
 		return err
 	}
@@ -287,7 +302,7 @@ func (s *Service) provePassword(ctx context.Context, id, current string) error {
 }
 
 func (s *Service) changePassword(ctx context.Context, id, current, next string) error {
-	if err := s.provePassword(ctx, id, current); err != nil {
+	if err := s.ProvePassword(ctx, id, current); err != nil {
 		return err
 	}
 	hash, err := hashPassword(ctx, next)

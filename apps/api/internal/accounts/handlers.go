@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/jackc/pgx/v5"
 
 	"github.com/tacybanana/imajilearn/apps/api/internal/httpx"
 )
@@ -190,11 +191,21 @@ func (s *Service) registerCredentials() {
 	}
 	huma.Register(s.api, httpx.Op("login", http.MethodPost, "/auth/login", "Masuk dengan email dan kata sandi", httpx.Public),
 		func(ctx context.Context, in *loginInput) (*signedInOutput, error) {
-			id, err := s.login(ctx, in.Body.Email, in.Body.Password)
+			p, err := s.login(ctx, in.Body.Email, in.Body.Password)
 			if err != nil {
 				return nil, err
 			}
-			return s.signIn(ctx, id, safeReturn(in.Body.ReturnTo, home))
+			var session http.Cookie
+			err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) (err error) {
+				if err = p.hold(ctx, tx); err == nil {
+					session, err = s.startSession(ctx, tx, p.accountID)
+				}
+				return err
+			})
+			if err != nil {
+				return nil, err
+			}
+			return &signedInOutput{SetCookie: []http.Cookie{session}, Body: signedIn{ReturnTo: safeReturn(in.Body.ReturnTo, home)}}, nil
 		})
 
 	type forgotInput struct {
@@ -322,11 +333,11 @@ func (s *Service) registerGoogle() {
 	}
 	huma.Register(s.api, httpx.Op("confirmGoogleLink", http.MethodPost, "/auth/google/link", "Hubungkan Google setelah kata sandi benar", httpx.Public),
 		func(ctx context.Context, in *confirmInput) (*signedInOutput, error) {
-			id, returnTo, err := s.confirmLink(ctx, s.pick(in.Host, in.Plain), in.Body.Password)
+			session, returnTo, err := s.confirmLink(ctx, s.pick(in.Host, in.Plain), in.Body.Password)
 			if err != nil {
 				return nil, err
 			}
-			return s.signIn(ctx, id, returnTo, "google-link")
+			return &signedInOutput{SetCookie: []http.Cookie{session, s.cookie("google-link", "", 0)}, Body: signedIn{ReturnTo: returnTo}}, nil
 		})
 }
 
@@ -390,7 +401,7 @@ func (s *Service) registerProfile() {
 		func(ctx context.Context, in *connectInput) (*connectOutput, error) {
 			id := From(ctx).ID
 			// A connected Google account opens this one from then on, so an open session alone is not enough.
-			if err := s.provePassword(ctx, id, in.Body.CurrentPassword); err != nil {
+			if err := s.ProvePassword(ctx, id, in.Body.CurrentPassword); err != nil {
 				return nil, err
 			}
 			location, state, err := s.googleStart(ctx, in.Body.Surface, safeReturn(in.Body.ReturnTo, home), &id)

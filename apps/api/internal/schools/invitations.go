@@ -120,13 +120,20 @@ func (s *Service) registerInvitations() {
 
 	type inviteInput struct {
 		Body struct {
-			Email     string `json:"email" format:"email" maxLength:"254"`
-			Role      string `json:"role" enum:"ADMIN,OPERATOR,TEACHER"`
-			SendEmail bool   `json:"sendEmail"`
+			Email           string `json:"email" format:"email" maxLength:"254"`
+			Role            string `json:"role" enum:"ADMIN,OPERATOR,TEACHER"`
+			SendEmail       bool   `json:"sendEmail"`
+			CurrentPassword string `json:"currentPassword,omitempty" maxLength:"128" doc:"Kata sandi pengirim. Wajib untuk peran ADMIN"`
 		}
 	}
 	huma.Register(s.api, s.Op("createInvitation", http.MethodPost, "/school/invitations", "Undang staf lewat email atau tautan", Staff),
 		func(ctx context.Context, in *inviteInput) (*httpx.Out[sentInvitation], error) {
+			// An admin can take over the school, so an open session alone must not appoint one.
+			if in.Body.Role == Admin && From(ctx).Role == Admin {
+				if err := s.acc.ProvePassword(ctx, From(ctx).Account.ID, in.Body.CurrentPassword); err != nil {
+					return nil, err
+				}
+			}
 			email, token := strings.ToLower(strings.TrimSpace(in.Body.Email)), secret.New()
 			// One member cannot use up what the whole school may send.
 			if err := httpx.Limit(ctx, s.pool, "invite-by", From(ctx).ID, 100, 24*time.Hour); err != nil {

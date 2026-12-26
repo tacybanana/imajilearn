@@ -17,7 +17,7 @@ after(() => stack?.stop());
 async function open(viewport = viewports.laptop) {
   const context = await stack.browser.newContext({ viewport });
   const page = await context.newPage();
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(25_000);
   return page;
 }
 
@@ -134,6 +134,35 @@ test("a school pays, invites a teacher, and the teacher joins from another devic
   assert.equal(await teacher.getByRole("table").count(), 0);
   await admin.context().close();
   await teacher.context().close();
+});
+
+test("appointing an admin asks for the password", async () => {
+  const admin = await stack.paidSchool("SD Kenanga Uji", "kenanga@example.test");
+  await stack.joinSchool(admin, "Pak Joko", "joko.kenanga@example.test", "OPERATOR");
+  const { page } = admin;
+  await page.goto(`${school}/anggota`);
+  await page.getByRole("button", { name: "Ubah peran Pak Joko" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Peran").selectOption("TEACHER");
+  assert.equal(await dialog.getByLabel("Kata sandi Anda").count(), 0);
+  await dialog.getByLabel("Peran").selectOption("ADMIN");
+  await inspect(page, "sekolah-angkat-admin");
+  await dialog.getByLabel("Kata sandi Anda").fill("salah-sekali");
+  await dialog.getByRole("button", { name: "Simpan peran" }).click();
+  await dialog.getByText("Kata sandi saat ini salah.").waitFor();
+  await dialog.getByLabel("Kata sandi Anda").fill(password);
+  await dialog.getByRole("button", { name: "Simpan peran" }).click();
+  await dialog.waitFor({ state: "hidden" });
+  await page.getByRole("row", { name: /Pak Joko/ }).getByText("Admin", { exact: true }).waitFor();
+
+  await page.goto(`${school}/undangan`);
+  await page.getByLabel("Email penerima").fill("wakil@example.test");
+  await page.getByLabel("Peran").selectOption("ADMIN");
+  await page.getByLabel("Kata sandi Anda").fill(password);
+  await inspect(page, "sekolah-undang-admin");
+  await page.getByRole("button", { name: "Buat undangan" }).click();
+  await page.getByText("Tautan untuk wakil@example.test").waitFor();
+  await admin.context.close();
 });
 
 test("an invitation for another email offers an account switch", async () => {

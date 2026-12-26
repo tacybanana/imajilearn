@@ -26,10 +26,11 @@ const (
 	pinPause        = 15 * time.Minute
 	attemptIn       = 15 * time.Minute
 	// Wrong PINs in one class: from one connection, which a whole school may share, and from everywhere.
-	wrongPerIP    = 30
-	wrongPerClass = 120
-	// Codes that do not exist, from one connection.
-	wrongCodes  = 60
+	wrongPerIP    = 60
+	wrongPerClass = 300
+	// Codes that do not exist, from one connection. Guessing the 887 million codes stays hopeless, while a school behind one address
+	// is not shut out by a few dozen typing errors.
+	wrongCodes  = 600
 	liveSession = `x.expires_at > now() and x.last_seen_at > now() - interval '7 days'`
 )
 
@@ -154,16 +155,17 @@ type CodePath struct {
 
 func (s *Service) openRoom(ctx context.Context, code string) (classroomID string, v Roster, err error) {
 	v.Code = code
+	// Counted before the lookup and given back for a real code, so that only wrong ones use it up.
 	ip := httpx.ClientFrom(ctx).IP
-	if err := httpx.Exhausted(ctx, s.pool, "room-miss", ip, wrongCodes); err != nil {
+	if err := httpx.Limit(ctx, s.pool, "room-miss", ip, wrongCodes, attemptIn); err != nil {
 		return "", v, err
 	}
 	err = s.pool.QueryRow(ctx, `select c.id, c.name from portals p join classrooms c on c.id = p.classroom_id where p.code = $1 and p.open`, code).Scan(&classroomID, &v.Classroom)
 	if errors.Is(err, pgx.ErrNoRows) {
-		if err := httpx.Limit(ctx, s.pool, "room-miss", ip, wrongCodes, attemptIn); err != nil {
-			return "", v, err
-		}
-		err = errCode
+		return "", v, errCode
+	}
+	if err == nil {
+		err = httpx.GiveBack(ctx, s.pool, "room-miss", ip)
 	}
 	return classroomID, v, err
 }
@@ -206,13 +208,6 @@ func (s *Service) registerSignIn() {
 		func(ctx context.Context, in *signInInput) (*sessionOutput, error) {
 			id, room, err := s.openRoom(ctx, in.Code)
 			if err != nil {
-				return nil, err
-			}
-			ip := id + "|" + httpx.ClientFrom(ctx).IP
-			if err := httpx.Exhausted(ctx, s.pool, "room-pin-ip", ip, wrongPerIP); err != nil {
-				return nil, err
-			}
-			if err := httpx.Exhausted(ctx, s.pool, "room-pin", id, wrongPerClass); err != nil {
 				return nil, err
 			}
 			token := secret.New()
@@ -284,16 +279,28 @@ func (s *Service) signIn(ctx context.Context, tx pgx.Tx, classroomID, code, stud
 	case left > 0:
 		return v, errPINPause(left), nil
 	}
-	if hmac.Equal(hash, s.pinHash(studentID, pin)) {
-		_, err = tx.Exec(ctx, `update student_pins set wrong = 0, locked_until = null where student_id = $1`, studentID)
-		return v, nil, err
-	}
-	// Only wrong tries count, so nobody can use up the class's sign-ins with requests that check no PIN.
-	// The order is fixed, because two students locking the same counters the other way round would block each other.
-	for _, count := range [][2]string{{"room-pin", classroomID}, {"room-pin-ip", classroomID + "|" + httpx.ClientFrom(ctx).IP}} {
-		if err := httpx.Limit(ctx, tx, count[0], count[1], wrongPerClass, attemptIn); err != nil && !errors.Is(err, httpx.ErrTooMany) {
+	// Every try is counted before the PIN is compared, so tries at the same moment cannot pass the limits together, and a right PIN
+	// takes its count back. A full connection stops before the class is counted, and the order is fixed, because two sign-ins that
+	// locked the counters the other way round would block each other.
+	counters := []struct {
+		scope, subject string
+		max            int
+	}{{"room-pin-ip", classroomID + "|" + httpx.ClientFrom(ctx).IP, wrongPerIP}, {"room-pin", classroomID, wrongPerClass}}
+	for _, c := range counters {
+		if err := httpx.Limit(ctx, tx, c.scope, c.subject, c.max, attemptIn); errors.Is(err, httpx.ErrTooMany) {
+			return v, err, nil
+		} else if err != nil {
 			return v, nil, err
 		}
+	}
+	if hmac.Equal(hash, s.pinHash(studentID, pin)) {
+		for _, c := range counters {
+			if err := httpx.GiveBack(ctx, tx, c.scope, c.subject); err != nil {
+				return v, nil, err
+			}
+		}
+		_, err = tx.Exec(ctx, `update student_pins set wrong = 0, locked_until = null where student_id = $1`, studentID)
+		return v, nil, err
 	}
 	wrong++
 	pause := wrong%pinTries == 0

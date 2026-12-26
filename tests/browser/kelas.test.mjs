@@ -71,6 +71,7 @@ step("a teacher sets up a class and imports its students", async () => {
 
 step("attendance and notes are saved, and feed the message to a guardian", async () => {
   await page.getByRole("tab", { name: "Absensi & Rekap" }).click();
+  await page.getByLabel("Tanggal", { exact: true }).fill(day);
   await page.getByLabel("Status kehadiran Bima Pratama, Hadir").selectOption("S");
   await page.getByText("2 hadir · 1 sakit").waitFor();
   await button("Simpan absensi").click();

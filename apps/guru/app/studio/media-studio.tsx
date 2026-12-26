@@ -267,6 +267,7 @@ function CreateDialog({ kind, draft, onClose, onReady }: CreateProps) {
         )
       }
       onClose={leave}
+      onClosing={generation.release}
     >
       {stage === "sources" && (
         <SourceList state={materials} subjects={subjects.data ?? []} onPick={(id) => open(id, [])}>

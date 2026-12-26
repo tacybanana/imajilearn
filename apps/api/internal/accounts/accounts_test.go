@@ -131,6 +131,17 @@ func TestLoginLimitAndOldHashes(t *testing.T) {
 	c.Post("/auth/login", body{"email": "lain@example.test", "password": "salah-sekali"}).Fails(401, "INVALID_CREDENTIALS")
 }
 
+func TestGuessesFromManyAddressesMeetALimit(t *testing.T) {
+	t.Parallel()
+	app := apitest.New(t)
+	app.SignUp("Sari", "a@example.test")
+	wrong := body{"email": "a@example.test", "password": "salah-sekali"}
+	app.Guru().Post("/auth/login", wrong).Fails(401, "INVALID_CREDENTIALS")
+	app.Exec(`delete from rate_limits where key not like 'login-email:%'`)
+	app.Exec(`update rate_limits set count = 300`)
+	app.Guru().Post("/auth/login", wrong).Fails(429, "RATE_LIMITED")
+}
+
 func TestReturnPathStaysInsideTheApp(t *testing.T) {
 	t.Parallel()
 	app := apitest.New(t)

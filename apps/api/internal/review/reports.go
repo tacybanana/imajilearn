@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"net/http"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -258,6 +259,8 @@ func workbook(tables map[string][][]any) ([]byte, error) {
 }
 
 // csvCell writes numbers with the decimal comma of Indonesian Excel. Text that could start a formula gets a quote in front.
+var innerFormula = regexp.MustCompile(`([,;\t\r\n]\s*"?)([=+\-@])`)
+
 func csvCell(v any) string {
 	switch x := v.(type) {
 	case nil:
@@ -267,7 +270,8 @@ func csvCell(v any) string {
 	case float64:
 		return strings.Replace(strconv.FormatFloat(x, 'f', -1, 64), ".", ",", 1)
 	}
-	text := fmt.Sprint(v)
+	// A program that splits at another character starts new cells inside this one, so those must not begin a formula either.
+	text := innerFormula.ReplaceAllString(fmt.Sprint(v), "$1'$2")
 	if strings.TrimLeft(text, " \t\r\n") != "" && strings.ContainsRune("=+-@", rune(strings.TrimLeft(text, " \t\r\n")[0])) || strings.HasPrefix(text, "\t") || strings.HasPrefix(text, "\r") {
 		text = "'" + text
 	}

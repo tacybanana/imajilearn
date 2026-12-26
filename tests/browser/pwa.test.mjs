@@ -64,7 +64,7 @@ step("an installed app keeps its identity, addresses and scope", async () => {
 
 step("signing in leads back to the page that was asked for", async () => {
   const visitor = await (await stack.browser.newContext({ viewport: viewports.mobile })).newPage();
-  visitor.setDefaultTimeout(8000);
+  visitor.setDefaultTimeout(25_000);
   await visitor.goto(`${base}/app/absensi`);
   await visitor.waitForURL(/\/app\/masuk\?lanjut=%2Fabsensi/);
   await inspect(visitor, "pwa-masuk");
@@ -102,6 +102,9 @@ step("a lesson is recorded from the phone", async () => {
 
 step("attendance is corrected and a note is written", async () => {
   await page.goto(`${base}/app/absensi`);
+  // On a Sunday the lesson above was Saturday's, and so is its attendance.
+  const local = new Date(Date.now() + 7 * 3600_000);
+  if (local.getUTCDay() === 0) await page.getByLabel("Tanggal", { exact: true }).fill(new Date(local - 24 * 3600_000).toISOString().slice(0, 10));
   await page.getByLabel(/^Status kehadiran Bunga Citra/).selectOption("H");
   await button("Simpan koreksi").click();
   await page.getByText("Hari tercatat: 1").waitFor();

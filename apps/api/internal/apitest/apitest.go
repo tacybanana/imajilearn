@@ -323,7 +323,7 @@ func (a *App) PaidGuru(name, email string) *Client {
 // Join signs up a person and brings them into the admin's school through an invitation.
 func (a *App) Join(admin *Client, name, email, role string) *Client {
 	a.T.Helper()
-	link := admin.Post("/school/invitations", map[string]any{"email": email, "role": role, "sendEmail": false}).OK().Str("link")
+	link := admin.Post("/school/invitations", map[string]any{"email": email, "role": role, "sendEmail": false, "currentPassword": Password}).OK().Str("link")
 	_, token, _ := strings.Cut(link, "#undangan=")
 	c := a.SignUp(name, email)
 	c.Post("/invitations/claim", map[string]any{"token": token, "consentVersion": "2.0"}).OK()

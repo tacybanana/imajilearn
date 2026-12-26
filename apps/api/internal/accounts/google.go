@@ -179,31 +179,38 @@ func (s *Service) pendingLink(ctx context.Context, token string) (p pendingLink,
 	return p, err
 }
 
-func (s *Service) confirmLink(ctx context.Context, token, password string) (accountID, returnTo string, err error) {
-	p, err := s.pendingLink(ctx, token)
+func (s *Service) confirmLink(ctx context.Context, token, password string) (session http.Cookie, returnTo string, err error) {
+	pending, err := s.pendingLink(ctx, token)
 	if err != nil {
-		return "", "", err
+		return session, "", err
 	}
-	if accountID, err = s.login(ctx, p.Email, password); err != nil {
-		return "", "", err
+	p, err := s.login(ctx, pending.Email, password)
+	if err != nil {
+		return session, "", err
 	}
 	err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		if err := p.hold(ctx, tx); err != nil {
+			return err
+		}
 		var sub string
 		err := tx.QueryRow(ctx, `delete from google_links where token_hash = $1 and account_id = $2 and expires_at > now() returning sub, return_to`,
-			secret.Hash(token), accountID).Scan(&sub, &returnTo)
+			secret.Hash(token), p.accountID).Scan(&sub, &returnTo)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return errLinkInvalid
 		}
 		if err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, `insert into google_identities (sub, account_id) values ($1, $2)`, sub, accountID)
+		_, err = tx.Exec(ctx, `insert into google_identities (sub, account_id) values ($1, $2)`, sub, p.accountID)
 		if db.IsUnique(err, "google_identities_account_id_key") || db.IsUnique(err, "google_identities_pkey") {
 			return httpx.Fail(http.StatusConflict, "GOOGLE_ALREADY_LINKED", "Akun ini sudah terhubung dengan akun Google lain.")
 		}
+		if err == nil {
+			session, err = s.startSession(ctx, tx, p.accountID)
+		}
 		return err
 	})
-	return accountID, returnTo, err
+	return session, returnTo, err
 }
 
 // unlinkGoogle also ends every other session, because the Google account may belong to someone who should no longer be signed in.

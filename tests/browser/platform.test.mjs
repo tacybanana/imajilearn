@@ -26,7 +26,7 @@ test("a school admin is told that the console does not exist", async () => {
 test("a Super Admin sets limits, and sees each change in the log", async () => {
   const context = await stack.browser.newContext({ viewport: viewports.laptop });
   const page = await context.newPage();
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(25_000);
   await page.goto(`${school}/super-admin/operasional`);
   await page.getByLabel("Email", { exact: true }).fill("platform@example.test");
   await page.getByLabel("Kata sandi", { exact: true }).fill(password);

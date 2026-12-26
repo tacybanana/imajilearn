@@ -130,23 +130,25 @@ func (s *Service) registerArchive() {
 			if err := httpx.Limit(ctx, s.pool, "archive", schools.From(ctx).SchoolID, 20, time.Hour); err != nil {
 				return nil, err
 			}
-			var out *httpx.File
-			err := s.sch.Share(ctx, schools.Archive, func(tx pgx.Tx, m schools.Member) error {
-				a, err := collectArchive(ctx, tx, m)
-				if err != nil {
+			var a archive
+			// The file is written afterwards, so that a large school does not hold a database connection meanwhile.
+			err := s.sch.Share(ctx, schools.Archive, func(tx pgx.Tx, m schools.Member) (err error) {
+				if a, err = collectArchive(ctx, tx, m); err != nil {
 					return err
 				}
-				contentType, render := xlsx.Type, a.workbook
-				if in.Format == "json" {
-					contentType, render = "application/json; charset=utf-8", func() ([]byte, error) { return json.Marshal(a) }
-				}
-				body, err := render()
-				if err != nil {
-					return err
-				}
-				out = httpx.Attachment(fmt.Sprintf("Arsip_Sekolah_%s.%s", a.ExportedAt.Format(time.DateOnly), in.Format), contentType, body)
 				return schools.Log(ctx, tx, m, "archive.downloaded", nil)
 			})
-			return out, err
+			if err != nil {
+				return nil, err
+			}
+			contentType, render := xlsx.Type, a.workbook
+			if in.Format == "json" {
+				contentType, render = "application/json; charset=utf-8", func() ([]byte, error) { return json.Marshal(a) }
+			}
+			body, err := render()
+			if err != nil {
+				return nil, err
+			}
+			return httpx.Attachment(fmt.Sprintf("Arsip_Sekolah_%s.%s", a.ExportedAt.Format(time.DateOnly), in.Format), contentType, body), nil
 		})
 }

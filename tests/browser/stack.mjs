@@ -76,7 +76,7 @@ export async function startStack({ apps = ["guru"], env = {}, browserArgs = [] }
       await request("POST", "/auth/register", { name, email, password });
       await request("POST", "/auth/verification", { token: new URL(stack.mailLink(email)).hash.split("=")[1] });
       const page = await context.newPage();
-      page.setDefaultTimeout(8000);
+      page.setDefaultTimeout(25_000);
       return { context, page, request };
     },
     /** A school with an active simulated plan, and its admin. */

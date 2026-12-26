@@ -23,6 +23,7 @@
 | ADR-17 | Paket Guru yang berakhir hanya menutup perubahan. Membaca, mencetak, dan mengunduh kelas pribadi tetap terbuka | Data kelas milik guru, sehingga guru harus bisa mengambilnya |
 | ADR-18 | Nilai yang belum disimpan dihitung server lewat endpoint preview | Satu rumus untuk layar, Excel, dan cetakan. Pecahan eksak tidak perlu ditulis dua kali |
 | ADR-19 | Media Studio dibuat worker di server. Baris media sekaligus baris antrean | Produk lama membuat media lewat permintaan browser yang berulang, sehingga berhenti saat halaman ditutup |
+| ADR-29 | Item pustaka sekolah tetap terbit setelah pembuatnya keluar | Keputusan pemilik produk. Guru lain tetap dapat memakainya, dan admin dapat mencabutnya kapan saja |
 | ADR-28 | Tautan email saja tidak mengaktifkan akun, dan sesi saja tidak menambah cara masuk | Siapa pun bisa mengetik email orang lain, dan sesi terbuka bisa dipakai orang lain. Kata sandi membuktikan orangnya sama |
 | ADR-27 | PWA mengimpor komponen dari `apps/guru` dengan alias, bukan paket bersama | Hanya dua app yang memakainya dan produk lama juga begitu. Memindahkan ratusan berkas ke `packages/` tidak memberi manfaat sekarang |
 | ADR-26 | Pengingat langganan adalah perintah sekali jalan, bukan tugas di dalam server | Beberapa proses API tidak saling berebut, dan email sungguhan baru keluar setelah pemilik produk memasang penjadwal |
@@ -47,11 +48,12 @@
 
 ## Handoff
 
-### Perbaikan audit keamanan (T-11 dan T-12, 26 Desember 2026)
+### Perbaikan audit keamanan (T-11 sampai T-13, 26 Desember 2026)
 
 - Memperbaiki temuan audit kode. Laporan lengkap tidak disimpan di repo karena repo publik.
 - Berkas PDF tidak dipercaya: bookmark bisa berputar, satu gambar bisa ditempel ribuan kali, dan satu halaman bisa digambar tanpa selesai. Contohnya ada di `internal/pdf/hostile_test.go`.
-- `httpx.Exhausted` memeriksa batas tanpa menghitung. Pakai bila hanya kegagalan yang dihitung.
+- Batas yang hanya menghitung kegagalan memakai `httpx.Limit` sebelum pemeriksaan dan `httpx.GiveBack` setelah berhasil. Satu sekolah sering berbagi satu alamat, jadi batas per alamat bisa mengunci teman sekelas.
+- `accounts.ProvePassword` meminta kata sandi lagi sebelum tindakan yang memberi akses tetap. Sesi baru dari kata sandi dibuka lewat `proof.hold`, supaya tidak lolos dari reset yang sedang berjalan.
 - Data pribadi yang disimpan di browser wajib memakai awalan `imajilearn-` dan memuat ID akun. Kunci itu dihapus saat keluar dan saat akun lain masuk.
 - Setelah `signOut`, buka halaman berikutnya dengan muat penuh, bukan router, supaya memori ikut bersih.
 
@@ -104,4 +106,4 @@
 
 ### Akun
 
-T-01 sampai T-12 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Pekerjaan berikutnya menunggu keputusan di tracker. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.
+T-01 sampai T-13 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Pekerjaan berikutnya menunggu keputusan di tracker. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.

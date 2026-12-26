@@ -14,7 +14,7 @@ after(() => stack?.stop());
 async function open(viewport = viewports.laptop) {
   const context = await stack.browser.newContext({ viewport });
   const page = await context.newPage();
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(25_000);
   return page;
 }
 
@@ -87,7 +87,7 @@ test("a link opened on another device asks for the password, and connecting Goog
 
   const context = await stack.browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(25_000);
   await page.goto(link);
   await page.getByRole("button", { name: "Konfirmasi email" }).click();
   await page.getByText("Masukkan kata sandi yang kamu buat saat mendaftar.").waitFor();

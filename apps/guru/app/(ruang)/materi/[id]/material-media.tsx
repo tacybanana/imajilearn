@@ -97,7 +97,7 @@ function GenerateDialog({ material, kind, draft, onClose, onReady }: GeneratePro
   const [pages, setPages] = useState(draft?.pages ?? []);
   // Nothing useful can be made from the whole file, so the first step is to pick a part of it.
   const [selecting, setSelecting] = useState(material.pages > 0 && !draft && material.problem !== "");
-  const { start, media, working, error } = useGeneration(onReady);
+  const { start, release, media, working, error } = useGeneration(onReady);
   const question = draft ? t("studio.confirmCompleteMedia", { name }) : t(`studio.confirmCreate.${kind}`);
   const title = working && media ? progressText(t, media) : selecting ? t("studio.selectSection") : question;
   return (
@@ -110,6 +110,7 @@ function GenerateDialog({ material, kind, draft, onClose, onReady }: GeneratePro
           <p className="material-generate-source">{material.title}</p>
         </>
       }
+      onClosing={release}
       onClose={onClose}
     >
       {working ? (

@@ -42,7 +42,7 @@ Guru menyiapkan perangkat ajar dan menjalankan kelas dengan lebih sedikit pekerj
 - **REQ-SUB-03** H-7 pengingat; hari H email perpanjangan dan AI berhenti; admin punya tujuh hari untuk mengunduh arsip; H+7 akses ditutup dan email terakhir dikirim. Tidak ada penghapusan otomatis. Pengingat tidak dikirim dua kali atau setelah perpanjangan.
 - **REQ-SUB-04** Hak paket diperiksa Go pada API, URL langsung, file, dan ekspor.
 - **REQ-SCH-01** NPSN yang sudah terdaftar tidak dapat didaftarkan atau diklaim ulang lewat pembayaran.
-- **REQ-SCH-02** Undangan terikat email, sekolah, dan peran; berlaku tujuh hari, sekali klaim, dapat dicabut atau dikirim ulang. Undangan terbuka ikut dicabut saat pengirimnya keluar atau perannya tidak lagi boleh memberi undangan itu. Semua admin menerima email saat ada admin baru. Penerima melihat nama sekolah, peran, dan kebijakan data sebelum menyetujui.
+- **REQ-SCH-02** Undangan terikat email, sekolah, dan peran; berlaku tujuh hari, sekali klaim, dapat dicabut atau dikirim ulang. Undangan terbuka ikut dicabut saat pengirimnya keluar atau perannya tidak lagi boleh memberi undangan itu. Semua admin menerima email saat ada admin baru. Mengundang atau mengangkat admin meminta kata sandi. Penerima melihat nama sekolah, peran, dan kebijakan data sebelum menyetujui.
 - **REQ-SCH-03** Klaim memeriksa email, status sekolah, undangan, dan kursi dalam satu transaksi. Dua klaim bersamaan menghasilkan satu keanggotaan.
 - **REQ-SCH-04** Default 20 kursi staf, termasuk admin pertama, operator, guru, dan undangan aktif. Menurunkan batas tidak mengeluarkan anggota.
 - **REQ-SCH-05** Admin terakhir tidak dapat keluar atau diturunkan.
@@ -59,12 +59,12 @@ Guru menyiapkan perangkat ajar dan menjalankan kelas dengan lebih sedikit pekerj
 - **REQ-EXP-01** Admin mengunduh arsip XLSX dan JSON, termasuk dalam masa unduh. Arsip tidak memuat kode kartu atau kredensial.
 - **REQ-SPV-01** Guru mengajukan salinan ujian, LKPD, atau media ke sekolah dan dapat menariknya. Catatan supervisi dapat menunjuk salinan yang diajukan. Draf catatan hanya terlihat penulisnya, dan isinya terkunci setelah dibagikan ke guru.
 - **REQ-RPT-01** Laporan dapat dikunci. Setelah dikunci isinya tetap. Agregat menyembunyikan kelompok kurang dari lima siswa.
-- **REQ-RPT-02** Anggota sekolah berbagi perangkat lewat pustaka. Yang disalin menjadi milik penyalin, dan pencabutan tidak menghapus salinan itu.
+- **REQ-RPT-02** Anggota sekolah berbagi perangkat lewat pustaka. Yang disalin menjadi milik penyalin, dan pencabutan tidak menghapus salinan itu. Item tetap terbit setelah pembuatnya keluar, dan admin dapat mencabutnya.
 
 ### Kelas pribadi, portal siswa, dan Studio
 
 - **REQ-CLR-01** Guru mengelola roster, nilai, presensi manual, jurnal, dan jadwal pribadi.
-- **REQ-CLR-02** Siswa masuk dengan kode ruang, nama, dan PIN. Lima salah menunda 15 menit; sepuluh salah mengunci sampai guru membuka kunci atau mengganti PIN. PIN salah juga dibatasi 30 per koneksi dan 120 per kelas dalam 15 menit.
+- **REQ-CLR-02** Siswa masuk dengan kode ruang, nama, dan PIN. Lima salah menunda 15 menit; sepuluh salah mengunci sampai guru membuka kunci atau mengganti PIN. PIN salah juga dibatasi 60 per koneksi dan 300 per kelas dalam 15 menit.
 - **REQ-CLR-03** Guru membagikan bacaan, LKPD, atau ujian. Jawaban objektif dinilai otomatis, uraian menunggu guru, dan nilai masuk buku nilai setelah disetujui.
 - **REQ-STD-01** Modul Ajar memuat capaian, tujuan, kegiatan, dan asesmen. Media Ajar terdiri atas bacaan berilustrasi, slide, lagu, dan visual interaktif.
 - **REQ-STD-02** LKPD dan ujian dibuat, diedit, dicetak, dan dapat dibagikan ke ruang kelas.

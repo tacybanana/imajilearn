@@ -1,7 +1,7 @@
 "use client";
 
 import { api, call, type Schemas } from "@imajilearn/api-client";
-import { Confirm, Dialog, Form, Ready, SelectField, mediumDate, text, useLoad } from "@imajilearn/ui";
+import { Confirm, Dialog, Form, PasswordField, Ready, SelectField, mediumDate, text, useLoad } from "@imajilearn/ui";
 import { roleLabel, type Role } from "@imajilearn/ui/school";
 import { IdentificationCardIcon, SignOutIcon, UserGearIcon, UserMinusIcon, UsersIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -11,17 +11,41 @@ type Member = Schemas["MemberView"];
 type Open = { kind: "role" | "remove"; member: Member } | { kind: "leave" };
 
 function RoleForm({ member, onSaved, onClose }: { member: Member; onSaved: () => void; onClose: () => void }) {
+  const [role, setRole] = useState<Role>(member.role);
+  const save = (data: FormData) =>
+    call(
+      api.PATCH("/api/v1/school/members/{id}", {
+        params: { path: { id: member.id } },
+        body: { role: text(data, "role") as Role, version: member.version, currentPassword: String(data.get("currentPassword") ?? "") },
+      }),
+    ).then(onSaved);
   return (
-    <Form onSubmit={(data) => call(api.PATCH("/api/v1/school/members/{id}", { params: { path: { id: member.id } }, body: { role: text(data, "role") as Role, version: member.version } })).then(onSaved)}>
-      {({ busy }) => (
+    <Form onSubmit={save}>
+      {({ busy, field }) => (
         <>
-          <SelectField label="Peran" name="role" defaultValue={member.role} hint="Admin mengatur sekolah dan peran. Operator mengelola undangan dan anggota guru.">
+          <SelectField
+            label="Peran"
+            name="role"
+            defaultValue={member.role}
+            onChange={(event) => setRole(event.target.value as Role)}
+            hint="Admin mengatur sekolah dan peran. Operator mengelola undangan dan anggota guru."
+          >
             {Object.entries(roleLabel).map(([role, label]) => (
               <option key={role} value={role}>
                 {label}
               </option>
             ))}
           </SelectField>
+          {role === "ADMIN" && member.role !== "ADMIN" && (
+            <PasswordField
+              label="Kata sandi Anda"
+              name="currentPassword"
+              autoComplete="current-password"
+              required
+              hint="Mengangkat admin perlu dikonfirmasi."
+              error={field("currentPassword")}
+            />
+          )}
           <footer>
             <button type="button" className="btn" onClick={onClose}>
               Batal
@@ -90,7 +114,12 @@ export function Members() {
                               </button>
                             )}
                             {member !== own && (admin || member.role === "TEACHER") && (
-                              <button type="button" className="btn btn-small btn-danger" aria-label={`Keluarkan ${member.name}`} onClick={() => setOpen({ kind: "remove", member })}>
+                              <button
+                                type="button"
+                                className="btn btn-small btn-danger"
+                                aria-label={`Keluarkan ${member.name}`}
+                                onClick={() => setOpen({ kind: "remove", member })}
+                              >
                                 <UserMinusIcon size={16} aria-hidden /> Keluarkan
                               </button>
                             )}

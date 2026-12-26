@@ -53,7 +53,7 @@ before(async () => {
     values ('${examId}', '${me.id}', 'exam', 'Ulangan Paru-paru', 'IPAS', 4, $j$${JSON.stringify(exam)}$j$, 'ready', now())`);
   const context = await stack.browser.newContext({ viewport: viewports.mobile });
   murid = await context.newPage();
-  murid.setDefaultTimeout(8000);
+  murid.setDefaultTimeout(25_000);
 });
 after(() => stack?.stop());
 

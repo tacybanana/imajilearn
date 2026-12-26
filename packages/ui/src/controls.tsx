@@ -141,6 +141,8 @@ export const text = (data: FormData, name: string) => String(data.get(name) ?? "
 type DialogProps = {
   title: string;
   onClose: () => void;
+  /** Runs at once, while onClose waits for the closing animation. */
+  onClosing?: () => void;
   children: ReactNode;
   wide?: boolean;
   className?: string;
@@ -153,7 +155,7 @@ type DialogProps = {
  * Modal built on the native dialog element. Escape, the backdrop, the close button and Dismiss all close the element first,
  * and onClose runs once it has faded out. A locked dialog waits for the request it is sending.
  */
-export function Dialog({ title, onClose, children, wide, className = "", art, intro, locked }: DialogProps) {
+export function Dialog({ title, onClose, onClosing, children, wide, className = "", art, intro, locked }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   const { t } = useI18n();
@@ -179,7 +181,10 @@ export function Dialog({ title, onClose, children, wide, className = "", art, in
       className={`dialog${wide ? " dialog-wide" : ""}${art ? " dialog-ask" : ""} ${className}`.trim()}
       aria-labelledby={id}
       onCancel={(event) => locked && event.preventDefault()}
-      onClose={(event) => void closed(event.currentTarget)}
+      onClose={(event) => {
+        onClosing?.();
+        void closed(event.currentTarget);
+      }}
       onClick={(event) => !locked && outside(event) && event.currentTarget.close()}
     >
       {art && (

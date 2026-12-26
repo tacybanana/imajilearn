@@ -256,12 +256,19 @@ func (s *Service) registerMembers() {
 	type roleInput struct {
 		ID   string `path:"id" format:"uuid"`
 		Body struct {
-			Role    string `json:"role" enum:"ADMIN,OPERATOR,TEACHER"`
-			Version int    `json:"version"`
+			Role            string `json:"role" enum:"ADMIN,OPERATOR,TEACHER"`
+			Version         int    `json:"version"`
+			CurrentPassword string `json:"currentPassword,omitempty" maxLength:"128" doc:"Kata sandi pengirim. Wajib untuk peran ADMIN"`
 		}
 	}
 	huma.Register(s.api, s.Op("updateMember", http.MethodPatch, "/school/members/{id}", "Ubah peran anggota", Admins),
 		func(ctx context.Context, in *roleInput) (*httpx.Out[MemberView], error) {
+			// An admin can take over the school, so an open session alone must not appoint one.
+			if in.Body.Role == Admin && From(ctx).Role == Admin {
+				if err := s.acc.ProvePassword(ctx, From(ctx).Account.ID, in.Body.CurrentPassword); err != nil {
+					return nil, err
+				}
+			}
 			var v MemberView
 			var appointed bool
 			err := s.Change(ctx, Admins, func(tx pgx.Tx, m Member) error {

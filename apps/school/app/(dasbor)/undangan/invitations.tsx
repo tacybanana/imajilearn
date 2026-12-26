@@ -1,7 +1,7 @@
 "use client";
 
 import { api, call, type Schemas } from "@imajilearn/api-client";
-import { Confirm, Form, Ready, SelectField, TextField, mediumDate, text, useAction, useLoad, ErrorNotice } from "@imajilearn/ui";
+import { Confirm, Form, PasswordField, Ready, SelectField, TextField, mediumDate, text, useAction, useLoad, ErrorNotice } from "@imajilearn/ui";
 import { roleLabel, type Role } from "@imajilearn/ui/school";
 import { CheckIcon, CopyIcon, EnvelopeSimpleOpenIcon, PaperPlaneTiltIcon, ProhibitIcon, TicketIcon } from "@phosphor-icons/react";
 import { useState } from "react";
@@ -51,11 +51,17 @@ function SentLink({ sent, onClose }: { sent: Sent; onClose: () => void }) {
 }
 
 function InviteForm({ admin, onSent }: { admin: boolean; onSent: (sent: Sent) => void }) {
+  const [role, setRole] = useState<Role>("TEACHER");
   return (
     <Form
       className="card form"
       onSubmit={async (data) => {
-        const body = { email: text(data, "email"), role: (text(data, "role") || "TEACHER") as Role, sendEmail: data.has("sendEmail") };
+        const body = {
+          email: text(data, "email"),
+          role: (text(data, "role") || "TEACHER") as Role,
+          sendEmail: data.has("sendEmail"),
+          currentPassword: String(data.get("currentPassword") ?? ""),
+        };
         onSent(await call(api.POST("/api/v1/school/invitations", { body })));
       }}
     >
@@ -67,13 +73,23 @@ function InviteForm({ admin, onSent }: { admin: boolean; onSent: (sent: Sent) =>
           <div className="columns">
             <TextField label="Email penerima" name="email" type="email" maxLength={254} autoComplete="off" required error={field("email")} />
             {admin && (
-              <SelectField label="Peran" name="role" defaultValue="TEACHER" error={field("role")}>
+              <SelectField label="Peran" name="role" defaultValue="TEACHER" onChange={(event) => setRole(event.target.value as Role)} error={field("role")}>
                 <option value="TEACHER">{roleLabel.TEACHER}</option>
                 <option value="OPERATOR">{roleLabel.OPERATOR}</option>
                 <option value="ADMIN">{roleLabel.ADMIN}</option>
               </SelectField>
             )}
           </div>
+          {role === "ADMIN" && (
+            <PasswordField
+              label="Kata sandi Anda"
+              name="currentPassword"
+              autoComplete="current-password"
+              required
+              hint="Mengangkat admin perlu dikonfirmasi."
+              error={field("currentPassword")}
+            />
+          )}
           <label className="check">
             <input type="checkbox" name="sendEmail" defaultChecked />
             <span>Kirim undangan lewat email</span>

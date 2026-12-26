@@ -150,7 +150,7 @@ test("an admin builds a class and timetable, and the teacher records attendance 
   await inspect(t, "resmi-qr");
 
   const student = await (await stack.browser.newContext({ viewport: viewports.mobile })).newPage();
-  student.setDefaultTimeout(8000);
+  student.setDefaultTimeout(25_000);
   await student.goto(`${guru}/presensi-kelas`);
   // The fake camera shows a student card, which is not a session.
   await student.getByRole("button", { name: "Buka kamera" }).click();

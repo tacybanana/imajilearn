@@ -3549,6 +3549,8 @@ export interface components {
             items: components["schemas"]["Invitation"][];
         };
         InviteInputBody: {
+            /** @description Kata sandi pengirim. Wajib untuk peran ADMIN */
+            currentPassword?: string;
             /** Format: email */
             email: string;
             /** @enum {string} */
@@ -4759,6 +4761,8 @@ export interface components {
             score: number | null;
         };
         RoleInputBody: {
+            /** @description Kata sandi pengirim. Wajib untuk peran ADMIN */
+            currentPassword?: string;
             /** @enum {string} */
             role: "ADMIN" | "OPERATOR" | "TEACHER";
             /** Format: int64 */

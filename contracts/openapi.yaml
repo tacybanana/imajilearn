@@ -2633,6 +2633,10 @@ components:
     InviteInputBody:
       additionalProperties: false
       properties:
+        currentPassword:
+          description: Kata sandi pengirim. Wajib untuk peran ADMIN
+          maxLength: 128
+          type: string
         email:
           format: email
           maxLength: 254
@@ -5552,6 +5556,10 @@ components:
     RoleInputBody:
       additionalProperties: false
       properties:
+        currentPassword:
+          description: Kata sandi pengirim. Wajib untuk peran ADMIN
+          maxLength: 128
+          type: string
         role:
           enum:
             - ADMIN
