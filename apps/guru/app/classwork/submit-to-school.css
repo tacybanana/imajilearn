@@ -1,0 +1,44 @@
+.submit-school-button {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 15px;
+}
+
+/* Stays empty, and takes no space, for teachers without a school. */
+.submit-school-row:not(:empty) {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+
+.dialog.submit-school-dialog {
+  width: min(520px, calc(100% - 32px));
+}
+
+.submit-school-item {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.submit-school-item span,
+.submit-school-privacy {
+  color: var(--muted);
+}
+
+.submit-school-period {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.submit-school-privacy {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+@media print {
+  .submit-school-row {
+    display: none !important;
+  }
+}
