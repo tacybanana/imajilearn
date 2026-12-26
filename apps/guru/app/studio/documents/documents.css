@@ -1,0 +1,35 @@
+.section-dialog .source-section-create {
+  margin-top: 14px;
+  width: 100%;
+  min-height: 44px;
+}
+.section-dialog {
+  width: min(540px, calc(100% - 32px));
+}
+.section-dialog .field-error {
+  color: #9f392c;
+}
+.section-dialog .source-section-create {
+  background: var(--rust, #b64f38);
+  color: #fff;
+  font: inherit;
+  font-weight: 750;
+  border: 0;
+  padding: 12px;
+  border-radius: 12px;
+}
+
+.section-dialog > header {
+  margin-bottom: 18px;
+}
+.section-dialog > header h2 {
+  margin-right: 38px;
+}
+.section-dialog > header .icon-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+.section-dialog > .source-section-create {
+  margin-top: 14px;
+}
