@@ -127,6 +127,9 @@ func (s *Service) registerArchive() {
 	}
 	huma.Register(s.api, s.sch.Op("downloadArchive", http.MethodGet, "/school/archive", "Unduh arsip kelas resmi, juga selama masa unduh", schools.Archive),
 		func(ctx context.Context, in *archiveInput) (*httpx.File, error) {
+			if err := httpx.Limit(ctx, s.pool, "archive", schools.From(ctx).SchoolID, 20, time.Hour); err != nil {
+				return nil, err
+			}
 			var out *httpx.File
 			err := s.sch.Share(ctx, schools.Archive, func(tx pgx.Tx, m schools.Member) error {
 				a, err := collectArchive(ctx, tx, m)

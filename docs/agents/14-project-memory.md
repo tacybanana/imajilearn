@@ -47,12 +47,13 @@
 
 ## Handoff
 
-### Perbaikan audit keamanan (T-11, 26 Desember 2026)
+### Perbaikan audit keamanan (T-11 dan T-12, 26 Desember 2026)
 
-- Memperbaiki temuan tinggi dan sedang dari audit kode. Laporan lengkap tidak disimpan di repo karena repo publik.
+- Memperbaiki temuan audit kode. Laporan lengkap tidak disimpan di repo karena repo publik.
 - Berkas PDF tidak dipercaya: bookmark bisa berputar, satu gambar bisa ditempel ribuan kali, dan satu halaman bisa digambar tanpa selesai. Contohnya ada di `internal/pdf/hostile_test.go`.
 - `httpx.Exhausted` memeriksa batas tanpa menghitung. Pakai bila hanya kegagalan yang dihitung.
-- Temuan rendah belum dikerjakan. Daftarnya ada pada pemilik produk.
+- Data pribadi yang disimpan di browser wajib memakai awalan `imajilearn-` dan memuat ID akun. Kunci itu dihapus saat keluar dan saat akun lain masuk.
+- Setelah `signOut`, buka halaman berikutnya dengan muat penuh, bukan router, supaya memori ikut bersih.
 
 ### PWA dan rencana migrasi (T-10, 26 Desember 2026)
 
@@ -103,4 +104,4 @@
 
 ### Akun
 
-T-01 sampai T-11 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Pekerjaan berikutnya menunggu keputusan di tracker. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.
+T-01 sampai T-12 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Pekerjaan berikutnya menunggu keputusan di tracker. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.

@@ -199,8 +199,14 @@ func (s *Service) registerRoom() {
 			Notice bool `json:"notice" doc:"Wajib benar saat pertama kali dibuka"`
 		}
 	}
-	huma.Register(s.api, s.writing("openPortal", http.MethodPut, "/classrooms/{id}/portal", "Buka atau tutup Ruang Kelas"),
+	huma.Register(s.api, httpx.Op("openPortal", http.MethodPut, "/classrooms/{id}/portal", "Buka atau tutup Ruang Kelas. Menutup tidak butuh paket", s.acc.Require),
 		func(ctx context.Context, in *portalInput) (*httpx.Out[Portal], error) {
+			// Students can keep signing in after a plan ends, so the teacher has to stay able to stop that.
+			if in.Body.Open {
+				if err := billing.NeedGuru(ctx, s.pool, accounts.From(ctx).ID); err != nil {
+					return nil, err
+				}
+			}
 			var v *Portal
 			err := accounts.Change(ctx, s.pool, func(tx pgx.Tx, me accounts.Account) error {
 				if _, err := classroom.Own(ctx, tx, me.ID, in.ID); err != nil {
@@ -243,7 +249,7 @@ func (s *Service) registerRoom() {
 			})
 		})
 
-	signOut := s.writing("signOutStudents", http.MethodDelete, "/classrooms/{id}/portal/sessions", "Keluarkan semua siswa dari semua perangkat")
+	signOut := httpx.Op("signOutStudents", http.MethodDelete, "/classrooms/{id}/portal/sessions", "Keluarkan semua siswa dari semua perangkat, juga tanpa paket", s.acc.Require)
 	signOut.DefaultStatus = http.StatusOK
 	huma.Register(s.api, signOut, func(ctx context.Context, in *RoomPath) (*httpx.Out[Portal], error) {
 		return s.changePortal(ctx, in.ID, func(tx pgx.Tx) error {

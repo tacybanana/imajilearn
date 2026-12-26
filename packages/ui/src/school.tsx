@@ -85,7 +85,7 @@ function Join() {
     );
   }
   if (error?.code === "INVITATION_EMAIL_MISMATCH") {
-    const switchAccount = () => run(signOut).then((ok) => ok && router.replace(loginPath(`/gabung#undangan=${token}`)));
+    const switchAccount = () => run(signOut).then((ok) => ok && window.location.replace(loginPath(`/gabung#undangan=${token}`)));
     return (
       <>
         <Notice tone="danger">{error.message}</Notice>

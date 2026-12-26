@@ -65,8 +65,10 @@ test("a protected page survives sign-up and email verification in a new tab", as
   await tab.getByText("Profil disimpan.").waitFor();
   await tab.locator("summary").click();
   await inspect(tab, "guru-menu-akun");
+  await tab.evaluate(() => localStorage.setItem("imajilearn-grades:uji", "{}"));
   await tab.getByRole("button", { name: "Keluar" }).click();
   await tab.waitForURL("**/masuk");
+  assert.deepEqual(await tab.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith("imajilearn-"))), []);
   await tab.goto(`${guru}/beranda`);
   await tab.waitForURL("**/masuk?lanjut=*");
   await page.context().close();

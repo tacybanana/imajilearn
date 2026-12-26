@@ -6,7 +6,7 @@ import { useNotify } from "@guru/notify";
 import { Confirm, Dialog, signOut, useAccount, useI18n } from "@imajilearn/ui";
 import { GoogleLink, PasswordForm, ProfileForm } from "@imajilearn/ui/auth";
 import { LinkIcon, LockKeyholeIcon, LogOutIcon, PencilLineIcon } from "lucide-react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { PageTitle } from "../shell";
 import "./account.css";
@@ -16,7 +16,6 @@ type Open = "profile" | "password" | "google" | "logout";
 export function Account() {
   const { t } = useI18n();
   const { me } = useAccount();
-  const router = useRouter();
   const notify = useNotify();
   // Google sends people back here with a reason when connecting failed.
   const [open, setOpen] = useState<Open | undefined>(useSearchParams().has("galat") ? "google" : undefined);
@@ -83,7 +82,7 @@ export function Account() {
           danger
           onConfirm={async () => {
             await signOut();
-            router.replace("/masuk");
+            window.location.replace("/app/masuk");
           }}
           onClose={close}
         />

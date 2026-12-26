@@ -212,6 +212,26 @@ func TestWrongPINsFromOneConnectionLeaveTheClassOpen(t *testing.T) {
 	r.signIn(browser, r.citra, r.pins[r.citra]).OK()
 }
 
+func TestATeacherWithoutAPlanCanStillCloseTheRoom(t *testing.T) {
+	r := open(t)
+	student := r.student(r.budi)
+	r.app.Exec(`update subscriptions set active_until = now() - interval '1 day'`)
+	r.guru.Do("PUT", r.path+"/portal", body{"open": true, "notice": true}).Fails(403, "PLAN_REQUIRED")
+	r.guru.Do("DELETE", r.path+"/portal/sessions", nil).OK()
+	student.Get("/student/session").Fails(401, "STUDENT_SESSION_REQUIRED")
+	r.guru.Do("PUT", r.path+"/portal", body{"open": false, "notice": true}).OK()
+	r.signIn(r.app.Guru(), r.budi, r.pins[r.budi]).Fails(404, "PORTAL_NOT_FOUND")
+}
+
+func TestClassCodesCannotBeGuessed(t *testing.T) {
+	r := open(t)
+	browser := r.app.Guru()
+	for range 60 {
+		browser.Get("/rooms/ZZZZZZ").Fails(404, "PORTAL_NOT_FOUND")
+	}
+	browser.Get("/rooms/"+r.code).Fails(429, "RATE_LIMITED")
+}
+
 func TestExamFromSharingToGradebook(t *testing.T) {
 	r := open(t)
 	r.share(body{"column": nil}).Fails(422, "VALIDATION_FAILED")

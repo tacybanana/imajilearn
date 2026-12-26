@@ -26,11 +26,31 @@ export function RequireAccount({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (signedOut) router.replace(loginPath(pathname + window.location.search + window.location.hash));
   }, [signedOut, pathname, router]);
+  const id = data?.id;
+  useEffect(() => {
+    if (id) forget(id);
+  }, [id]);
   if (signedOut) return <Loading label="Membuka halaman masuk" />;
   if (data) return <AccountContext value={{ me: data, reload }}>{children}</AccountContext>;
   return error ? <Failure error={error} retry={reload} /> : <Loading />;
 }
 
+/** Unsaved grades, attendance and notes are kept under keys that start like this and hold the account ID. */
+const personal = "imajilearn-";
+
+/** Drops what earlier people left in this browser. Without an ID it drops everything personal. */
+function forget(keep?: string) {
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(personal) && !(keep && key.includes(keep))) localStorage.removeItem(key);
+    }
+  } catch {
+    // Without storage there is nothing left behind.
+  }
+}
+
+/** Callers open the next page with a full load, so nothing of this person stays in memory either. */
 export async function signOut() {
   await call(api.POST("/api/v1/auth/logout"));
+  forget();
 }

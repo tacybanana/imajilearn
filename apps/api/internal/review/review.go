@@ -39,14 +39,14 @@ func (s *Service) Register() {
 
 const (
 	termSubmissions = 60
-	filesLimit      = 25 << 20
+	filesLimit      = studio.FilesLimit
 	listLimit       = 500
 )
 
 var (
 	errSubmission      = httpx.Fail(http.StatusNotFound, "SUBMISSION_NOT_FOUND", "Pengajuan tidak ditemukan.")
 	errSubmissionLimit = httpx.Fail(http.StatusConflict, "SUBMISSION_LIMIT", "Maksimal 60 pengajuan per semester.")
-	errTooLarge        = httpx.Fail(http.StatusRequestEntityTooLarge, "SUBMISSION_TOO_LARGE", "Gambar dan audio terlalu besar untuk satu pengajuan.")
+	errTooLarge        = studio.ErrTooLarge
 	errFile            = httpx.Fail(http.StatusNotFound, "FILE_NOT_FOUND", "Berkas tidak ditemukan.")
 )
 
@@ -170,6 +170,10 @@ func (s *Service) registerSubmissions() {
 	type createInput struct{ Body NewSubmission }
 	huma.Register(s.api, s.sch.Op("submitWork", http.MethodPost, "/school/submissions", "Ajukan salinan perangkat milik sendiri ke sekolah", schools.Members),
 		func(ctx context.Context, in *createInput) (*httpx.Out[SchoolSubmission], error) {
+			// The limit per term can be avoided by naming another term, so the day has one too.
+			if err := httpx.Limit(ctx, s.pool, "submission", schools.From(ctx).ID, 60, 24*time.Hour); err != nil {
+				return nil, err
+			}
 			var v SchoolSubmission
 			b := in.Body
 			err := s.sch.Change(ctx, schools.Members, func(tx pgx.Tx, m schools.Member) error {

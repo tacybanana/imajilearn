@@ -84,14 +84,14 @@ Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pa
 
 ## Studio dan AI
 
-- Materi berisi teks atau satu berkas PDF/TXT hingga 10 MB dan 100 halaman. PDF dibaca PDFium dalam sandbox WebAssembly tanpa akses berkas. Setiap pekerjaan PDF punya batas waktu, dan satu akun memakai satu dari dua sandbox pada satu waktu.
+- Materi berisi teks atau satu berkas PDF/TXT hingga 10 MB dan 100 halaman. PDF dibaca PDFium dalam sandbox WebAssembly tanpa akses berkas. Setiap pekerjaan PDF punya batas waktu, dan satu akun memakai satu dari dua sandbox pada satu waktu. Berkas dengan lebih dari satu juta karakter ditolak.
 - Satu baris `media` mewakili satu hasil untuk satu pasangan materi, jenis, dan pilihan halaman. Baris itu juga pekerjaan antrean, sehingga pembuatan berlanjut setelah halaman ditutup atau server dimulai ulang.
 - Bagian teks yang sudah jadi dan ID tugas gambar berbayar disimpan. Percobaan ulang tidak membelinya lagi.
 - Pesanan lagu ditandai sebelum dikirim. Bila jawabannya tidak jelas, pesanan tidak diulang karena mungkin sudah dibayar. Menunggu rekaman tidak menahan worker.
 - Sorotan lirik hanya tampil bila setiap kata yang dinyanyikan cocok dengan lirik.
 - Satu media memberi tiga kesempatan membuat ulang gambar. Gambar lama tetap tampil sampai gantinya selesai, dan kegagalan mengembalikan kesempatan serta kuotanya.
 - Visual interaktif berasal dari 13 model yang digambar aplikasi. AI hanya memilih model dan menulis keterangan. Setiap keterangan wajib punya kutipan yang benar-benar ada di materi, dan kutipan itu diperiksa server.
-- Satu pembuatan memakai satu unit kuota. Unit dicadangkan di bawah kunci baris, dihitung per hari WIB, dan dikembalikan bila penyedia gagal. Kegagalan setelah panggilan berbayar hanya dikembalikan tiga kali per akun per hari. Guru sekolah memakai batas per orang dan batas sekolah; Guru mandiri memakai batas platform. Nol menutup akses, kosong memakai angka bawaan.
+- Satu pembuatan memakai satu unit kuota. Unit dicadangkan di bawah kunci baris, dihitung per hari WIB, dan dikembalikan bila penyedia gagal. Kegagalan setelah panggilan berbayar hanya dikembalikan tiga kali per akun per hari. Satu akun memakai paling banyak dua dari empat worker. Guru sekolah memakai batas per orang dan batas sekolah; Guru mandiri memakai batas platform. Nol menutup akses, kosong memakai angka bawaan.
 - Ujian, LKPD, dan Modul Ajar memakai satu tabel `documents` dan satu set endpoint yang sama bentuknya. Yang berbeda per jenis hanya aturan isi, jumlah butir, varian salinan, dan generator.
 - Dokumen menyimpan salinan teks sumber, sehingga tetap utuh setelah materinya berubah atau dihapus. Pustaka memuat 20 dokumen per jenis.
 - Isi tidak dapat disunting selama AI menulis. Guru dapat menghentikannya; bagian yang sudah jadi tetap ada, dan kuota hanya kembali bila belum ada permintaan yang dikirim.

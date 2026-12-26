@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -150,9 +151,12 @@ func Cookie(cfg config.Config, name, value string, ttl time.Duration) http.Cooki
 
 func normalizeEmail(email string) string { return strings.ToLower(strings.TrimSpace(email)) }
 
+// leaves finds an empty or dotted step before the query. Browsers resolve such steps, and what is left can name another site.
+var leaves = regexp.MustCompile(`(?i)^[^?#]*/(/|(\.|%2e){1,2}([/?#]|$))`)
+
 // safeReturn keeps post-login navigation inside the app that started it.
 func safeReturn(path, fallback string) string {
-	if len(path) > 500 || !strings.HasPrefix(path, "/") || strings.HasPrefix(path, "//") || strings.ContainsAny(path, "\\\r\n\t") {
+	if len(path) > 500 || !strings.HasPrefix(path, "/") || strings.ContainsAny(path, "\\\r\n\t") || leaves.MatchString(path) {
 		return fallback
 	}
 	return path

@@ -42,6 +42,9 @@ func slidesOf(raw json.RawMessage) (d Slides, problem string) {
 	if !isShort(d.Title, 120) || len(d.Slides) == 0 {
 		return d, "Isi title dan paling sedikit satu slide."
 	}
+	if len(d.Slides) > partLimit {
+		return d, "Buat paling banyak 12 slide."
+	}
 	for i, s := range d.Slides {
 		if !isShort(s.Title, 100) || len(s.Points) < 1 || len(s.Points) > 4 || !distinct(s.Points, len(s.Points), 160) {
 			return d, "Setiap slide butuh title dan 1 sampai 4 points berbeda dalam batas karakter."

@@ -14,7 +14,7 @@ import {
   UserRoundIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { BrandLink, LanguageSwitcher } from "../brand";
 import { useMySchool } from "../classwork/my-school";
@@ -85,7 +85,6 @@ const initial = (name: string) => name.trim().charAt(0).toLocaleUpperCase("id");
 function AccountMenu() {
   const { t } = useI18n();
   const { me } = useAccount();
-  const router = useRouter();
   const { run, busy } = useAction();
   const { data: school } = useMySchool();
   const menu = useRef<HTMLDetailsElement>(null);
@@ -142,7 +141,7 @@ function AccountMenu() {
             </Link>
           </>
         )}
-        <button type="button" disabled={busy} onClick={() => run(signOut).then((ok) => ok && router.replace("/masuk"))}>
+        <button type="button" disabled={busy} onClick={() => run(signOut).then((ok) => ok && window.location.replace("/masuk"))}>
           <LogOutIcon size={20} aria-hidden />
           {t(busy ? "logoutPending" : "logout")}
         </button>

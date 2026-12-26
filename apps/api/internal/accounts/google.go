@@ -206,14 +206,27 @@ func (s *Service) confirmLink(ctx context.Context, token, password string) (acco
 	return accountID, returnTo, err
 }
 
-func (s *Service) unlinkGoogle(ctx context.Context, id string) error {
-	tag, err := s.pool.Exec(ctx, `
-		delete from google_identities g using accounts a
-		where g.account_id = a.id and a.id = $1 and a.password_hash is not null`, id)
-	if err == nil && tag.RowsAffected() == 0 {
-		return httpx.Fail(http.StatusConflict, "PASSWORD_REQUIRED", "Buat kata sandi sebelum melepas Google.")
-	}
-	return err
+// unlinkGoogle also ends every other session, because the Google account may belong to someone who should no longer be signed in.
+func (s *Service) unlinkGoogle(ctx context.Context, id, session string) error {
+	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `
+			delete from google_identities g using accounts a
+			where g.account_id = a.id and a.id = $1 and a.password_hash is not null`, id)
+		if err == nil && tag.RowsAffected() == 0 {
+			return httpx.Fail(http.StatusConflict, "PASSWORD_REQUIRED", "Buat kata sandi sebelum melepas Google.")
+		}
+		if err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `delete from oauth_states where account_id = $1`, id); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(ctx, `delete from google_links where account_id = $1`, id); err != nil {
+			return err
+		}
+		_, err = tx.Exec(ctx, `delete from sessions where account_id = $1 and token_hash <> $2`, id, secret.Hash(session))
+		return err
+	})
 }
 
 func (s *Service) googleFailure(ctx context.Context, surface, reason string, err error) string {

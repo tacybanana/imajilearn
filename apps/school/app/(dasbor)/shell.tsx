@@ -14,7 +14,11 @@ import { SearchDialog } from "./search-dialog";
 const never = () => () => {};
 
 function Shortcut({ value }: { value: string }) {
-  const mac = useSyncExternalStore(never, () => /Mac|iPhone|iPad/.test(navigator.userAgent), () => false);
+  const mac = useSyncExternalStore(
+    never,
+    () => /Mac|iPhone|iPad/.test(navigator.userAgent),
+    () => false,
+  );
   return <kbd aria-hidden>{mac ? `⌘${value}` : `Ctrl ${value}`}</kbd>;
 }
 
@@ -95,7 +99,6 @@ function Switcher({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function Sidebar({ onSearch, onNavigate }: { onSearch: () => void; onNavigate?: () => void }) {
-  const router = useRouter();
   const pathname = usePathname();
   const { me } = useAccount();
   const { school } = useSession();
@@ -117,7 +120,7 @@ function Sidebar({ onSearch, onNavigate }: { onSearch: () => void; onNavigate?: 
       </nav>
       <div className="sidebar-foot">
         <ErrorNotice error={error} />
-        <button type="button" className="nav-link" disabled={busy} onClick={() => run(signOut).then((ok) => ok && router.replace("/masuk"))}>
+        <button type="button" className="nav-link" disabled={busy} onClick={() => run(signOut).then((ok) => ok && window.location.replace("/masuk"))}>
           <SignOutIcon size={18} aria-hidden />
           <span>Keluar</span>
           <small title={me.name}>

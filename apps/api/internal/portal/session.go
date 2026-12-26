@@ -28,7 +28,9 @@ const (
 	// Wrong PINs in one class: from one connection, which a whole school may share, and from everywhere.
 	wrongPerIP    = 30
 	wrongPerClass = 120
-	liveSession   = `x.expires_at > now() and x.last_seen_at > now() - interval '7 days'`
+	// Codes that do not exist, from one connection.
+	wrongCodes  = 60
+	liveSession = `x.expires_at > now() and x.last_seen_at > now() - interval '7 days'`
 )
 
 var (
@@ -47,7 +49,9 @@ func errPINPause(left time.Duration) error {
 // pupil is the signed-in student, with the class and the teacher the work belongs to.
 type pupil struct {
 	id, name, classroomID, teacherID string
-	session                          StudentSession
+	// secret keeps a shuffled worksheet from being put back in order with the public ID of its task.
+	secret  string
+	session StudentSession
 }
 
 type RosterEntry struct {
@@ -108,6 +112,7 @@ func (s *Service) authenticate(ctx context.Context, token string) (p pupil, err 
 		from student_sessions x join students s on s.id = x.student_id join classrooms c on c.id = s.classroom_id join accounts a on a.id = c.account_id join portals p on p.classroom_id = c.id
 		where x.token_hash = $1 and `+liveSession, hash).
 		Scan(&p.id, &p.name, &v.Student.RollNumber, &p.classroomID, &v.Classroom, &p.teacherID, &v.Code, &open, &active, &stale)
+	p.secret = s.cfg.StudentPINSecret
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
 		return p, errSession
@@ -149,8 +154,15 @@ type CodePath struct {
 
 func (s *Service) openRoom(ctx context.Context, code string) (classroomID string, v Roster, err error) {
 	v.Code = code
+	ip := httpx.ClientFrom(ctx).IP
+	if err := httpx.Exhausted(ctx, s.pool, "room-miss", ip, wrongCodes); err != nil {
+		return "", v, err
+	}
 	err = s.pool.QueryRow(ctx, `select c.id, c.name from portals p join classrooms c on c.id = p.classroom_id where p.code = $1 and p.open`, code).Scan(&classroomID, &v.Classroom)
 	if errors.Is(err, pgx.ErrNoRows) {
+		if err := httpx.Limit(ctx, s.pool, "room-miss", ip, wrongCodes, attemptIn); err != nil {
+			return "", v, err
+		}
 		err = errCode
 	}
 	return classroomID, v, err
@@ -163,7 +175,11 @@ func (s *Service) registerSignIn() {
 			if err != nil {
 				return nil, err
 			}
-			if err := httpx.Limit(ctx, s.pool, "room", id, 300, attemptIn); err != nil {
+			// One connection cannot use up what the whole class needs to open the sign-in page.
+			if err := httpx.Limit(ctx, s.pool, "room-ip", id+"|"+httpx.ClientFrom(ctx).IP, 300, attemptIn); err != nil {
+				return nil, err
+			}
+			if err := httpx.Limit(ctx, s.pool, "room", id, 3000, attemptIn); err != nil {
 				return nil, err
 			}
 			rows, err := s.pool.Query(ctx, `select s.id, s.roll_number, s.name from students s join classrooms c on c.id = s.classroom_id join accounts a on a.id = c.account_id
@@ -203,7 +219,7 @@ func (s *Service) registerSignIn() {
 			var student RosterEntry
 			var refused error
 			err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) (err error) {
-				student, refused, err = s.signIn(ctx, tx, id, in.Body.StudentID, in.Body.PIN)
+				student, refused, err = s.signIn(ctx, tx, id, in.Code, in.Body.StudentID, in.Body.PIN)
 				if err != nil || refused != nil {
 					return err
 				}
@@ -235,24 +251,25 @@ func (s *Service) registerSignIn() {
 
 	type signedOut struct {
 		SetCookie http.Cookie `header:"Set-Cookie"`
+		Clear     string      `header:"Clear-Site-Data"`
 	}
 	huma.Register(s.api, httpx.Op("signOutStudent", http.MethodDelete, "/student/session", "Keluar dari perangkat ini", httpx.Public),
 		func(ctx context.Context, in *SessionCookie) (*signedOut, error) {
 			_, err := s.pool.Exec(ctx, `delete from student_sessions where token_hash = $1`, secret.Hash(s.token(*in)))
-			return &signedOut{SetCookie: accounts.Cookie(s.cfg, sessionCookie, "", 0)}, err
+			return &signedOut{SetCookie: accounts.Cookie(s.cfg, sessionCookie, "", 0), Clear: accounts.ClearCache}, err
 		})
 }
 
 // signIn checks one PIN. refused is what to tell the student, while err undoes everything.
-func (s *Service) signIn(ctx context.Context, tx pgx.Tx, classroomID, studentID, pin string) (v RosterEntry, refused, err error) {
+func (s *Service) signIn(ctx context.Context, tx pgx.Tx, classroomID, code, studentID, pin string) (v RosterEntry, refused, err error) {
 	var active, blocked bool
 	var hash []byte
 	var wrong int
 	var left time.Duration
-	// The shared lock on the portal orders this against a teacher who signs everyone out.
+	// The shared lock on the portal orders this against a teacher who signs everyone out. The code is checked again under it.
 	err = tx.QueryRow(ctx, `select s.id, s.roll_number, s.name, coalesce(s.left_on > `+here+`, true), p.hash, p.wrong, p.blocked, coalesce(p.locked_until - now(), '0')
 		from student_pins p join students s on s.id = p.student_id join portals r on r.classroom_id = s.classroom_id join classrooms c on c.id = s.classroom_id join accounts a on a.id = c.account_id
-		where s.id = $1 and s.classroom_id = $2 for update of p for share of r`, studentID, classroomID).
+		where s.id = $1 and s.classroom_id = $2 and r.code = $3 and r.open for update of p for share of r`, studentID, classroomID, code).
 		Scan(&v.ID, &v.RollNumber, &v.Name, &active, &hash, &wrong, &blocked, &left)
 	v.Name = shortName(v.Name)
 	switch {

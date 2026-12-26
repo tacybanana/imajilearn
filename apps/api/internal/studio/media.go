@@ -267,6 +267,9 @@ func (s *Service) registerMedia() {
 	}
 	huma.Register(s.api, s.writing("draftMedia", http.MethodPost, "/media", "Siapkan draf untuk materi dan halaman yang dipilih"),
 		func(ctx context.Context, in *draftInput) (*httpx.Out[Media], error) {
+			if err := httpx.Limit(ctx, s.pool, "draft", accounts.From(ctx).ID, 200, time.Hour); err != nil {
+				return nil, err
+			}
 			var v Media
 			err := s.change(ctx, func(tx pgx.Tx, me string) error {
 				m, err := ownMaterial(ctx, tx, me, in.Body.MaterialID)

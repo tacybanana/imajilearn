@@ -57,12 +57,17 @@ func (s *Service) register(ctx context.Context, in registration) (string, error)
 	if err != nil {
 		return "", err
 	}
-	return browser, s.sendVerification(ctx, email, in.name, in.surface, token)
+	return browser, s.sendVerification(ctx, email, in.surface, token)
 }
 
-func (s *Service) sendVerification(ctx context.Context, email, name, surface, token string) error {
+// sendVerification counts every mail to an address, whether it comes from a new registration or from the resend button.
+// The text leaves out the name, because a stranger may have typed it.
+func (s *Service) sendVerification(ctx context.Context, email, surface, token string) error {
+	if err := httpx.Limit(ctx, s.pool, "verify-mail", email, 8, time.Hour); err != nil {
+		return err
+	}
 	return s.deliver(ctx, mail.Compose(email, "verify/"+token[:16], "Verifikasi email ImajiLearn",
-		[]string{"Halo " + name + ", buka tautan ini untuk mengaktifkan akunmu. Tautan berlaku satu jam dan hanya dapat dipakai sekali.",
+		[]string{"Buka tautan ini untuk mengaktifkan akunmu. Tautan berlaku satu jam dan hanya dapat dipakai sekali.",
 			"Abaikan email ini bila bukan kamu yang mendaftar."},
 		"Verifikasi email", s.origin(surface)+"/verifikasi#token="+token))
 }
@@ -83,18 +88,18 @@ func (s *Service) emailExists(ctx context.Context, q db.Q, email string) (ok boo
 // resend replaces the link, so an older email stops working.
 func (s *Service) resend(ctx context.Context, browser string) error {
 	token := secret.New()
-	var email, name, surface string
+	var email, surface string
 	err := s.pool.QueryRow(ctx, `
 		update registrations set token_hash = $2, expires_at = now() + $3::interval, sent_count = sent_count + 1
 		where secret_hash = $1 and expires_at > now() - interval '1 day' and sent_count < 5
-		returning email, name, surface`, secret.Hash(browser), secret.Hash(token), linkLifetime).Scan(&email, &name, &surface)
+		returning email, surface`, secret.Hash(browser), secret.Hash(token), linkLifetime).Scan(&email, &surface)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return httpx.Fail(http.StatusConflict, "RESEND_UNAVAILABLE", "Tautan tidak dapat dikirim ulang. Daftar kembali untuk mendapat tautan baru.")
 	}
 	if err != nil {
 		return err
 	}
-	return s.sendVerification(ctx, email, name, surface, token)
+	return s.sendVerification(ctx, email, surface, token)
 }
 
 var errRegistrant = httpx.Fail(http.StatusConflict, "REGISTRATION_PASSWORD_REQUIRED", "Masukkan kata sandi yang kamu buat saat mendaftar.")
@@ -156,6 +161,10 @@ func (s *Service) login(ctx context.Context, email, password string) (string, er
 		return "", err
 	}
 	if err := httpx.Limit(ctx, s.pool, "login", email+"|"+ip, 5, 15*time.Minute); err != nil {
+		return "", err
+	}
+	// Guesses spread over many addresses still meet a limit. It is high, so that a stranger cannot easily lock the owner out.
+	if err := httpx.Limit(ctx, s.pool, "login-email", email, 100, time.Hour); err != nil {
 		return "", err
 	}
 	var id string

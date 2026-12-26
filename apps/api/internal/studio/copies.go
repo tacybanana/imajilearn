@@ -50,6 +50,11 @@ const worksheetPicture = "picture"
 func pictureName(media, position int) string { return fmt.Sprintf("%d-picture-%d", media, position) }
 func songName(media, number int) string      { return fmt.Sprintf("%d-song-%d", media, number) }
 
+// FilesLimit is how many bytes of pictures and songs one copy may hold.
+const FilesLimit = 25 << 20
+
+var ErrTooLarge = httpx.Fail(http.StatusRequestEntityTooLarge, "SUBMISSION_TOO_LARGE", "Gambar dan audio terlalu besar untuk satu pengajuan.")
+
 // Freeze copies work of its owner. mediaID limits a material to one media with the text it was made from.
 // Without files, pictures and songs of a material stay behind. A worksheet always keeps its picture, because it is useless without.
 func Freeze(ctx context.Context, tx pgx.Tx, owner, kind, id, mediaID string, files bool) (Copy, []CopyFile, error) {
@@ -115,6 +120,17 @@ func freezeMaterial(ctx context.Context, tx pgx.Tx, owner, id, mediaID string, f
 	}
 	if mediaID != "" && len(ids) == 0 {
 		return c, nil, errMedia
+	}
+	if files {
+		// Measured before anything is loaded, because all media of one material together can be very large.
+		var size int64
+		if err := tx.QueryRow(ctx, `select coalesce((select sum(octet_length(body)) from media_pictures where media_id::text = any($1)), 0)
+			+ coalesce((select sum(octet_length(body)) from media_songs where media_id::text = any($1)), 0)`, ids).Scan(&size); err != nil {
+			return c, nil, err
+		}
+		if size > FilesLimit {
+			return c, nil, ErrTooLarge
+		}
 	}
 	pages := []int{}
 	for _, one := range ids {

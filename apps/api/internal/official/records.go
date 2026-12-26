@@ -140,6 +140,9 @@ func (s *Service) registerRecords() {
 				return err
 			}
 			if id == "" {
+				if err := roomFor(ctx, tx, `official_assessments`, c.ID); err != nil {
+					return err
+				}
 				err = tx.QueryRow(ctx, `insert into official_assessments (class_id, day, title, recorded_by) values ($1, $2::date, $3, $4) returning id`, c.ID, b.Day, title, m.ID).Scan(&id)
 			} else {
 				err = updateVersioned(ctx, tx, errAssessment, `official_assessments`, `day = $4::date, title = $5, recorded_by = $6`, id, c.ID, version, b.Day, title, m.ID)
@@ -213,6 +216,9 @@ func (s *Service) registerRecords() {
 				return err
 			}
 			if id == "" {
+				if err := roomFor(ctx, tx, `official_journals`, c.ID); err != nil {
+					return err
+				}
 				err = tx.QueryRow(ctx, `insert into official_journals (class_id, day, title, note, recorded_by) values ($1, $2::date, $3, $4, $5) returning id`, c.ID, b.Day, title, b.Note, m.ID).Scan(&id)
 			} else {
 				err = updateVersioned(ctx, tx, errJournal, `official_journals`, `day = $4::date, title = $5, note = $6, recorded_by = $7`, id, c.ID, version, b.Day, title, b.Note, m.ID)
@@ -269,4 +275,18 @@ func updateVersioned(ctx context.Context, tx pgx.Tx, missing error, table, assig
 	_, err = tx.Exec(ctx, `update `+table+` set `+assignments+`, version = version + 1, updated_at = now() where id = $1 and class_id = $2 and version = $3`,
 		append([]any{id, classID, version}, args...)...)
 	return err
+}
+
+// classRecords is far more than a school year needs. Every list of a class loads all of its records.
+const classRecords = 500
+
+func roomFor(ctx context.Context, tx pgx.Tx, table, classID string) error {
+	var n int
+	if err := tx.QueryRow(ctx, `select count(*) from `+table+` where class_id = $1`, classID).Scan(&n); err != nil {
+		return err
+	}
+	if n >= classRecords {
+		return httpx.Fail(http.StatusConflict, "RECORD_LIMIT", "Satu kelas memuat paling banyak 500 catatan. Hapus yang tidak dipakai.")
+	}
+	return nil
 }

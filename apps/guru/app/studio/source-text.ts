@@ -3,7 +3,7 @@ export type Block = Inline | { kind: "list"; items: { text: string; value?: numb
 
 const chapter = /^(?:bab|bagian|subbab)\s+(?:\d+|[ivx]+)\b/iu;
 const lettered = /^[A-Z][.)]\s+[A-Z][A-Z\s]+$/u;
-const marked = /^(#{1,4})\s+(.+)$/u;
+const marked = /^(#{1,4})\s+(\S.*)$/u;
 const bullet = /^(?:([0-9]+)[.)]|[•●▪◦*-])\s+(.+)/u;
 const caption = /^(?:gambar|figure|fig\.?|diagram|ilustrasi|tabel)\s+\d/iu;
 

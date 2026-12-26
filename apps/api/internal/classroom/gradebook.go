@@ -6,6 +6,7 @@ import (
 	"math"
 	"math/big"
 	"net/http"
+	"time"
 
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/jackc/pgx/v5"
@@ -546,6 +547,9 @@ func (s *Service) registerGradebooks() {
 		})
 
 	export := func(ctx context.Context, classroomID, subjectID string, semester int) (*httpx.File, error) {
+		if err := httpx.Limit(ctx, s.pool, "grade-export", accounts.From(ctx).ID, 60, time.Hour); err != nil {
+			return nil, err
+		}
 		var file *httpx.File
 		err := s.snapshot(ctx, func(tx pgx.Tx, me accounts.Account) error {
 			c, err := detail(ctx, tx, me.ID, classroomID)

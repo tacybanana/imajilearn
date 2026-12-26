@@ -254,6 +254,24 @@ func TestReports(t *testing.T) {
 	s.admin.Post("/school/reports", draft(32, "Draf")).Fails(403, "SCHOOL_PLAN_REQUIRED")
 }
 
+func TestLockedReportsFollowTheTeacherSetting(t *testing.T) {
+	t.Parallel()
+	s := open(t)
+	s.app.Exec(`update schools set operator_sees_teachers = true`)
+	path := "/school/reports/" + id(31)
+	s.admin.Post("/school/reports", body{"id": id(31), "title": "Laporan", "note": "", "academicYear": s.year, "semester": s.semester}).OK()
+	s.admin.Post(path+"/lock", body{"title": "Laporan", "note": "", "version": 1}).OK().Is("figures.overview.teachersHidden", false)
+	s.operator.Get(path).OK().Is("figures.overview.teachersHidden", false)
+
+	s.app.Exec(`update schools set operator_sees_teachers = false`)
+	if n := s.operator.Get(path).OK().Is("figures.overview.teachersHidden", true).Len("figures.overview.teachers"); n != 0 {
+		t.Fatalf("an operator still reads %d teachers", n)
+	}
+	if n := s.admin.Get(path).OK().Is("figures.overview.teachersHidden", false).Len("figures.overview.teachers"); n == 0 {
+		t.Fatal("the admin lost the figures")
+	}
+}
+
 func TestLibrary(t *testing.T) {
 	t.Parallel()
 	s := open(t)

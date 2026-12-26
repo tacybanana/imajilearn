@@ -25,6 +25,7 @@ Status: Planned, In progress, In review (PR terbuka), Blocked, Done (sudah masuk
 | T-09 | Operasional platform | In review | [PR 18](https://github.com/tacybanana/imajilearn/pull/18) | [Operasional](../evidence/T-09/operasional.png), [log audit](../evidence/T-09/log.png), uji Go, 47 uji unit, 15 uji browser |
 | T-10 | PWA, uji akhir, rencana migrasi | In review | [PR 19](https://github.com/tacybanana/imajilearn/pull/19) | [Beranda dan jadwal](../evidence/T-10/beranda-jadwal.png), [materi dan kelas](../evidence/T-10/materi-kelas.png), [rencana migrasi](../plans/02-migrasi-data.md), uji Go, 47 uji unit, 66 uji browser |
 | T-11 | Perbaikan audit keamanan | In review | [PR 20](https://github.com/tacybanana/imajilearn/pull/20) | [Verifikasi](../evidence/T-11/verifikasi.png), [Google](../evidence/T-11/google.png), uji Go, 47 uji unit, 67 uji browser |
+| T-12 | Tindak lanjut audit: sesi, batas, dan data di browser | In review | [PR 21](https://github.com/tacybanana/imajilearn/pull/21) | Uji Go, 48 uji unit, 67 uji browser |
 
 ## Butuh keputusan pemilik produk
 
@@ -37,4 +38,7 @@ Status: Planned, In progress, In review (PR terbuka), Blocked, Done (sudah masuk
 | D-05 | Penjadwal pengingat di produksi dan domain pengirim | Perintah pengingat dijalankan manual |
 | D-07 | Izin memakai tiga halaman bahan ajar fotosintesis pada demo dan landing | Halaman tetap tampil seperti produk lama. Asal dan lisensinya belum tercatat |
 | D-08 | Sumber angka belanja AI yang terverifikasi, misalnya tagihan Kie.ai | Hanya kredit yang dilaporkan dan perkiraan rupiah yang tampil |
+| D-09 | Apakah mengangkat admin harus meminta kata sandi lagi | Semua admin hanya diberi tahu lewat email |
+| D-10 | Kapan kunci jawaban tampil bila kiriman terlambat masih diterima | Kunci tampil setelah tenggat, juga sebelum kiriman terlambat masuk |
+| D-11 | Nasib item pustaka sekolah setelah pembuatnya keluar | Item tetap terbit |
 | D-06 | Backlog di bagian akhir spec produk | Tidak dikerjakan |

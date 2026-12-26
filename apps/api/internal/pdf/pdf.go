@@ -33,6 +33,9 @@ const (
 	// TextLimit is how much text one generation reads, in characters.
 	TextLimit = 40_000
 
+	// readLimit is how much text a whole file may hold, far more than a hundred full pages. A small file can unpack into much more.
+	readLimit = 1_000_000
+
 	previewSize = 1800
 	figureSize  = 1300
 )
@@ -46,7 +49,8 @@ var (
 // Compiling the module takes several seconds, so it happens once and stays.
 var pool = sync.OnceValues(func() (pdfium.Pool, error) {
 	// Exception handling is what the library sets by itself. Closing on a finished context is what lets a deadline stop PDFium.
-	run := wazero.NewRuntimeConfig().WithCoreFeatures(api.CoreFeaturesV2 | experimental.CoreFeaturesExceptionHandling).WithCloseOnContextDone(true)
+	run := wazero.NewRuntimeConfig().WithCoreFeatures(api.CoreFeaturesV2 | experimental.CoreFeaturesExceptionHandling).WithCloseOnContextDone(true).
+		WithMemoryLimitPages(512 << 20 / 65536)
 	return webassembly.Init(webassembly.Config{MinIdle: 0, MaxIdle: 1, MaxTotal: 2, FSConfig: wazero.NewFSConfig(), RuntimeConfig: run})
 })
 
@@ -158,7 +162,12 @@ func Read(body []byte) (Document, error) {
 	err := with(body, readTime, func(d *doc) error {
 		headings := d.outline()
 		found := map[int]string{}
+		left := readLimit
 		for number := 1; number <= d.pages; number++ {
+			// Counting happens inside the sandbox, before any text reaches this process.
+			if left -= d.characters(number); left < 0 {
+				return ErrUnreadable
+			}
 			text, err := d.GetPageText(&requests.GetPageText{Page: d.page(number)})
 			if err != nil {
 				return ErrUnreadable
@@ -179,6 +188,19 @@ func Read(body []byte) (Document, error) {
 		return nil
 	})
 	return out, err
+}
+
+func (d *doc) characters(number int) int {
+	page, err := d.FPDFText_LoadPage(&requests.FPDFText_LoadPage{Page: d.page(number)})
+	if err != nil {
+		return 0
+	}
+	defer func() { _, _ = d.FPDFText_ClosePage(&requests.FPDFText_ClosePage{TextPage: page.TextPage}) }()
+	count, err := d.FPDFText_CountChars(&requests.FPDFText_CountChars{TextPage: page.TextPage})
+	if err != nil {
+		return 0
+	}
+	return count.Count
 }
 
 var spaces = regexp.MustCompile(`[ \t\x{00a0}]+`)

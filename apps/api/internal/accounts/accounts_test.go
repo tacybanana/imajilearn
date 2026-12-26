@@ -135,7 +135,7 @@ func TestReturnPathStaysInsideTheApp(t *testing.T) {
 	t.Parallel()
 	app := apitest.New(t)
 	app.SignUp("Sari", "a@example.test")
-	for _, path := range []string{"https://evil.example", "//evil.example", `/\evil.example`, "javascript:alert(1)", "/a\nb"} {
+	for _, path := range []string{"https://evil.example", "//evil.example", `/\evil.example`, "/.//evil.example", "/a/..//evil.example", "/%2e%2E//evil.example", "javascript:alert(1)", "/a\nb"} {
 		app.Guru().Post("/auth/login", body{"email": "a@example.test", "password": apitest.Password, "returnTo": path}).OK().Is("returnTo", "/beranda")
 	}
 }

@@ -128,8 +128,12 @@ func TestGoogleLinkingNeedsThePassword(t *testing.T) {
 	app.Guru().Post("/auth/google/link", body{"password": apitest.Password}).Fails(410, "LINK_EXPIRED")
 	c.Post("/auth/google/link", body{"password": apitest.Password}).OK().Is("returnTo", invite)
 	c.Get("/me").OK().Is("id", id).Is("googleLinked", true)
+	stranger := app.Guru()
+	g.signIn(t, stranger, "guru", "")
+	stranger.Get("/me").OK().Is("id", id)
 	c.Do("DELETE", "/me/google", nil).OK()
 	c.Get("/me").OK().Is("googleLinked", false)
+	stranger.Get("/me").Fails(401, "UNAUTHENTICATED")
 }
 
 func TestConnectingGoogleStaysOnTheSignedInAccount(t *testing.T) {

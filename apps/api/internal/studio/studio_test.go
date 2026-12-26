@@ -286,6 +286,21 @@ func TestAStoppedWorkerIsReplaced(t *testing.T) {
 	guru.Get(path).OK().Is("status", "failed").Is("problem.code", "MEDIA_INTERRUPTED")
 }
 
+func TestOneTeacherLeavesWorkersForOthers(t *testing.T) {
+	t.Parallel()
+	app := apitest.New(t)
+	busy, other := app.PaidGuru("Bu Rani", "rani@example.test"), app.PaidGuru("Pak Budi", "budi@example.test")
+	for n := range 3 {
+		generate(app, busy, 1+n, "Air mengalir ke tempat rendah.")
+	}
+	late := generate(app, other, 10, "Air mengalir ke tempat rendah.")
+	app.Exec(`update media set status = 'running', tries = 1, run_after = now() + interval '5 minutes' where id in (select id from media where account_id = $1 limit 2)`, busy.ID)
+	if n := app.Work(); n != 1 {
+		t.Fatalf("%d jobs ran, want only the other teacher's", n)
+	}
+	other.Get(late).OK().Is("status", "ready")
+}
+
 func TestPaidRefundsAreLimited(t *testing.T) {
 	t.Parallel()
 	app := apitest.New(t)

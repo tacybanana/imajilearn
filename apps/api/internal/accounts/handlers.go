@@ -86,6 +86,15 @@ type cookieOutput struct {
 	Body      message
 }
 
+// ClearCache makes the browser forget private files, which it may otherwise show for a day after someone signed out.
+const ClearCache = `"cache"`
+
+type SignedOut struct {
+	SetCookie []http.Cookie `header:"Set-Cookie"`
+	Clear     string        `header:"Clear-Site-Data"`
+	Body      message
+}
+
 type me struct {
 	Account
 	HasPassword  bool   `json:"hasPassword"`
@@ -395,15 +404,15 @@ func (s *Service) registerProfile() {
 		})
 
 	huma.Register(s.api, httpx.Op("unlinkGoogle", http.MethodDelete, "/me/google", "Lepas akun Google", s.Require),
-		func(ctx context.Context, _ *struct{}) (*struct{}, error) {
-			return nil, s.unlinkGoogle(ctx, From(ctx).ID)
+		func(ctx context.Context, in *SessionCookie) (*struct{}, error) {
+			return nil, s.unlinkGoogle(ctx, From(ctx).ID, s.pick(in.Host, in.Plain))
 		})
 
 	huma.Register(s.api, httpx.Op("logout", http.MethodPost, "/auth/logout", "Keluar dari perangkat ini", httpx.Public),
-		func(ctx context.Context, in *SessionCookie) (*cookieOutput, error) {
+		func(ctx context.Context, in *SessionCookie) (*SignedOut, error) {
 			if err := s.endSession(ctx, s.pick(in.Host, in.Plain)); err != nil {
 				return nil, err
 			}
-			return &cookieOutput{SetCookie: []http.Cookie{s.cookie("session", "", 0)}, Body: okBody}, nil
+			return &SignedOut{SetCookie: []http.Cookie{s.cookie("session", "", 0)}, Clear: ClearCache, Body: okBody}, nil
 		})
 }

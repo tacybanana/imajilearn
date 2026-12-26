@@ -235,7 +235,15 @@ func TestRolesAndLastAdmin(t *testing.T) {
 	admin.Do("DELETE", "/school/membership", nil).Fails(409, "LAST_ADMIN")
 	admin.Do("PATCH", "/school/members/"+id(admin), map[string]any{"role": "TEACHER", "version": 1}).Fails(409, "LAST_ADMIN")
 	admin.Do("PATCH", "/school/members/"+id(operator), map[string]any{"role": "ADMIN", "version": 9}).Fails(409, "VERSION_CONFLICT")
+	app.Mail.Take()
 	admin.Do("PATCH", "/school/members/"+id(operator), map[string]any{"role": "ADMIN", "version": 1}).OK().Is("role", "ADMIN")
+	told := map[string]bool{}
+	for _, m := range app.Mail.Take() {
+		told[m.To] = strings.Contains(m.Subject, "Admin baru")
+	}
+	if len(told) != 2 || !told["admin@example.test"] || !told["operator@example.test"] {
+		t.Fatalf("mail about the new admin went to %v", told)
+	}
 	admin.Do("DELETE", "/school/membership", nil).OK()
 	admin.Get("/school").Fails(404, "SCHOOL_NOT_FOUND")
 

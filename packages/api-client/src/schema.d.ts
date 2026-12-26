@@ -629,7 +629,7 @@ export interface paths {
         };
         /** Ruang Kelas beserta tugasnya */
         get: operations["getRoom"];
-        /** Buka atau tutup Ruang Kelas */
+        /** Buka atau tutup Ruang Kelas. Menutup tidak butuh paket */
         put: operations["openPortal"];
         post?: never;
         delete?: never;
@@ -699,7 +699,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Keluarkan semua siswa dari semua perangkat */
+        /** Keluarkan semua siswa dari semua perangkat, juga tanpa paket */
         delete: operations["signOutStudents"];
         options?: never;
         head?: never;
@@ -5988,6 +5988,7 @@ export interface operations {
             /** @description OK */
             200: {
                 headers: {
+                    "Clear-Site-Data"?: string;
                     "Set-Cookie"?: string;
                     [name: string]: unknown;
                 };
@@ -8706,7 +8707,10 @@ export interface operations {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: never;
+            cookie?: {
+                "__Host-session"?: string;
+                session?: string;
+            };
         };
         requestBody?: never;
         responses: {
@@ -11606,6 +11610,7 @@ export interface operations {
             /** @description No Content */
             204: {
                 headers: {
+                    "Clear-Site-Data"?: string;
                     "Set-Cookie"?: string;
                     [name: string]: unknown;
                 };

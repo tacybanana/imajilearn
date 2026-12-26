@@ -3,6 +3,7 @@ package schools
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
@@ -14,6 +15,8 @@ import (
 	"github.com/tacybanana/imajilearn/apps/api/internal/billing"
 	"github.com/tacybanana/imajilearn/apps/api/internal/db"
 	"github.com/tacybanana/imajilearn/apps/api/internal/httpx"
+	"github.com/tacybanana/imajilearn/apps/api/internal/mail"
+	"github.com/tacybanana/imajilearn/apps/api/internal/secret"
 )
 
 var (
@@ -260,11 +263,13 @@ func (s *Service) registerMembers() {
 	huma.Register(s.api, s.Op("updateMember", http.MethodPatch, "/school/members/{id}", "Ubah peran anggota", Admins),
 		func(ctx context.Context, in *roleInput) (*httpx.Out[MemberView], error) {
 			var v MemberView
+			var appointed bool
 			err := s.Change(ctx, Admins, func(tx pgx.Tx, m Member) error {
 				target, err := liveMember(ctx, tx, m.SchoolID, in.ID)
 				if err != nil {
 					return err
 				}
+				appointed = in.Body.Role == Admin && target.Role != Admin
 				if target.Version != in.Body.Version {
 					return httpx.ErrVersion
 				}
@@ -287,6 +292,9 @@ func (s *Service) registerMembers() {
 			})
 			if err != nil {
 				return nil, err
+			}
+			if appointed {
+				s.tellAdmins(ctx, v.ID)
 			}
 			return httpx.OK(v), nil
 		})
@@ -341,6 +349,26 @@ func keepAdmin(ctx context.Context, tx pgx.Tx, schoolID string, target MemberVie
 	return err
 }
 
+// tellAdmins mails every admin about a new one, who included. An open session is enough to appoint an admin, so it must not go unnoticed.
+func (s *Service) tellAdmins(ctx context.Context, membershipID string) {
+	type letter struct{ Email, School, Name string }
+	rows, err := s.pool.Query(ctx, `select a.email, s.name, n.name from memberships new join accounts n on n.id = new.account_id join schools s on s.id = new.school_id
+		join memberships m on m.school_id = s.id and m.role = 'ADMIN' and m.ended_at is null join accounts a on a.id = m.account_id where new.id = $1`, membershipID)
+	var letters []letter
+	if err == nil {
+		letters, err = pgx.CollectRows(rows, pgx.RowToStructByPos[letter])
+	}
+	for _, l := range letters {
+		err = errors.Join(err, s.mail.Send(ctx, mail.Compose(l.Email, "admin/"+membershipID+"/"+secret.Fingerprint(l.Email+time.Now().Format(time.DateOnly)), "Admin baru di "+l.School,
+			[]string{l.Name + " sekarang admin " + l.School + " dan dapat mengelola anggota serta data sekolah.", "Bila ini tidak seharusnya terjadi, ubah perannya dan ganti kata sandimu."},
+			"Lihat anggota", s.cfg.SchoolOrigin+"/anggota")))
+	}
+	// The change is already saved, so a mail failure must not turn it into an error.
+	if err != nil {
+		slog.Error("admin notice failed", "requestId", httpx.RequestID(ctx), "error", err)
+	}
+}
+
 // revokeBeyond withdraws the open invitations a member may no longer give out. Otherwise they could come back through one of their own.
 func revokeBeyond(ctx context.Context, tx pgx.Tx, membershipID, role string) error {
 	_, err := tx.Exec(ctx, `
@@ -358,6 +386,10 @@ func end(ctx context.Context, tx pgx.Tx, m Member, target MemberView, action str
 		return err
 	}
 	if err := revokeBeyond(ctx, tx, target.ID, ""); err != nil {
+		return err
+	}
+	// Reflections were opened for this school only, so the next one does not see them.
+	if _, err := tx.Exec(ctx, `update teaching_logs l set share_reflection = false from memberships m where m.id = $1 and l.account_id = m.account_id and l.share_reflection`, target.ID); err != nil {
 		return err
 	}
 	// What a teacher handed in goes with them. Notes, reports and official classes stay with the school.

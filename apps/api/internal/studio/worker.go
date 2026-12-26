@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"log/slog"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -87,10 +88,16 @@ func (s *Service) Work(ctx context.Context) (bool, error) {
 	return false, nil
 }
 
+// perAccount is how many of the workers one account may keep busy, so that a long queue of one teacher leaves room for others.
+const perAccount = 2
+
 // next claims the oldest waiting row of a table.
 func next(table, columns string) string {
 	return `update ` + table + ` set status = 'running', tries = tries + 1, run_after = now() + $1::interval where id = (
-		select id from ` + table + ` where status in ('queued', 'running') and run_after <= now() order by run_after for update skip locked limit 1)
+		select q.id from ` + table + ` q where q.status in ('queued', 'running') and q.run_after <= now()
+			and (select count(*) from media r where r.account_id = q.account_id and r.status = 'running' and r.run_after > now())
+				+ (select count(*) from documents r where r.account_id = q.account_id and r.status = 'running' and r.run_after > now()) < ` + strconv.Itoa(perAccount) + `
+			order by q.run_after for update of q skip locked limit 1)
 		returning id, kind, unit_id, tries, ` + columns
 }
 

@@ -128,7 +128,8 @@ export function Form({ onSubmit, children, className = "form" }: FormProps) {
     void run(() => onSubmit(data));
   };
   return (
-    <form className={className} onSubmit={submit} aria-busy={busy}>
+    // Before the page is interactive the browser submits by itself. POST keeps a password out of the address bar then.
+    <form method="post" className={className} onSubmit={submit} aria-busy={busy}>
       {children({ busy, error, field: (name) => error?.fields[name] })}
       <FormError error={error} />
     </form>

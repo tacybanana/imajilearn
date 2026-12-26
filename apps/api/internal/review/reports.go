@@ -318,7 +318,14 @@ func (s *Service) registerReports() {
 		if v.Report, err = oneReport(ctx, q, m, id); err != nil {
 			return v, err
 		}
-		v.Figures, err = reportFigures(ctx, q, m, v.Report)
+		if v.Figures, err = reportFigures(ctx, q, m, v.Report); err != nil || m.Role != schools.Operator || v.LockedAt == nil {
+			return v, err
+		}
+		// A locked report keeps its figures, but the school may have closed the details of teachers since then.
+		open, err := seesTeachers(ctx, q, m.SchoolID)
+		if err == nil && !open {
+			v.Figures.Overview.hideTeachers()
+		}
 		return v, err
 	}
 
@@ -345,6 +352,9 @@ func (s *Service) registerReports() {
 		func(ctx context.Context, in *createInput) (*httpx.Out[Report], error) {
 			b := in.Body
 			if err := b.clean(); err != nil {
+				return nil, err
+			}
+			if err := httpx.Limit(ctx, s.pool, "report", schools.From(ctx).ID, 60, 24*time.Hour); err != nil {
 				return nil, err
 			}
 			var v Report

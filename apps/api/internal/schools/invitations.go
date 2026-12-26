@@ -83,6 +83,10 @@ func roleName(role string) string {
 
 func (s *Service) deliver(ctx context.Context, m Member, inv Invitation, token string, email bool) (*httpx.Out[sentInvitation], error) {
 	out := sentInvitation{Invitation: inv, Link: s.link(inv.Role, token)}
+	if email && httpx.Limit(ctx, s.pool, "invite-mail", inv.Email, 5, 24*time.Hour) != nil {
+		// One address gets a few mails a day at most. The link in the response still works.
+		email = false
+	}
 	if email {
 		var school string
 		if err := s.pool.QueryRow(ctx, `select name from schools where id = $1`, m.SchoolID).Scan(&school); err != nil {
@@ -124,6 +128,10 @@ func (s *Service) registerInvitations() {
 	huma.Register(s.api, s.Op("createInvitation", http.MethodPost, "/school/invitations", "Undang staf lewat email atau tautan", Staff),
 		func(ctx context.Context, in *inviteInput) (*httpx.Out[sentInvitation], error) {
 			email, token := strings.ToLower(strings.TrimSpace(in.Body.Email)), secret.New()
+			// One member cannot use up what the whole school may send.
+			if err := httpx.Limit(ctx, s.pool, "invite-by", From(ctx).ID, 100, 24*time.Hour); err != nil {
+				return nil, err
+			}
 			if err := httpx.Limit(ctx, s.pool, "invite", From(ctx).SchoolID, 200, 24*time.Hour); err != nil {
 				return nil, err
 			}
@@ -186,6 +194,10 @@ func (s *Service) registerInvitations() {
 	}
 	huma.Register(s.api, s.Op("renewInvitation", http.MethodPost, "/school/invitations/{id}/renewal", "Ganti tautan undangan dan mulai lagi tujuh hari", Staff),
 		func(ctx context.Context, in *renewInput) (*httpx.Out[sentInvitation], error) {
+			// One member cannot use up what the whole school may send.
+			if err := httpx.Limit(ctx, s.pool, "invite-by", From(ctx).ID, 100, 24*time.Hour); err != nil {
+				return nil, err
+			}
 			if err := httpx.Limit(ctx, s.pool, "invite", From(ctx).SchoolID, 200, 24*time.Hour); err != nil {
 				return nil, err
 			}
@@ -352,6 +364,7 @@ func (s *Service) registerClaim() {
 				return nil, errStaleConsent
 			}
 			me := accounts.From(ctx)
+			var admin string
 			err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 				o, err := readOffer(ctx, tx, in.Body.Token)
 				if err != nil {
@@ -396,9 +409,15 @@ func (s *Service) registerClaim() {
 				if err := Log(ctx, tx, m, "member.joined", &m.ID); err != nil {
 					return err
 				}
+				if m.Role == Admin {
+					admin = m.ID
+				}
 				out, err = s.read(ctx, tx, m)
 				return err
 			})
+			if err == nil && admin != "" {
+				s.tellAdmins(ctx, admin)
+			}
 			return out, uniqueError(err)
 		})
 }

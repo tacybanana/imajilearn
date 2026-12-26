@@ -65,6 +65,16 @@ func TestFiguresAreCounted(t *testing.T) {
 	}
 }
 
+func TestTooMuchTextIsRefused(t *testing.T) {
+	text := "BT /F 1 Tf 10 10 Td " + strings.Repeat("("+strings.Repeat("a", 1000)+") Tj ", 1100) + "ET"
+	body := file("<< /Type /Catalog /Pages 2 0 R >>", onePage,
+		"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Contents 4 0 R /Resources << /Font << /F 5 0 R >> >> >>",
+		stream("", text), "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
+	if d, err := Read(body); !errors.Is(err, ErrUnreadable) {
+		t.Fatalf("%d pages, %v", len(d.Pages), err)
+	}
+}
+
 // Each form draws the next one twenty times, so the last one would be drawn billions of times.
 func TestASlowPageGivesItsInstanceBack(t *testing.T) {
 	objects := []string{"<< /Type /Catalog /Pages 2 0 R >>", onePage,

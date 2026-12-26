@@ -170,12 +170,17 @@ func GuruCover(ctx context.Context, q db.Q, accountID string) (allowed bool, sch
 }
 
 // RequireGuru guards the paid Guru features. It runs after accounts.Require.
-func (s *Service) RequireGuru(ctx huma.Context, next func(huma.Context)) {
-	allowed, _, err := GuruCover(ctx.Context(), s.pool, accounts.From(ctx.Context()).ID)
+// NeedGuru is the rule of RequireGuru for a handler where only some requests need a plan.
+func NeedGuru(ctx context.Context, q db.Q, accountID string) error {
+	allowed, _, err := GuruCover(ctx, q, accountID)
 	if err == nil && !allowed {
 		err = errPlanRequired
 	}
-	if err != nil {
+	return err
+}
+
+func (s *Service) RequireGuru(ctx huma.Context, next func(huma.Context)) {
+	if err := NeedGuru(ctx.Context(), s.pool, accounts.From(ctx.Context()).ID); err != nil {
 		httpx.Reject(s.api, ctx, err)
 		return
 	}

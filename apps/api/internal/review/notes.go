@@ -98,6 +98,9 @@ func (s *Service) registerNotes() {
 	}
 	huma.Register(s.api, s.sch.Op("draftNote", http.MethodPost, "/school/notes", "Simpan catatan supervisi sebagai draf", schools.Admins),
 		func(ctx context.Context, in *createInput) (*httpx.Out[SupervisionNote], error) {
+			if err := httpx.Limit(ctx, s.pool, "note", schools.From(ctx).ID, 300, 24*time.Hour); err != nil {
+				return nil, err
+			}
 			b := in.Body
 			b.Findings, b.FollowUp = strings.TrimSpace(b.Findings), strings.TrimSpace(b.FollowUp)
 			if b.Findings == "" {

@@ -146,7 +146,7 @@ func (p pupil) detail(ctx context.Context, q db.Q, id string) (v StudentTaskDeta
 		if err = json.Unmarshal(s.content, &w); err != nil {
 			return v, err
 		}
-		v.Worksheet = worksheetFor(w, id)
+		v.Worksheet = worksheetFor(w, p.secret+id)
 	default:
 		for _, mediaID := range s.mediaIDs {
 			m, err := studio.MediaOf(ctx, q, p.teacherID, mediaID)

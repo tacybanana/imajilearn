@@ -101,6 +101,15 @@ type Overview struct {
 	Presence       Figures            `json:"presence"`
 }
 
+func (v *Overview) hideTeachers() {
+	v.Teachers, v.TeachersHidden = []TeacherReadiness{}, true
+	for _, f := range []*Figures{&v.Grades, &v.Presence} {
+		for i := range f.Groups {
+			f.Groups[i].TeacherID, f.Groups[i].Teacher = nil, ""
+		}
+	}
+}
+
 func seesTeachers(ctx context.Context, q db.Q, schoolID string) (open bool, err error) {
 	err = q.QueryRow(ctx, `select operator_sees_teachers from schools where id = $1`, schoolID).Scan(&open)
 	return open, err
