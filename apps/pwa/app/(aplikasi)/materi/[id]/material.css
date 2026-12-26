@@ -1,0 +1,112 @@
+/* The page of one material fills the whole width of the column. */
+.mobile-material {
+  margin: -16px -22px 0;
+}
+
+.mobile-material .material-page {
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.mobile-material .material-navigation {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-radius: 0;
+}
+
+.mobile-material .material-return {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 15px;
+}
+
+.mobile-material .material-tabs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+}
+
+.mobile-material :is(.material-tab-group, .material-tab-source) {
+  display: contents;
+}
+
+.mobile-material .material-tabs a {
+  min-width: 0;
+  min-height: 60px;
+  gap: 4px;
+  padding: 6px 1px;
+  border-radius: 16px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.mobile-material .material-tab-art {
+  width: 28px;
+  height: 26px;
+}
+
+.mobile-material .material-tab-label {
+  display: none;
+}
+
+.mobile-material .material-tab-label-short {
+  display: inline;
+}
+
+.mobile-material .material-panel {
+  padding: 20px;
+  border-radius: 0;
+}
+
+.mobile-material .material-source-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mobile-material .material-source-inner {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+
+.mobile-material .material-panel h1 {
+  font-size: 26px;
+  line-height: 1.25;
+  letter-spacing: -0.5px;
+}
+
+.mobile-material .material-source-text {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.mobile-material .material-source-text p {
+  margin: 0 0 18px;
+}
+
+.mobile-material .material-source-download {
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.mobile-material .material-source-download span {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@media (max-width: 360px) {
+  .mobile-material {
+    margin-inline: -16px;
+  }
+}

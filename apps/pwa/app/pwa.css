@@ -1,0 +1,749 @@
+/* The installed app: one narrow column with the Guru components in a smaller coat. Measured from the original. */
+:root {
+  --muted: #62716d;
+  --line: #e1e4dc;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  background: #eaece5;
+  line-height: 1.5;
+}
+
+h1 {
+  font-size: 30px;
+  font-weight: 850;
+  line-height: 1.2;
+  letter-spacing: -0.8px;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.3px;
+}
+
+h3 {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Controls */
+.btn {
+  gap: 9px;
+  min-height: 48px;
+  padding: 11px 17px;
+  border-color: #cbd4c8;
+  border-radius: 12px;
+  background: #fffdf9;
+  font-size: 1rem;
+}
+
+.btn-primary {
+  border-color: transparent;
+  background: var(--rust);
+}
+
+.btn-primary:hover {
+  background: #a44630;
+}
+
+.btn-danger,
+.btn-danger:hover {
+  background: #a6372a;
+}
+
+.icon-btn {
+  border-radius: 12px;
+}
+
+.icon-btn:hover {
+  background: #edece3;
+}
+
+.icon-btn.is-danger,
+.is-danger {
+  color: #a1392d;
+}
+
+.form {
+  gap: 19px;
+}
+
+.field {
+  gap: 8px;
+}
+
+.field label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.input,
+.input-group .input {
+  min-height: 49px;
+  padding-block: 12px;
+  padding-left: 13px;
+  border: 1px solid #b9c5bb;
+  border-radius: 11px;
+  background-color: #fff;
+}
+
+.input:not(select) {
+  padding-right: 13px;
+}
+
+.input-group .input {
+  padding-right: 58px;
+}
+
+.input:read-only:not(select) {
+  background: #f2f2eb;
+}
+
+textarea.input {
+  min-height: 100px;
+}
+
+.search .input {
+  padding-left: 46px;
+  border-color: #c8cfc3;
+  border-radius: 13px;
+}
+
+.search svg {
+  left: 14px;
+}
+
+.field-error,
+.notice-danger {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f9e7df;
+  color: #8b352c;
+  font-size: 14px;
+}
+
+.field > .field-error {
+  margin: 0;
+  padding: 8px 12px;
+}
+
+.text-link {
+  gap: 6px;
+  color: var(--rust);
+}
+
+.info-note {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* Dialogs rise from the bottom of the screen. */
+.dialog,
+.dialog-wide,
+.dialog-ask {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(480px, 100%);
+  max-width: 100%;
+  max-height: 90dvh;
+  margin: 0 auto;
+  padding: 22px 24px calc(28px + env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 25px 25px 0 0;
+  overscroll-behavior: contain;
+  box-shadow: none;
+}
+
+.dialog::before {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 35px;
+  height: 4px;
+  border-radius: 4px;
+  background: #c8cfc3;
+  translate: -50%;
+  content: "";
+}
+
+.dialog::backdrop {
+  background: #172a3066;
+  backdrop-filter: none;
+}
+
+.dialog > header h2 {
+  font-size: 23px;
+}
+
+.dialog > :not(header) {
+  margin-bottom: 0;
+}
+
+.dialog-ask {
+  grid-template-columns: 64px minmax(0, 1fr);
+  padding-top: 34px;
+}
+
+.dialog-ask > header h2 {
+  font-size: 21px;
+}
+
+.dialog.dialog-ask > footer {
+  grid-column: 1 / -1;
+}
+
+.dialog footer {
+  gap: 12px;
+}
+
+.dialog footer .btn {
+  flex: 1;
+  min-height: 48px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog {
+    opacity: 0;
+    translate: 0 30px;
+    scale: none;
+    transition:
+      opacity 180ms ease-in,
+      translate 180ms ease-in,
+      display 180ms allow-discrete,
+      overlay 180ms allow-discrete;
+  }
+
+  .dialog[open] {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .dialog[open] {
+      opacity: 0;
+      translate: 0 30px;
+    }
+  }
+}
+
+.sheet-menu {
+  display: grid;
+  gap: 4px;
+}
+
+.sheet-menu button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-weight: 750;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sheet-menu button:hover {
+  background: #eeeae0;
+}
+
+/* Frame */
+.mobile {
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: auto;
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  background: var(--paper);
+  box-shadow: 0 0 0 1px #dce0d8;
+}
+
+.mobile-content {
+  padding: 16px 22px 0;
+}
+
+.mobile-controls {
+  display: grid;
+  gap: 10px;
+  margin-top: 26px;
+  padding-inline: 22px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-content {
+    animation: screen-in 180ms ease-out;
+  }
+}
+
+/* No transform at the end, because it would trap the fixed parts of a screen. */
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+
+.mobile-nav {
+  position: fixed;
+  z-index: 20;
+  bottom: 0;
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: min(480px, 100%);
+  padding: 10px 12px calc(9px + env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  background: #fffdf8f5;
+  box-shadow: 0 -3px 20px #243e430b;
+  translate: -50%;
+}
+
+.mobile-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 58px;
+  color: #5c6b67;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.mobile-nav a[aria-current] {
+  color: var(--rust);
+  font-weight: 800;
+}
+
+.mobile-nav-icon {
+  display: grid;
+  width: 46px;
+  height: 34px;
+  place-items: center;
+  border-radius: 18px;
+  transition:
+    background-color 160ms,
+    color 160ms;
+}
+
+.mobile-nav a[aria-current] .mobile-nav-icon {
+  background: #f8e6d9;
+}
+
+.mobile-nav .is-home {
+  justify-content: flex-end;
+  gap: 3px;
+  color: var(--rust);
+}
+
+.mobile-nav .is-home .mobile-nav-icon {
+  width: 58px;
+  height: 58px;
+  margin-top: -30px;
+  border-radius: 20px;
+  background: #f4dfcf;
+  box-shadow: 0 4px 10px #243e4312;
+}
+
+.mobile-nav .is-home[aria-current] .mobile-nav-icon {
+  background: var(--rust);
+  color: #fff;
+}
+
+.mobile-nav .is-home svg {
+  width: 27px;
+  height: 27px;
+}
+
+.mobile-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.mobile-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-btn.is-add {
+  border-radius: 50%;
+  background: var(--rust);
+  color: #fff;
+}
+
+.mobile-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 28px 20px;
+  border: 1px dashed var(--line);
+  border-radius: 18px;
+}
+
+.mobile-empty > div {
+  min-width: 0;
+}
+
+.mobile-empty h2 {
+  margin-bottom: 15px;
+  font-size: 20px;
+}
+
+.mobile-empty > .mascot {
+  flex: none;
+  width: 64px;
+  height: 105px;
+}
+
+.field-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* A lesson and its journal entry */
+.lesson-log {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.lesson-log button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--rust);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.lesson-log button.is-done {
+  border: 1px solid #c4cec0;
+  background: #fffaf0;
+  color: var(--ink);
+}
+
+.lesson-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: #e7f3df;
+  color: #2f5e2e;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.lesson-badge.is-open {
+  background: #f3ebfa;
+  color: #5d3f7a;
+}
+
+.agenda-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.agenda-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid #d5dacf;
+  border-radius: 14px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 750;
+  text-align: center;
+  text-decoration: none;
+}
+
+/* The lesson sheet, shared with the Guru app. Linking material and writing prompts stay on the bigger screen. */
+.session {
+  gap: 18px;
+}
+
+.session :is(.lesson-links, .toggle, .prompts),
+.mark > :is(.btn, .icon-btn):not(.has-note) {
+  display: none;
+}
+
+.session-part {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+}
+
+.session-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: auto;
+  padding: 0;
+  background: none;
+}
+
+.choices button {
+  min-height: 48px;
+  padding: 6px 4px;
+  border: 1px solid #d5dacf;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.choices button[aria-pressed="true"] {
+  border-color: var(--rust);
+  box-shadow: none;
+  background: var(--rust);
+  color: #fff;
+}
+
+.marks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.mark-main {
+  min-height: 56px;
+  padding: 8px 12px;
+  border-color: var(--line);
+}
+
+.mark:not(:has(> .has-note)) > .mark-main {
+  grid-column: 1 / -1;
+}
+
+.mark-roll {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  text-align: right;
+}
+
+.mark-status {
+  background: #e7f3df;
+  color: #2f5e2e;
+  font-size: 14px;
+}
+
+.session-date {
+  display: grid;
+  gap: 6px;
+}
+
+.classwork .session-dialog .session-date .field {
+  width: 100%;
+}
+
+.session-day {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.check {
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+}
+
+.check input {
+  width: 24px;
+  height: 24px;
+  accent-color: auto;
+}
+
+.session-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.session-actions > :only-child {
+  grid-column: 1 / -1;
+}
+
+.session-actions.is-sticky {
+  position: sticky;
+  bottom: 0;
+  margin: 0;
+  padding: 10px 0 14px;
+  border: 0;
+  background: linear-gradient(transparent, var(--paper) 22%);
+}
+
+/* Sign-in */
+.mobile-entry {
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: auto;
+  padding: 32px 28px calc(32px + env(safe-area-inset-bottom));
+  background: var(--paper);
+}
+
+.mobile-entry > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.entry-characters {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 220px;
+  padding: 20px 0 15px;
+}
+
+.entry-characters .mascot {
+  width: 130px;
+  height: 180px;
+}
+
+.entry-characters .mascot:last-child {
+  margin-left: -10px;
+  rotate: 8deg;
+}
+
+.mobile-entry > h1 {
+  margin-bottom: 20px;
+}
+
+.mobile-entry .google-action {
+  width: 100%;
+}
+
+.mobile-entry .divider {
+  gap: 12px;
+  margin: 14px 0 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.mobile-entry .divider::before,
+.mobile-entry .divider::after {
+  background: var(--line);
+}
+
+.mobile-entry .btn-block,
+.dialog .form > .btn {
+  width: 100%;
+}
+
+.auth-switch {
+  font-size: 14px;
+  text-align: center;
+}
+
+.auth-switch + .auth-switch {
+  margin-top: 0;
+}
+
+.auth-switch a {
+  display: inline-block;
+  padding: 12px 4px;
+  color: var(--rust);
+  text-decoration: none;
+}
+
+/* Installation */
+.install-page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  width: min(100%, 460px);
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: 28px;
+  background: var(--paper);
+}
+
+.install-page img {
+  border-radius: 16px;
+}
+
+.install-page h1 {
+  font-size: clamp(27px, 6vw, 34px);
+}
+
+@media (max-width: 360px) {
+  .mobile-content {
+    padding-inline: 16px;
+  }
+
+  .dialog,
+  .dialog-wide {
+    padding-inline: 18px;
+  }
+
+  .session-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .mobile {
+    max-width: none;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .mobile-nav,
+  .mobile-controls,
+  .skip-link {
+    display: none;
+  }
+
+  .mobile-content {
+    padding: 0;
+  }
+}

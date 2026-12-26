@@ -1,0 +1,293 @@
+.home {
+  display: grid;
+  gap: 30px;
+}
+
+.home h2 {
+  margin-bottom: 14px;
+  font-size: 23px;
+  letter-spacing: -0.4px;
+}
+
+.home > * {
+  min-width: 0;
+}
+
+.home-welcome {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 16px 104px 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #f3efdf;
+}
+
+.home-welcome > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.home-welcome p {
+  color: var(--rust);
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.home-welcome h1 {
+  margin: 3px 0 7px;
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
+}
+
+.home-welcome time {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.home-welcome > .mascot {
+  position: absolute;
+  top: 16px;
+  right: 14px;
+  width: 78px;
+  height: calc(100% - 32px);
+}
+
+.home-lessons {
+  display: flex;
+  gap: 12px;
+  padding: 0 1px 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+
+.home-lesson {
+  position: relative;
+  display: flex;
+  flex: 0 0 91%;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  min-height: 128px;
+  padding: 16px 18px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #dfe8d4;
+  scroll-snap-align: start;
+}
+
+.home-lesson:nth-child(even) {
+  background: #f8e6d9;
+}
+
+.home-lesson > .mascot {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  width: 42px;
+  height: 66px;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.home-lesson h3 {
+  position: relative;
+  max-width: calc(100% - 48px);
+  margin: 28px 0 10px;
+  font-size: 21px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.home-lesson h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.home-lesson-class {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #fffaf0b8;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.home-lesson-time {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.home-no-lessons {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 140px;
+  padding: 20px;
+  border: 1px dashed #c4cec0;
+  border-radius: 22px;
+}
+
+.home-no-lessons .mascot {
+  width: 55px;
+  height: 86px;
+}
+
+.home-no-lessons p {
+  margin-bottom: 8px;
+  font-weight: 750;
+}
+
+.home-no-lessons a {
+  color: var(--rust);
+  font-size: 14px;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.home-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 14px;
+  padding: 2px 0;
+}
+
+.home-shortcuts a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+}
+
+.home-shortcut-icon {
+  display: grid;
+  width: 62px;
+  height: 62px;
+  place-items: center;
+  border-radius: 20px;
+  transition: scale 180ms ease;
+}
+
+.home-shortcuts a:active .home-shortcut-icon {
+  scale: 0.94;
+}
+
+.home-shortcut-icon.is-sage {
+  background: #e7f3df;
+  color: #4a7b48;
+}
+
+.home-shortcut-icon.is-yellow {
+  background: #fff1bc;
+  color: #937423;
+}
+
+.home-shortcut-icon.is-pink {
+  background: #fcebef;
+  color: #b3657d;
+}
+
+.home-shortcut-icon.is-blue {
+  background: #e7f0fc;
+  color: #5279a2;
+}
+
+.home-shortcut-icon.is-lilac {
+  background: #f3ebfa;
+  color: #8661a1;
+}
+
+.home-shortcut-icon.is-mint {
+  background: #e3f4ef;
+  color: #215950;
+}
+
+.home-latest ul {
+  display: grid;
+  gap: 10px;
+}
+
+.home-latest a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fffdf8;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.home-latest strong {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.home-latest-icon {
+  display: grid;
+  flex: none;
+  width: 42px;
+  height: 46px;
+  place-items: center;
+  border-radius: 12px;
+  background: #f8e7dc;
+  color: var(--rust);
+}
+
+.home-empty-latest {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: 18px;
+  font-weight: 750;
+}
+
+.home-empty-latest .mascot {
+  width: 45px;
+  height: 72px;
+}
+
+@media (max-width: 360px) {
+  .home-welcome {
+    padding: 16px 92px 16px 14px;
+  }
+
+  .home-welcome h1 {
+    font-size: 20px;
+  }
+
+  .home-welcome > .mascot {
+    right: 10px;
+    width: 70px;
+  }
+
+  .home-shortcuts {
+    column-gap: 6px;
+  }
+
+  .home-lesson {
+    padding: 16px;
+  }
+}
