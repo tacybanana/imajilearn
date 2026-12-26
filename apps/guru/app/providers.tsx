@@ -1,6 +1,6 @@
 "use client";
 
-import { I18nProvider, IconContext, type IconSet } from "@imajilearn/ui";
+import { I18nProvider, IconContext, type IconSet, type Messages } from "@imajilearn/ui";
 import { CheckIcon, CircleAlertIcon, CircleCheckIcon, EyeIcon, EyeOffIcon, InfoIcon, LockKeyholeIcon, RotateCwIcon, SearchIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import messages from "../locales/id.json";
@@ -22,7 +22,10 @@ const icons: IconSet = {
   success: CircleCheckIcon,
 };
 
-export function Providers({ children }: { children: ReactNode }) {
+type AppProps = { messages: Messages; loadEnglish: () => Promise<Messages>; children: ReactNode };
+
+/** Also used by the PWA, which brings a few texts of its own. */
+export function AppProviders({ messages, loadEnglish, children }: AppProps) {
   return (
     <I18nProvider messages={messages} loadEnglish={loadEnglish}>
       <IconContext value={icons}>
@@ -33,3 +36,9 @@ export function Providers({ children }: { children: ReactNode }) {
     </I18nProvider>
   );
 }
+
+export const Providers = ({ children }: { children: ReactNode }) => (
+  <AppProviders messages={messages} loadEnglish={loadEnglish}>
+    {children}
+  </AppProviders>
+);

@@ -8,6 +8,7 @@ Mode Blueprint: **Lean**, dengan rincian tambahan untuk akun, akses, pembayaran,
 | Arsitektur, kontrak API, data, keamanan | [Spec sistem](specs/02-sistem.md) |
 | Fitur lama, status nyata atau contoh, keputusan | [Inventaris](specs/03-inventaris.md) |
 | WBS dan urutan PR | [Rencana](plans/01-wbs.md) |
+| Pemindahan data dari produk lama | [Rencana migrasi](plans/02-migrasi-data.md) |
 | Status dan bukti | [Tracker](tasks/TASKS.md) |
 | Aturan kerja | [Aturan proyek](agents/00-project-rules.md) |
 | Keputusan, risiko, handoff | [Memory](agents/14-project-memory.md) |

@@ -17,10 +17,10 @@ import { SlotDialog } from "./slot-dialog";
 
 type Slot = Schemas["Slot"];
 
-const weekdays = [1, 2, 3, 4, 5, 6];
+export const weekdays = [1, 2, 3, 4, 5, 6];
 
 /** The last day up to today that falls on a weekday, which is the lesson someone most likely wants to record. */
-function lastDayOn(weekday: number, today: string) {
+export function lastDayOn(weekday: number, today: string) {
   const day = new Date(today);
   day.setUTCDate(day.getUTCDate() - ((day.getUTCDay() - weekday + 7) % 7));
   return day.toISOString().slice(0, 10);
@@ -190,7 +190,7 @@ function Days({ slots, onEdit, onDelete, onStart }: DaysProps) {
   );
 }
 
-function DeleteSlot({ slot, onClose, onDeleted }: { slot: Slot; onClose: () => void; onDeleted: () => void }) {
+export function DeleteSlot({ slot, onClose, onDeleted }: { slot: Slot; onClose: () => void; onDeleted: () => void }) {
   const { t } = useI18n();
   const notify = useNotify();
   return (

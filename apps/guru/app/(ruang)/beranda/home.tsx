@@ -15,7 +15,7 @@ import { RecentMaterials } from "./recent";
 const greeting = (hour: number) => (hour < 11 ? "morning" : hour < 15 ? "afternoon" : hour < 18 ? "lateAfternoon" : "evening");
 
 /** The current time, checked twice a minute. Undefined on the server, whose clock is not the teacher's. */
-function useNow() {
+export function useNow() {
   const [now, setNow] = useState<Date>();
   useEffect(() => {
     const update = () => setNow(new Date());

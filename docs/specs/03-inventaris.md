@@ -24,7 +24,7 @@ Dibaca dari source lama tanpa mengubahnya. **Nyata** berarti ada penyimpanan ser
 | Pratinjau data contoh pada halaman pemantauan | Staf | Contoh | Tinggalkan | Tampil saat server gagal, sehingga angka karangan terlihat seperti data sekolah | - |
 | Operasional Super Admin | Super Admin | Nyata | Bangun ulang | Batas numerik dan pendapatan nyata | T-09 |
 | Halaman Super Admin lain | Super Admin | Contoh | Tinggalkan | Hanya tersimpan di browser. Alamatnya dialihkan ke Operasional | T-09 |
-| PWA Guru | Guru | Nyata | Bangun ulang | Scope terpasang dipertahankan | T-10 |
+| PWA Guru | Guru | Nyata | Bangun ulang | Scope terpasang dipertahankan. Komponennya dipakai bersama app Guru | T-10 |
 | Akademik, akreditasi, dokumen, ekskul, kesiswaan, keuangan, kurikulum, layanan, portal orang tua, perpustakaan, PTK, sarpras, SPMB, situs sekolah | Staf | Contoh | Tunda | Tidak ada aturan bisnis atau penyimpanan yang disetujui | Backlog |
 | Tab Presensi dan Jadwal portal siswa mode B | Siswa | Contoh | Tinggalkan | Diganti presensi resmi | - |
 
@@ -55,6 +55,7 @@ Dibaca dari source lama tanpa mengubahnya. **Nyata** berarti ada penyimpanan ser
 | `/buat-media`, `/materi/:id`, `/materi/:id/{reading,slides,song,visual}`, `/bacaan`, `/slide`, `/lagu`, `/visual`, `/ujian?hasil=`, `/lkpd?hasil=&materi=`, `/materi/:id/lkpd`, `/modul-ajar?hasil=&materi=`, `/cetak/modul-ajar?id=`, `/demo?media=` | Sama | `?hasil=` kini memuat ID media. ID salinan bagian materi lama perlu dipetakan saat migrasi data |
 | `/ruang`, `/ruang/:kode`, `/ruang/:kode/tugas/:id`, `/ruang-kelas?kelas=&bagikan=&sumber=&media=` | Sama | Kode dan id tugas lama hanya tetap berlaku bila ikut dipindahkan (T-10) |
 | `/app/`, `/app/beranda` | Sama | Scope PWA |
+| `/app/materi?buka=`, `/app/materi?jenis=mindmap` | `/app/materi/:id`, `?jenis=visual` | Pengalihan sementara di `next.config.ts` |
 | `/api/v1/auth/google/callback` | Sama | Callback OAuth web |
 | `/app/api/v1/auth/google/pwa/callback` | Sama lewat reverse proxy | Callback OAuth PWA |
 | `/api/v1/auth/google/school/callback` | Sama | Callback OAuth Sekolah |

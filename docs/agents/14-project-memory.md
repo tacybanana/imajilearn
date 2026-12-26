@@ -23,6 +23,7 @@
 | ADR-17 | Paket Guru yang berakhir hanya menutup perubahan. Membaca, mencetak, dan mengunduh kelas pribadi tetap terbuka | Data kelas milik guru, sehingga guru harus bisa mengambilnya |
 | ADR-18 | Nilai yang belum disimpan dihitung server lewat endpoint preview | Satu rumus untuk layar, Excel, dan cetakan. Pecahan eksak tidak perlu ditulis dua kali |
 | ADR-19 | Media Studio dibuat worker di server. Baris media sekaligus baris antrean | Produk lama membuat media lewat permintaan browser yang berulang, sehingga berhenti saat halaman ditutup |
+| ADR-27 | PWA mengimpor komponen dari `apps/guru` dengan alias, bukan paket bersama | Hanya dua app yang memakainya dan produk lama juga begitu. Memindahkan ratusan berkas ke `packages/` tidak memberi manfaat sekarang |
 | ADR-26 | Pengingat langganan adalah perintah sekali jalan, bukan tugas di dalam server | Beberapa proses API tidak saling berebut, dan email sungguhan baru keluar setelah pemilik produk memasang penjadwal |
 | ADR-25 | Pengajuan dan pustaka memakai satu tabel salinan beku. Kesiapan guru hanya menghitung yang diajukan | Sekolah hanya boleh membaca yang sengaja dibagikan guru, termasuk jumlahnya. Produk lama menghitung semua perangkat pribadi |
 | ADR-24 | Nomor percobaan siswa menggantikan kunci idempotensi, dan mengakhiri sesi berarti menghapus barisnya | Tidak perlu tabel kunci, nomor epoch, atau versi PIN. Unik per siswa dan tugas sudah dijamin database |
@@ -44,6 +45,14 @@
 - PDFium butuh sekitar lima detik untuk dikompilasi. Server memanaskannya saat mulai supaya unggahan pertama tidak menunggu.
 
 ## Handoff
+
+### PWA dan rencana migrasi (T-10, 26 Desember 2026)
+
+- Layar PWA ada di `apps/pwa/app/(aplikasi)`. Perubahan komponen Guru ikut tampil di sini, jadi jalankan juga `tests/browser/pwa.test.mjs`.
+- Teks khusus PWA memakai awalan `pwa.` di `apps/pwa/locales`. Teks lain diambil dari kamus Guru.
+- Ganti nama cache di `public/sw.js` bila `offline.html` berubah.
+- Isi `GURU_ORIGIN` saat build PWA, karena pengalihan ditentukan saat build.
+- Migrasi data baru berupa rencana di `docs/plans/02-migrasi-data.md`. Skema produksi belum diperiksa.
 
 ### Operasional platform (T-09, 26 Desember 2026)
 
@@ -86,4 +95,4 @@
 
 ### Akun
 
-T-01 sampai T-09 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Lanjutkan ke T-10. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.
+T-01 sampai T-10 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Pekerjaan berikutnya menunggu keputusan di tracker. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.

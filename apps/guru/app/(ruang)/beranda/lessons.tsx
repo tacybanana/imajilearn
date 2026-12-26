@@ -13,7 +13,7 @@ import { Skeleton } from "../../skeleton";
 
 type Slot = Schemas["Slot"];
 
-async function loadLessons(day: string) {
+export async function loadLessons(day: string) {
   const [schedule, journal] = await Promise.all([
     call(api.GET("/api/v1/schedule", { params: { query: termOf(day) } })),
     // Without the journal only the "Tercatat" badge is missing.

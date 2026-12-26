@@ -4,7 +4,7 @@ import { api, call, type Schemas } from "@imajilearn/api-client";
 import { SelectField, useI18n, useLoad } from "@imajilearn/ui";
 import { DicesIcon, ShuffleIcon, UsersIcon } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ComponentType, type ReactNode } from "react";
 import { ClassPage, classYear, loadClassrooms, Problem, useToday } from "../../classwork/shell";
 import { Skeleton } from "../../skeleton";
 import { GroupPanel } from "./group-panel";
@@ -15,7 +15,10 @@ export type Student = Pick<Schemas["Student"], "id" | "name">;
 
 const loadStudents = (id: string) => call(api.GET("/api/v1/classrooms/{id}", { params: { path: { id } } })).then(({ students }) => students.filter((student) => !student.leftOn));
 
-export function Toolkit({ startClass }: { startClass?: string }) {
+type FrameProps = { title: string; classroomId?: string; children: ReactNode };
+
+/** The PWA puts another frame around the same tools. */
+export function Toolkit({ startClass, Frame = ClassPage }: { startClass?: string; Frame?: ComponentType<FrameProps> }) {
   const { t } = useI18n();
   const [classId, setClassId] = useState(startClass);
   const [presentOnly, setPresentOnly] = useState(false);
@@ -24,7 +27,7 @@ export function Toolkit({ startClass }: { startClass?: string }) {
   const roster = useLoad(classroom?.id ?? null, () => loadStudents(classroom!.id));
   const failed = list.error ? list : roster.error ? roster : undefined;
   return (
-    <ClassPage title={t("class.classroomToolkit")} classroomId={classroom?.id}>
+    <Frame title={t("class.classroomToolkit")} classroomId={classroom?.id}>
       <div className="toolkit">
         {failed?.error ? (
           <Problem error={failed.error} retry={failed.reload} />
@@ -59,7 +62,7 @@ export function Toolkit({ startClass }: { startClass?: string }) {
           </>
         )}
       </div>
-    </ClassPage>
+    </Frame>
   );
 }
 

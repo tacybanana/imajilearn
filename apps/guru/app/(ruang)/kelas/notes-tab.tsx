@@ -3,7 +3,7 @@
 import { api, ApiError, call, type Schemas } from "@imajilearn/api-client";
 import { dayText, ErrorNotice, SelectField, TextArea, TextField, useAction, useI18n, useLoad } from "@imajilearn/ui";
 import { useId, useState, type FormEvent } from "react";
-import { categories, dimensions, levels, type Category, type Dimension, type Level } from "../../classwork/notes";
+import { categories, dimensions, levels, noteBody, noteLimit, noteProblem, withCategory, type Category, type Dimension, type Level, type NoteDraft } from "../../classwork/notes";
 import { Problem, useToday } from "../../classwork/shell";
 import { AskDelete, useNotify } from "../../notify";
 import { Skeleton } from "../../skeleton";
@@ -11,8 +11,6 @@ import { Skeleton } from "../../skeleton";
 type Detail = Schemas["ClassroomDetail"];
 type Note = Schemas["Note"];
 type Filter = { studentId: string; category: Category | ""; dimension: Dimension | "" };
-
-const textLimit = 400;
 
 /** Observations about one student, and how far each P5 dimension has come. */
 export function NotesTab({ classroom }: { classroom: Detail }) {
@@ -155,19 +153,7 @@ function Progress({ title, p5, failed }: { title: string; p5?: Schemas["P5Progre
   );
 }
 
-type Draft = { studentId: string; day: string; category: Category; dimension: Dimension | ""; level: Level | ""; text: string; shareable: boolean; shareChosen: boolean };
-
-const draftOf = (note: Note): Draft => ({ ...note, dimension: note.dimension ?? "", level: note.level ?? "", shareChosen: true });
-
-/** Guidance notes always start private. For the others the box keeps what the teacher chose. */
-const withCategory = (draft: Draft, category: Category): Draft =>
-  category === "PERLU_BIMBINGAN" ? { ...draft, category, shareable: false, shareChosen: false } : { ...draft, category, shareable: draft.shareChosen ? draft.shareable : true };
-
-function problemOf({ studentId, category, dimension, level, text }: Draft) {
-  if (!studentId) return "noteValidation.student";
-  if (category === "P5" && !(dimension && level)) return "noteValidation.p5";
-  return text.trim() ? undefined : "noteValidation.text";
-}
+const draftOf = (note: Note): NoteDraft => ({ ...note, dimension: note.dimension ?? "", level: note.level ?? "", shareChosen: true });
 
 type FormProps = { classroom: Detail; note?: Note; studentId: string; nameOf: (id: string) => string; onClose: () => void; onSaved: () => void };
 
@@ -179,13 +165,13 @@ function NoteForm({ classroom, note, studentId, nameOf, onClose, onSaved }: Form
   const { run, busy, error } = useAction();
   // The note keeps its ID when a failed request is sent again, so it is never stored twice.
   const [newId] = useState(() => crypto.randomUUID());
-  const [draft, setDraft] = useState<Draft>(() =>
+  const [draft, setDraft] = useState<NoteDraft>(() =>
     note ? draftOf(note) : { studentId, day: today, category: "POSITIF", dimension: "", level: "", text: "", shareable: true, shareChosen: false },
   );
   const [problem, setProblem] = useState<string>();
   const [version, setVersion] = useState(note?.version ?? 0);
   const [newer, setNewer] = useState<Note>();
-  const change = (patch: Partial<Draft>) => {
+  const change = (patch: Partial<NoteDraft>) => {
     setDraft({ ...draft, ...patch });
     setProblem(undefined);
   };
@@ -194,17 +180,9 @@ function NoteForm({ classroom, note, studentId, nameOf, onClose, onSaved }: Form
     return items.find((item) => item.id === note?.id);
   };
   const save = (at: number) => {
-    const wrong = problemOf(draft);
+    const wrong = noteProblem(draft);
     if (wrong) return setProblem(wrong);
-    const p5 = draft.category === "P5";
-    const body = {
-      day: draft.day,
-      category: draft.category,
-      dimension: p5 ? draft.dimension || null : null,
-      level: p5 ? draft.level || null : null,
-      text: draft.text.trim(),
-      shareable: draft.shareable,
-    };
+    const body = noteBody(draft);
     void run(async () => {
       if (!note) {
         await call(api.POST("/api/v1/classrooms/{id}/notes", { params: { path: { id: classroom.id } }, body: { ...body, id: newId, studentId: draft.studentId } }));
@@ -271,14 +249,14 @@ function NoteForm({ classroom, note, studentId, nameOf, onClose, onSaved }: Form
       <div>
         <TextArea
           label={t("class.noteText")}
-          maxLength={textLimit}
+          maxLength={noteLimit}
           value={draft.text}
           disabled={busy}
           placeholder={t("class.whatDidYouObserveKeepItBrief")}
           onChange={(event) => change({ text: event.target.value })}
         />
         <p className="note-count" aria-live="polite">
-          {draft.text.length}/{textLimit}
+          {draft.text.length}/{noteLimit}
         </p>
       </div>
       <label className="check">

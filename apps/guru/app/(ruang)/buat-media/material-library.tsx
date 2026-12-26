@@ -28,7 +28,7 @@ import { Mascot } from "../../mascot";
 import { AskDelete, useNotify } from "../../notify";
 import { Skeleton } from "../../skeleton";
 import { studios } from "../../studio/kinds";
-import { loadMaterials } from "../../studio/load";
+import { loadMaterials, updateMaterial } from "../../studio/load";
 import { UploadDialog } from "../../studio/upload";
 
 type Material = Schemas["Material"];
@@ -37,11 +37,6 @@ type Open = { kind: "upload" | "subjects" } | { kind: "move" | "delete"; materia
 
 const pageSize = 10;
 const loadLibrary = () => Promise.all([loadMaterials(), loadSubjects()]).then(([materials, subjects]) => ({ materials, subjects }));
-
-const change = (material: Material, patch: Partial<Pick<Material, "subjectId" | "pinned" | "archived">>) => {
-  const { id, version, subjectId, pinned, archived } = material;
-  return call(api.PUT("/api/v1/materials/{id}", { params: { path: { id } }, body: { version, subjectId, pinned, archived, ...patch } }));
-};
 
 export function MaterialLibrary() {
   const { t } = useI18n();
@@ -78,9 +73,9 @@ export function MaterialLibrary() {
     window.history.pushState(null, "", id ? `/buat-media?folder=${id}#materi` : "/buat-media#materi");
     show({ query: "" });
   };
-  const update = (material: Material, patch: Parameters<typeof change>[1], message: string) =>
+  const update = (material: Material, patch: Parameters<typeof updateMaterial>[1], message: string) =>
     run(() =>
-      change(material, patch).then(
+      updateMaterial(material, patch).then(
         () => {
           notify(t(message));
           state.reload();
@@ -234,7 +229,7 @@ export function MaterialLibrary() {
   );
 }
 
-type CardProps = { material: Material; busy: boolean; onUpdate: (material: Material, patch: Parameters<typeof change>[1], message: string) => void; onOpen: (open: Open) => void };
+type CardProps = { material: Material; busy: boolean; onUpdate: (material: Material, patch: Parameters<typeof updateMaterial>[1], message: string) => void; onOpen: (open: Open) => void };
 
 function Card({ material, busy, onUpdate, onOpen }: CardProps) {
   const { t } = useI18n();
@@ -308,7 +303,7 @@ function MoveDialog({ material, subjects, onClose, onMoved }: { material: Materi
       <Form
         className="source-form"
         onSubmit={async (data) => {
-          await change(material, { subjectId: text(data, "subjectId") || null });
+          await updateMaterial(material, { subjectId: text(data, "subjectId") || null });
           onMoved();
         }}
       >

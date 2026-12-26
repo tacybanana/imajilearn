@@ -8,7 +8,7 @@ import type { Term } from "../../classwork/term";
 import { useNotify } from "../../notify";
 
 type Slot = Schemas["Slot"];
-type Props = { term: Term; slot?: Slot; subjects: Schemas["Subject"][]; onClose: () => void; onSaved: () => void };
+type Props = { term: Term; /** Starts a new lesson on this day. */ weekday?: number; slot?: Slot; subjects: Schemas["Subject"][]; onClose: () => void; onSaved: () => void };
 
 /** "07:15" becomes 435 */
 function minutesOf(time: string) {
@@ -16,7 +16,7 @@ function minutesOf(time: string) {
   return hours * 60 + minutes;
 }
 
-export function SlotDialog({ term, slot, subjects, onClose, onSaved }: Props) {
+export function SlotDialog({ term, weekday = 1, slot, subjects, onClose, onSaved }: Props) {
   const { t } = useI18n();
   const notify = useNotify();
   const classrooms = useLoad("classrooms", loadClassrooms);
@@ -89,7 +89,7 @@ export function SlotDialog({ term, slot, subjects, onClose, onSaved }: Props) {
               defaultValue={slot?.className}
               error={field("className")}
             />
-            <SelectField label={t("class.weekday")} name="weekday" defaultValue={slot?.weekday ?? 1} error={field("weekday")}>
+            <SelectField label={t("class.weekday")} name="weekday" defaultValue={slot?.weekday ?? weekday} error={field("weekday")}>
               {[1, 2, 3, 4, 5, 6].map((weekday) => (
                 <option key={weekday} value={weekday}>
                   {t(`weekday.${weekday}`)}

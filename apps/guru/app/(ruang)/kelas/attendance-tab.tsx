@@ -15,31 +15,43 @@ type Sheet = Schemas["Sheet"];
 const longDay = { weekday: "long", day: "numeric", month: "long", year: "numeric" } as const;
 const monthOnly = { month: "long", year: "numeric" } as const;
 
-/** Attendance of a personal class: one sheet per day, and the recap of a month or a semester. */
-export function AttendanceTab({ classroom }: { classroom: Classroom }) {
-  const today = useToday();
+/** The days of a school year that can have attendance, and the one to start with. */
+export function yearRange(classroom: Classroom, today: string) {
   const first = `${classroom.academicYear}-07-01`;
   const yearEnd = `${classroom.academicYear + 1}-06-30`;
   const last = today < yearEnd ? today : yearEnd;
-  const [start] = useState(last < first ? first : last);
+  return { first, last, start: last < first ? first : last };
+}
+
+/** Attendance of a personal class: one sheet per day, and the recap of a month or a semester. */
+export function AttendanceTab({ classroom }: { classroom: Classroom }) {
+  const { first, last, start: today } = yearRange(classroom, useToday());
+  const [start] = useState(today);
   const [saves, setSaves] = useState(0);
   return (
     <div className="tab-panel">
-      <Fill classroom={classroom} start={start} first={first} last={last} onSaved={() => setSaves((count) => count + 1)} />
+      <DaySheet classroom={classroom} start={start} first={first} last={last} onSaved={() => setSaves((count) => count + 1)} />
       <Recap key={saves} classroom={classroom} start={start} first={first} />
     </div>
   );
 }
 
-function Fill({ classroom, start, first, last, onSaved }: { classroom: Classroom; start: string; first: string; last: string; onSaved: () => void }) {
+type DayProps = { classroom: Classroom; start: string; first: string; last: string; onDay?: (day: string) => void; onSaved: () => void };
+
+export function DaySheet({ classroom, start, first, last, onDay, onSaved }: DayProps) {
   const { t, lang } = useI18n();
   const [day, setDay] = useState(start);
   const title = useId();
   const path = { id: classroom.id, day };
   const state = useLoad(`${classroom.id}|${day}`, () => call(api.GET("/api/v1/classrooms/{id}/attendance/{day}", { params: { path } })));
+  const choose = (next: string) => {
+    if (!next) return;
+    setDay(next);
+    onDay?.(next);
+  };
   const dayField = (
     <div className="filters">
-      <TextField label={t("class.date")} type="date" min={first} max={last} value={day} onChange={(event) => event.target.value && setDay(event.target.value)} />
+      <TextField label={t("class.date")} type="date" min={first} max={last} value={day} onChange={(event) => choose(event.target.value)} />
       <span className="session-day">{dayText(day, lang, longDay)}</span>
     </div>
   );

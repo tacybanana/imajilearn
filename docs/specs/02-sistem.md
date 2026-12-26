@@ -110,6 +110,14 @@ Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pa
 - Transaksi yang menyentuh kursi atau kuota mengunci baris sekolah lebih dahulu.
 - Perubahan status, klaim, pembayaran, dan presensi dijaga constraint unik, sehingga percobaan ulang aman.
 
+## PWA
+
+- App terpisah dengan `basePath` `/app`. Manifest mempertahankan `id`, `scope`, dan `start_url` lama supaya aplikasi yang sudah terpasang tidak terpecah menjadi dua.
+- Layar memakai komponen app Guru lewat alias `@guru/*`. Yang khusus PWA hanya kerangka, daftar, dan gaya ponsel.
+- Halaman yang hanya ada di app Guru, seperti Buku Nilai, dialihkan ke `GURU_ORIGIN` lewat `next.config.ts`.
+- Service worker hanya menyimpan halaman offline. Halaman pribadi dan jawaban API selalu diambil dari jaringan. Versi baru menunggu sampai guru menekan "Perbarui aplikasi".
+- API dipanggil di `/api/v1` pada origin PWA. `/app/api/v1` tetap diteruskan karena callback Google memakai alamat itu.
+
 ## Konfigurasi
 
 Origin, callback OAuth, tujuan email, dan tautan landing divalidasi saat proses dimulai. Produksi menolak berjalan bila secret wajib kosong atau origin bukan HTTPS. Daftar variabel ada di `apps/api/.env.example`.

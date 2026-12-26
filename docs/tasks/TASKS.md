@@ -23,7 +23,7 @@ Status: Planned, In progress, In review (PR terbuka), Blocked, Done (sudah masuk
 | T-06b | Ruang Kelas dan portal siswa | In review | [PR 16](https://github.com/tacybanana/imajilearn/pull/16) | [Perbandingan](../evidence/T-06b/perbandingan.png), [portal siswa](../evidence/T-06b/siswa.png), uji Go, 47 uji unit, 42 uji browser |
 | T-08 | Supervisi, laporan, pustaka | In review | [PR 17](https://github.com/tacybanana/imajilearn/pull/17) | [Supervisi](../evidence/T-08/supervisi.png), [laporan](../evidence/T-08/laporan.png), uji Go, 47 uji unit, 56 uji browser |
 | T-09 | Operasional platform | In review | [PR 18](https://github.com/tacybanana/imajilearn/pull/18) | [Operasional](../evidence/T-09/operasional.png), [log audit](../evidence/T-09/log.png), uji Go, 47 uji unit, 15 uji browser |
-| T-10 | PWA, uji akhir, rencana migrasi | Planned | - | - |
+| T-10 | PWA, uji akhir, rencana migrasi | In review | [PR 19](https://github.com/tacybanana/imajilearn/pull/19) | [Beranda dan jadwal](../evidence/T-10/beranda-jadwal.png), [materi dan kelas](../evidence/T-10/materi-kelas.png), [rencana migrasi](../plans/02-migrasi-data.md), uji Go, 47 uji unit, 66 uji browser |
 
 ## Butuh keputusan pemilik produk
 
