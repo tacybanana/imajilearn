@@ -25,3 +25,6 @@ graphify-out/
 test-results/
 playwright-report/
 apps/api/bin/
+
+# static export
+out/
