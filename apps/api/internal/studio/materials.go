@@ -176,10 +176,13 @@ func (s *Service) registerMaterials() {
 	type uploadInput struct {
 		RawBody huma.MultipartFormFiles[uploadForm]
 	}
-	upload := s.writing("createMaterial", http.MethodPost, "/materials", "Simpan materi dari PDF, TXT, atau teks")
-	upload.MaxBodyBytes = fileLimit + 1<<20
+	upload := httpx.Upload(s.writing("createMaterial", http.MethodPost, "/materials", "Simpan materi dari PDF, TXT, atau teks"), fileLimit)
 	huma.Register(s.api, upload, func(ctx context.Context, in *uploadInput) (*httpx.Out[Material], error) {
 		me, form := accounts.From(ctx).ID, in.RawBody.Data()
+		if form.File.IsSet {
+			// An open file cannot be removed after the request on every system.
+			defer form.File.Close()
+		}
 		title := oneLine(form.Title, 120)
 		if title == "" {
 			return nil, httpx.FailField("title", "Wajib diisi")

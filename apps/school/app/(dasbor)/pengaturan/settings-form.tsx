@@ -6,12 +6,13 @@ import { ArrowClockwiseIcon, BuildingsIcon, FloppyDiskIcon, ShieldCheckIcon } fr
 import { useState } from "react";
 import { ProfileFields, readProfile } from "../profile-fields";
 import { useSchool } from "../school-frame";
+import { NpsnProof } from "./npsn-proof";
 
 export function SettingsForm() {
   const { school, reload } = useSchool();
   const [saved, setSaved] = useState(false);
   return (
-    <div className="narrow" onInput={() => setSaved(false)}>
+    <div className="narrow stack" onInput={() => setSaved(false)}>
       <Form
         // A newer version of the school replaces what is on screen.
         key={school.version}
@@ -55,6 +56,7 @@ export function SettingsForm() {
           </>
         )}
       </Form>
+      <NpsnProof />
     </div>
   );
 }

@@ -138,7 +138,7 @@ func reportFigures(ctx context.Context, q db.Q, m schools.Member, r Report) (f R
 		"Pengajuan yang ditarik dan draf catatan supervisi tidak dihitung.",
 		"Data perangkat dan jadwal tidak membuktikan pembelajaran sudah terlaksana.",
 	}
-	if err = q.QueryRow(ctx, `select name, coalesce(npsn, ''), district from schools where id = $1`, m.SchoolID).Scan(&f.School.Name, &f.School.NPSN, &f.School.District); err != nil {
+	if err = q.QueryRow(ctx, `select name, case when npsn_verified_at is not null then npsn else '' end, district from schools where id = $1`, m.SchoolID).Scan(&f.School.Name, &f.School.NPSN, &f.School.District); err != nil {
 		return f, err
 	}
 	rows, err := q.Query(ctx, `select f.title, f.kind, a.name, f.subject, f.grade, f.created_at from submissions x join frozen_copies f on f.id = x.id

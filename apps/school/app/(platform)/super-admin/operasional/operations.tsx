@@ -6,6 +6,7 @@ import { ClipboardTextIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Console } from "../../console";
+import { NpsnProofs } from "./npsn-proofs";
 
 type Overview = Schemas["PlatformOverview"];
 type School = Schemas["PlatformSchool"];
@@ -149,6 +150,22 @@ function Usage({ data, reload }: { data: Overview; reload: () => void }) {
   );
 }
 
+function VerifiedNpsn({ school, reload }: { school: School; reload: () => void }) {
+  const { busy, error, run } = useAction();
+  const revoke = () => call(api.DELETE("/api/v1/platform/schools/{id}/npsn-verification", { params: { path: { id: school.id } } })).then(reload);
+  return (
+    <>
+      <div className="row">
+        <span>NPSN {school.npsn} terverifikasi</span>
+        <button type="button" className="console-btn" disabled={busy} onClick={() => confirm(`Cabut verifikasi NPSN ${school.name}?`) && void run(revoke)}>
+          Cabut verifikasi
+        </button>
+      </div>
+      <ErrorNotice error={error} />
+    </>
+  );
+}
+
 function SchoolLimits({ school, defaults, reload }: { school: School; defaults: Overview["defaults"]; reload: () => void }) {
   const { limits } = school;
   const save = (form: FormData) =>
@@ -167,6 +184,7 @@ function SchoolLimits({ school, defaults, reload }: { school: School; defaults: 
         {phases[school.phase]}
         {school.activeUntil && ` · Masa aktif sampai ${longDate(school.activeUntil)}`} · Bawaan {defaults.seats} akun staf
       </p>
+      {school.npsn && <VerifiedNpsn school={school} reload={reload} />}
       <SettingsForm
         key={limits.version}
         action="Simpan batas"
@@ -222,7 +240,13 @@ function Schools({ defaults, onChanged }: { defaults: Overview["defaults"]; onCh
   );
 }
 
-const actions: Record<Event["action"], string> = { "settings.updated": "Pengaturan AI diubah", "limits.updated": "Batas sekolah diubah" };
+const actions: Record<Event["action"], string> = {
+  "settings.updated": "Pengaturan AI diubah",
+  "limits.updated": "Batas sekolah diubah",
+  "npsn.approved": "Bukti NPSN disetujui",
+  "npsn.rejected": "Bukti NPSN ditolak",
+  "npsn.revoked": "Verifikasi NPSN dicabut",
+};
 const fieldNames: Record<string, string> = {
   aiTeacherLimit: "AI Guru mandiri",
   kieIdrPerCredit: "Rupiah per kredit",
@@ -289,7 +313,8 @@ export function Operations() {
       <ErrorNotice error={state.error} />
       <Income data={data} />
       <Usage data={data} reload={reload} />
-      <Schools defaults={data.defaults} onChanged={reload} />
+      <NpsnProofs onChanged={reload} />
+      <Schools key={data.events.find((event) => event.action.startsWith("npsn."))?.id} defaults={data.defaults} onChanged={reload} />
       <Audit events={data.events} />
     </Console>
   );

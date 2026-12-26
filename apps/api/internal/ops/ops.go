@@ -19,6 +19,7 @@ import (
 	"github.com/tacybanana/imajilearn/apps/api/internal/config"
 	"github.com/tacybanana/imajilearn/apps/api/internal/db"
 	"github.com/tacybanana/imajilearn/apps/api/internal/httpx"
+	"github.com/tacybanana/imajilearn/apps/api/internal/mail"
 	"github.com/tacybanana/imajilearn/apps/api/internal/schools"
 )
 
@@ -33,10 +34,11 @@ type Service struct {
 	api  huma.API
 	acc  *accounts.Service
 	kit  *ai.Kit
+	mail mail.Sender
 }
 
-func New(cfg config.Config, pool *pgxpool.Pool, api huma.API, acc *accounts.Service, kit *ai.Kit) *Service {
-	return &Service{pool: pool, cfg: cfg, api: api, acc: acc, kit: kit}
+func New(cfg config.Config, pool *pgxpool.Pool, api huma.API, acc *accounts.Service, kit *ai.Kit, sender mail.Sender) *Service {
+	return &Service{pool: pool, cfg: cfg, api: api, acc: acc, kit: kit, mail: sender}
 }
 
 func (s *Service) guard(ctx huma.Context, next func(huma.Context)) {
@@ -86,7 +88,7 @@ type PlatformEvent struct {
 	At     time.Time      `json:"at"`
 	Actor  string         `json:"actor"`
 	School string         `json:"school" doc:"Kosong untuk pengaturan platform"`
-	Action string         `json:"action" enum:"settings.updated,limits.updated"`
+	Action string         `json:"action" enum:"settings.updated,limits.updated,npsn.approved,npsn.rejected,npsn.revoked"`
 	Before map[string]any `json:"before"`
 	After  map[string]any `json:"after"`
 }
@@ -118,6 +120,8 @@ type PlatformSchool struct {
 	Phase       string       `json:"phase" enum:"unpaid,active,grace,ended"`
 	ActiveUntil *time.Time   `json:"activeUntil"`
 	Limits      SchoolLimits `json:"limits"`
+	// NPSN is only shown once it was checked. Until then it is just something a school typed.
+	NPSN string `json:"npsn" doc:"Kosong bila belum terverifikasi"`
 }
 
 // month starts at midnight in Jakarta.
@@ -174,12 +178,13 @@ func (s *Service) overview(ctx context.Context, q db.Q) (v PlatformOverview, err
 
 const schoolSQL = `select s.id, s.name, (select count(*)::int from memberships m where m.school_id = s.id and m.ended_at is null), ` + billing.PhaseSQL + `, sub.active_until,
 		s.seat_limit, s.ai_school_limit, s.ai_member_limit, s.limits_version,
-		(select count(*)::int from ai_units u where u.school_id = s.id and not u.released and u.day = (now() at time zone 'Asia/Jakarta')::date)
+		(select count(*)::int from ai_units u where u.school_id = s.id and not u.released and u.day = (now() at time zone 'Asia/Jakarta')::date),
+		case when s.npsn_verified_at is not null then s.npsn else '' end
 	from schools s left join subscriptions sub on sub.school_id = s.id `
 
 func scanSchool(row pgx.CollectableRow) (v PlatformSchool, err error) {
 	l := &v.Limits
-	err = row.Scan(&v.ID, &v.Name, &v.Members, &v.Phase, &v.ActiveUntil, &l.Seats, &l.AISchool, &l.AIMember, &l.Version, &l.UsedToday)
+	err = row.Scan(&v.ID, &v.Name, &v.Members, &v.Phase, &v.ActiveUntil, &l.Seats, &l.AISchool, &l.AIMember, &l.Version, &l.UsedToday, &v.NPSN)
 	return v, err
 }
 
@@ -199,6 +204,7 @@ type ProviderBalance struct {
 }
 
 func (s *Service) Register() {
+	s.registerNPSN()
 	huma.Register(s.api, s.op("getPlatform", http.MethodGet, "/platform", "Pendapatan, paket, dan pemakaian AI bulan ini"),
 		func(ctx context.Context, _ *struct{}) (*httpx.Out[PlatformOverview], error) {
 			var v PlatformOverview

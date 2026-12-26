@@ -1317,6 +1317,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/npsn-proofs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bukti NPSN yang menunggu, terlama lebih dulu */
+        get: operations["listNpsnProofs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/npsn-proofs/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Setujui atau tolak bukti NPSN. Berkasnya langsung dihapus */
+        post: operations["decideNpsnProof"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/npsn-proofs/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unduh bukti NPSN satu sekolah */
+        get: operations["downloadNpsnProof"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/schools": {
         parameters: {
             query?: never;
@@ -1346,6 +1397,23 @@ export interface paths {
         put: operations["updateSchoolLimits"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/schools/{id}/npsn-verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cabut verifikasi NPSN, misalnya setelah sengketa */
+        delete: operations["revokeNpsn"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1987,6 +2055,23 @@ export interface paths {
         put?: never;
         /** Bagikan draf ke gurunya. Setelah itu isinya terkunci */
         post: operations["shareNote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/school/npsn-proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Kirim bukti NPSN berupa PDF, JPG, atau PNG hingga 5 MB. Bukti lama diganti */
+        post: operations["submitNpsnProof"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3143,6 +3228,13 @@ export interface components {
             /** Format: double */
             start: number;
         };
+        DecisionInputBody: {
+            approve: boolean;
+            /** @description Wajib saat menolak. Dibaca admin sekolah */
+            reason?: string;
+            /** Format: date-time */
+            submittedAt: string;
+        };
         DescriptionInputBody: {
             /** @description Kosong untuk kembali ke deskripsi otomatis */
             text: string;
@@ -4068,6 +4160,25 @@ export interface components {
             /** Format: int64 */
             weekday: number;
         };
+        NPSNProof: {
+            district: string;
+            npsn: string;
+            /** @description Sekolah lain yang sudah terverifikasi dengan NPSN ini */
+            rival: string;
+            school: string;
+            /** Format: uuid */
+            schoolId: string;
+            sentBy: string;
+            /** Format: int64 */
+            size: number;
+            /**
+             * Format: date-time
+             * @description Kirim kembali saat memutuskan, supaya bukti yang baru diganti tidak ikut diputuskan
+             */
+            submittedAt: string;
+            /** @enum {string} */
+            type: "application/pdf" | "image/jpeg" | "image/png";
+        };
         NewColumn: {
             /** Format: int64 */
             maxScore: number;
@@ -4159,6 +4270,9 @@ export interface components {
             text: string;
             /** Format: int64 */
             version: number;
+        };
+        NpsnProofs: {
+            items: components["schemas"]["NPSNProof"][];
         };
         Observation: {
             columns: string[];
@@ -4382,7 +4496,7 @@ export interface components {
         };
         PlatformEvent: {
             /** @enum {string} */
-            action: "settings.updated" | "limits.updated";
+            action: "settings.updated" | "limits.updated" | "npsn.approved" | "npsn.rejected" | "npsn.revoked";
             actor: string;
             after: {
                 [key: string]: unknown;
@@ -4423,6 +4537,8 @@ export interface components {
             /** Format: int64 */
             members: number;
             name: string;
+            /** @description Kosong bila belum terverifikasi */
+            npsn: string;
             /** @enum {string} */
             phase: "unpaid" | "active" | "grace" | "ended";
         };
@@ -4819,6 +4935,10 @@ export interface components {
             membershipId: string;
             name: string;
             npsn?: string;
+            /** @description Alasan bukti terakhir ditolak. Hanya untuk admin */
+            npsnReason: string;
+            /** @enum {string} */
+            npsnStatus: "missing" | "unverified" | "pending" | "rejected" | "verified";
             operatorSeesTeachers: boolean;
             plan: components["schemas"]["SchoolPlanned"];
             /** @enum {string} */
@@ -9114,6 +9234,101 @@ export interface operations {
             };
         };
     };
+    listNpsnProofs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NpsnProofs"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    decideNpsnProof: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    downloadNpsnProof: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Content-Disposition"?: string;
+                    "Content-Type"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     listPlatformSchools: {
         parameters: {
             query?: {
@@ -9168,6 +9383,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PlatformSchool"];
                 };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    revokeNpsn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Error */
             default: {
@@ -10791,6 +11035,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupervisionNote"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    submitNpsnProof: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["School"];
                 };
             };
             /** @description Error */

@@ -39,6 +39,8 @@ type SchoolProfile struct {
 type School struct {
 	SchoolProfile
 	ID                   string        `json:"id" format:"uuid"`
+	NPSNStatus           string        `json:"npsnStatus" enum:"missing,unverified,pending,rejected,verified"`
+	NPSNReason           string        `json:"npsnReason" doc:"Alasan bukti terakhir ditolak. Hanya untuk admin"`
 	OperatorSeesTeachers bool          `json:"operatorSeesTeachers"`
 	Version              int           `json:"version"`
 	MembershipID         string        `json:"membershipId" format:"uuid"`
@@ -67,11 +69,14 @@ func (p *SchoolProfile) clean() error {
 func (s *Service) read(ctx context.Context, q db.Q, m Member) (*httpx.Out[School], error) {
 	v := School{MembershipID: m.ID, Role: m.Role, ConsentRequired: m.consent != ConsentVersion, ConsentVersion: ConsentVersion, GuruURL: s.cfg.GuruOrigin}
 	err := q.QueryRow(ctx, `select s.id, s.name, coalesce(s.npsn, ''), s.district, s.timezone, s.academic_year, s.semester, s.operator_sees_teachers, s.version,
-			sub.active_until, `+billing.PhaseSQL+`
+			sub.active_until, `+billing.PhaseSQL+`, `+npsnSQL+`
 		from schools s left join subscriptions sub on sub.school_id = s.id where s.id = $1`, m.SchoolID).
-		Scan(&v.ID, &v.Name, &v.NPSN, &v.District, &v.Timezone, &v.AcademicYear, &v.Semester, &v.OperatorSeesTeachers, &v.Version, &v.Plan.ActiveUntil, &v.Plan.Phase)
+		Scan(&v.ID, &v.Name, &v.NPSN, &v.District, &v.Timezone, &v.AcademicYear, &v.Semester, &v.OperatorSeesTeachers, &v.Version, &v.Plan.ActiveUntil, &v.Plan.Phase, &v.NPSNStatus, &v.NPSNReason)
 	if err != nil {
 		return nil, err
+	}
+	if m.Role != Admin {
+		v.NPSNReason = ""
 	}
 	if v.Seats, err = seats(ctx, q, m.SchoolID); err != nil {
 		return nil, err
@@ -81,9 +86,6 @@ func (s *Service) read(ctx context.Context, q db.Q, m Member) (*httpx.Out[School
 
 func uniqueError(err error) error {
 	switch {
-	case db.IsUnique(err, "schools_npsn_key"):
-		e := httpx.FailField("npsn", "NPSN ini sudah terdaftar. Minta undangan ke admin sekolah.")
-		return e
 	case db.IsUnique(err, "memberships_one_live_school"):
 		return errAlreadyMember
 	}
@@ -100,6 +102,7 @@ func (s *Service) Register() {
 	s.registerSchool()
 	s.registerMembers()
 	s.registerInvitations()
+	s.registerNPSN()
 }
 
 func (s *Service) registerSchool() {
@@ -121,6 +124,9 @@ func (s *Service) registerSchool() {
 			err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 				var id string
 				p := in.Body.SchoolProfile
+				if err := npsnFree(ctx, tx, p.NPSN, ""); err != nil {
+					return err
+				}
 				if err := tx.QueryRow(ctx, `insert into schools (name, npsn, district, timezone, academic_year, semester)
 					values ($1, nullif($2, ''), $3, $4, $5, $6) returning id`, p.Name, p.NPSN, p.District, p.Timezone, p.AcademicYear, p.Semester).Scan(&id); err != nil {
 					return err
@@ -161,7 +167,22 @@ func (s *Service) registerSchool() {
 			}
 			err = s.Change(ctx, AdminsPaid, func(tx pgx.Tx, m Member) error {
 				b := in.Body
-				tag, err := tx.Exec(ctx, `update schools set name = $3, npsn = nullif($4, ''), district = $5, timezone = $6, academic_year = $7, semester = $8,
+				var name, npsn string
+				if err := tx.QueryRow(ctx, `select name, coalesce(npsn, '') from schools where id = $1`, m.SchoolID).Scan(&name, &npsn); err != nil {
+					return err
+				}
+				if npsn != b.NPSN {
+					if err := npsnFree(ctx, tx, b.NPSN, m.SchoolID); err != nil {
+						return err
+					}
+				}
+				if npsn != b.NPSN || name != b.Name {
+					// Somebody compared this name with this number, so neither may change under a proof.
+					if _, err := tx.Exec(ctx, `delete from npsn_proofs where school_id = $1`, m.SchoolID); err != nil {
+						return err
+					}
+				}
+				tag, err := tx.Exec(ctx, `update schools set name = $3, npsn = nullif($4, ''), npsn_verified_at = case when npsn = $4 and name = $3 then npsn_verified_at end, district = $5, timezone = $6, academic_year = $7, semester = $8,
 					operator_sees_teachers = $9, version = version + 1 where id = $1 and version = $2`,
 					m.SchoolID, b.Version, b.Name, b.NPSN, b.District, b.Timezone, b.AcademicYear, b.Semester, b.OperatorSeesTeachers)
 				if err != nil {

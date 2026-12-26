@@ -46,7 +46,7 @@ type archive struct {
 
 func collectArchive(ctx context.Context, q db.Q, m schools.Member) (a archive, err error) {
 	a = archive{Format: "imajilearn-school-archive", Version: 2, ExportedAt: time.Now().UTC()}
-	rows, err := q.Query(ctx, `select id::text, name, npsn, district, timezone, academic_year as "academicYear", semester from schools where id = $1`, m.SchoolID)
+	rows, err := q.Query(ctx, `select id::text, name, npsn, npsn_verified_at is not null as "npsnVerified", district, timezone, academic_year as "academicYear", semester from schools where id = $1`, m.SchoolID)
 	if err != nil {
 		return a, err
 	}

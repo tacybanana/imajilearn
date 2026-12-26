@@ -82,6 +82,13 @@ Satu API Go modular dan satu PostgreSQL. Frontend Next.js memanggil `/api/v1` pa
 - Laporan draf dihitung langsung. Penguncian menyimpan hasil hitungnya di baris laporan, dan sejak itu laporan hanya dibaca dari sana. Selama masa unduh, admin hanya melihat laporan terkunci.
 - Kop, logo, dan nama kepala sekolah untuk cetakan disimpan di browser per sekolah, tidak di server.
 
+## Verifikasi NPSN
+
+- Nomor NPSN adalah data publik. Berkas buktinya privat: hanya Super Admin yang dapat mengunduhnya, dan isinya dihapus begitu diputuskan atau nama maupun NPSN diganti. Mengganti nama atau NPSN juga membatalkan verifikasi.
+- Jenis berkas ditentukan dari isinya, bukan namanya. Server tidak mengurai berkas itu dan selalu mengirimnya sebagai unduhan.
+- Keputusan menyertakan waktu kirim bukti, sehingga bukti yang baru diganti tidak ikut disetujui.
+- Indeks unik hanya berlaku untuk NPSN terverifikasi.
+
 ## Studio dan AI
 
 - Materi berisi teks atau satu berkas PDF/TXT hingga 10 MB dan 100 halaman. PDF dibaca PDFium dalam sandbox WebAssembly tanpa akses berkas. Setiap pekerjaan PDF punya batas waktu, dan satu akun memakai satu dari dua sandbox pada satu waktu. Berkas dengan lebih dari satu juta karakter ditolak.

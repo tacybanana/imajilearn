@@ -69,7 +69,7 @@ func New(cfg config.Config, d Deps) (*Server, error) {
 	portal.New(cfg, d.Pool, api, acc, bill).Register()
 	stu := studio.New(d.Pool, api, acc, bill, d.AI)
 	stu.Register()
-	ops.New(cfg, d.Pool, api, acc, d.AI).Register()
+	ops.New(cfg, d.Pool, api, acc, d.AI, d.Mail).Register()
 
 	h, err := httpx.Wrap(mux, cfg.Origins(), cfg.TrustProxy)
 	if err != nil {

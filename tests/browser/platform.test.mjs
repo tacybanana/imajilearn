@@ -15,6 +15,43 @@ before(async () => {
 });
 after(() => stack?.stop());
 
+const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+
+test("a school proves its NPSN, and a Super Admin checks it", async () => {
+  const { page } = admin;
+  await page.goto(`${school}/pengaturan`);
+  await page.getByText("Isi dan simpan NPSN di atas").waitFor();
+  await page.getByLabel("NPSN", { exact: false }).first().fill("12345678");
+  await page.getByRole("button", { name: "Simpan perubahan" }).click();
+  await page.getByLabel("Surat keterangan sekolah").setInputFiles({ name: "bukti.png", mimeType: "image/png", buffer: png });
+  await page.locator("#verifikasi-npsn").evaluate((heading) => heading.scrollIntoView({ block: "center" }));
+  await inspect(page, "npsn-kirim");
+  await page.getByRole("button", { name: "Kirim bukti" }).click();
+  await page.getByText("Menunggu diperiksa", { exact: true }).waitFor();
+
+  const context = await stack.browser.newContext({ viewport: viewports.laptop });
+  const root = await context.newPage();
+  root.setDefaultTimeout(8000);
+  await root.goto(`${school}/super-admin/operasional`);
+  await root.getByLabel("Email", { exact: true }).fill("platform@example.test");
+  await root.getByLabel("Kata sandi", { exact: true }).fill(password);
+  await root.getByRole("button", { name: "Masuk", exact: true }).click();
+  await root.getByText("SD Uji Merdeka · NPSN 12345678").click();
+  const download = root.waitForEvent("download");
+  await root.getByRole("link", { name: "Unduh bukti" }).click();
+  assert.equal((await download).suggestedFilename(), "Bukti_NPSN_12345678.png");
+  await root.locator("#npsn").scrollIntoViewIfNeeded();
+  await inspect(root, "npsn-periksa");
+  await root.getByRole("button", { name: "Setujui" }).click();
+  await root.getByText("Tidak ada bukti yang menunggu.").waitFor();
+  await root.getByText("Bukti NPSN disetujui").waitFor();
+  assert.match(stack.mailLink("kepala@example.test"), /\/pengaturan$/);
+  await context.close();
+
+  await page.goto(`${school}/beranda`);
+  await page.getByText("Terverifikasi", { exact: true }).waitFor();
+});
+
 test("a school admin is told that the console does not exist", async () => {
   const { page } = admin;
   await page.goto(`${school}/super-admin`);

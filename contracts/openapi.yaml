@@ -1589,6 +1589,22 @@ components:
         - start
         - end
       type: object
+    DecisionInputBody:
+      additionalProperties: false
+      properties:
+        approve:
+          type: boolean
+        reason:
+          description: Wajib saat menolak. Dibaca admin sekolah
+          maxLength: 300
+          type: string
+        submittedAt:
+          format: date-time
+          type: string
+      required:
+        - approve
+        - submittedAt
+      type: object
     DescriptionInputBody:
       additionalProperties: false
       properties:
@@ -3861,6 +3877,47 @@ components:
         - start
         - end
       type: object
+    NPSNProof:
+      additionalProperties: false
+      properties:
+        district:
+          type: string
+        npsn:
+          type: string
+        rival:
+          description: Sekolah lain yang sudah terverifikasi dengan NPSN ini
+          type: string
+        school:
+          type: string
+        schoolId:
+          format: uuid
+          type: string
+        sentBy:
+          type: string
+        size:
+          format: int64
+          type: integer
+        submittedAt:
+          description: Kirim kembali saat memutuskan, supaya bukti yang baru diganti tidak ikut diputuskan
+          format: date-time
+          type: string
+        type:
+          enum:
+            - application/pdf
+            - image/jpeg
+            - image/png
+          type: string
+      required:
+        - schoolId
+        - school
+        - district
+        - npsn
+        - sentBy
+        - submittedAt
+        - type
+        - size
+        - rival
+      type: object
     NewColumn:
       additionalProperties: false
       properties:
@@ -4110,6 +4167,16 @@ components:
         - level
         - text
         - shareable
+      type: object
+    NpsnProofs:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/NPSNProof"
+          type: array
+      required:
+        - items
       type: object
     Observation:
       additionalProperties: false
@@ -4661,6 +4728,9 @@ components:
           enum:
             - settings.updated
             - limits.updated
+            - npsn.approved
+            - npsn.rejected
+            - npsn.revoked
           type: string
         actor:
           type: string
@@ -4746,6 +4816,9 @@ components:
           type: integer
         name:
           type: string
+        npsn:
+          description: Kosong bila belum terverifikasi
+          type: string
         phase:
           enum:
             - unpaid
@@ -4760,6 +4833,7 @@ components:
         - phase
         - activeUntil
         - limits
+        - npsn
       type: object
     PlatformSchools:
       additionalProperties: false
@@ -5695,6 +5769,17 @@ components:
           pattern: ^([0-9]{8})?$
           patternDescription: 8 angka
           type: string
+        npsnReason:
+          description: Alasan bukti terakhir ditolak. Hanya untuk admin
+          type: string
+        npsnStatus:
+          enum:
+            - missing
+            - unverified
+            - pending
+            - rejected
+            - verified
+          type: string
         operatorSeesTeachers:
           type: boolean
         plan:
@@ -5724,6 +5809,8 @@ components:
           type: integer
       required:
         - id
+        - npsnStatus
+        - npsnReason
         - operatorSeesTeachers
         - version
         - membershipId
@@ -11070,6 +11157,81 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Saldo kredit Kie.ai saat ini
+  /api/v1/platform/npsn-proofs:
+    get:
+      operationId: listNpsnProofs
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NpsnProofs"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Bukti NPSN yang menunggu, terlama lebih dulu
+  /api/v1/platform/npsn-proofs/{id}/decision:
+    post:
+      operationId: decideNpsnProof
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecisionInputBody"
+        required: true
+      responses:
+        "200":
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Setujui atau tolak bukti NPSN. Berkasnya langsung dihapus
+  /api/v1/platform/npsn-proofs/{id}/file:
+    get:
+      operationId: downloadNpsnProof
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                contentEncoding: base64
+                type: string
+          description: OK
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
+            Content-Type:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Unduh bukti NPSN satu sekolah
   /api/v1/platform/schools:
     get:
       operationId: listPlatformSchools
@@ -11124,6 +11286,26 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Atur batas staf dan AI satu sekolah. Anggota yang ada tidak dikeluarkan
+  /api/v1/platform/schools/{id}/npsn-verification:
+    delete:
+      operationId: revokeNpsn
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+      responses:
+        "204":
+          description: No Content
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Cabut verifikasi NPSN, misalnya setelah sengketa
   /api/v1/platform/settings:
     put:
       operationId: updatePlatformSettings
@@ -12434,6 +12616,39 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Bagikan draf ke gurunya. Setelah itu isinya terkunci
+  /api/v1/school/npsn-proof:
+    post:
+      operationId: submitNpsnProof
+      requestBody:
+        content:
+          multipart/form-data:
+            encoding:
+              file:
+                contentType: application/octet-stream
+            schema:
+              properties:
+                file:
+                  contentEncoding: binary
+                  contentMediaType: application/octet-stream
+                  format: binary
+                  type: string
+              required:
+                - file
+              type: object
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Kirim bukti NPSN berupa PDF, JPG, atau PNG hingga 5 MB. Bukti lama diganti
   /api/v1/school/overview:
     get:
       operationId: getOverview

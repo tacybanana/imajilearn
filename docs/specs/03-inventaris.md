@@ -42,7 +42,7 @@ Dibaca dari source lama tanpa mengubahnya. **Nyata** berarti ada penyimpanan ser
 | Panggilan AI gagal tetap menghabiskan kuota | Perbaikan internal | Kuota hilang tanpa hasil | Reservasi dilepas saat provider gagal | Uji kegagalan provider |
 | Dialog koreksi jawaban selalu galat (`QUESTION_FORMS is not defined`) | Wajib | Soal uraian tidak bisa dinilai, sehingga nilainya tidak pernah masuk Buku Nilai | Dialog ditulis ulang | Uji browser menilai sampai Buku Nilai |
 | Nomor soal pada pembahasan mengikuti acakan percobaan berikutnya | Perbaikan internal | Siswa melihat nomor yang berbeda dari saat mengerjakan | Pembahasan memakai urutan percobaannya sendiri | Uji nomor pembahasan |
-| Pendaftar pertama memegang NPSN tanpa bukti | Butuh keputusan | Sekolah asli dapat tertahan | Sengketa tidak diputuskan otomatis | Kebijakan pemilik produk |
+| Pendaftar pertama memegang NPSN tanpa bukti | Diperbaiki | Sekolah asli dapat tertahan | Bukti diperiksa Super Admin | T-14 |
 | Angka bawaan kuota AI belum pernah ditetapkan | Butuh keputusan | Biaya provider tidak terbatas | Nilai awal konservatif yang dapat diubah Super Admin | Angka disetujui |
 
 ## URL lama yang masih dipakai

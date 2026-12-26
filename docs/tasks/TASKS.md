@@ -27,13 +27,13 @@ Status: Planned, In progress, In review (PR terbuka), Blocked, Done (sudah masuk
 | T-11 | Perbaikan audit keamanan | In review | [PR 20](https://github.com/tacybanana/imajilearn/pull/20) | [Verifikasi](../evidence/T-11/verifikasi.png), [Google](../evidence/T-11/google.png), uji Go, 47 uji unit, 67 uji browser |
 | T-12 | Tindak lanjut audit: sesi, batas, dan data di browser | In review | [PR 21](https://github.com/tacybanana/imajilearn/pull/21) | Uji Go, 48 uji unit, 67 uji browser |
 | T-13 | Kata sandi untuk mengangkat admin dan sisa temuan audit | In review | [PR 22](https://github.com/tacybanana/imajilearn/pull/22) | [Dialog](../evidence/T-13/admin.png), uji Go, 48 uji unit, uji browser |
+| T-14 | Verifikasi NPSN | In review | [PR 23](https://github.com/tacybanana/imajilearn/pull/23) | [Kirim bukti](../evidence/T-14/kirim.png), [periksa](../evidence/T-14/periksa.png), uji Go, 48 uji unit, 69 uji browser |
 
 ## Butuh keputusan pemilik produk
 
 | ID | Pertanyaan | Dampak bila belum diputuskan |
 |---|---|---|
 | D-01 | Harga paket, gateway pembayaran, format invoice | Pembayaran tetap simulasi |
-| D-02 | Bukti kepemilikan NPSN dan penanganan sengketa | Sengketa ditangani manual |
 | D-03 | Angka bawaan kuota AI harian | Memakai nilai awal yang ditandai sementara |
 | D-04 | Retensi data setelah langganan berakhir | Tidak ada penghapusan otomatis |
 | D-05 | Penjadwal pengingat di produksi dan domain pengirim | Perintah pengingat dijalankan manual |

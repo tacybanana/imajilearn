@@ -124,6 +124,10 @@ func Load(get func(string) string) (Config, error) {
 		}
 		c.PlatformAdmins = append(c.PlatformAdmins, parsed.String())
 	}
+	if len(c.PlatformAdmins) > 1 {
+		// The console belongs to the owner of the platform alone.
+		r.fail("PLATFORM_ADMIN_IDS", "isi satu ID akun saja")
+	}
 	c.AI = r.ai(c.Production)
 	return c, errors.Join(r.errs...)
 }

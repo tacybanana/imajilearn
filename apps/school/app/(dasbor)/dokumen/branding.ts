@@ -1,7 +1,7 @@
 import type { Schemas } from "@imajilearn/api-client";
 import { useMemo, useSyncExternalStore } from "react";
 
-type School = Pick<Schemas["School"], "id" | "name" | "district" | "npsn">;
+type School = Pick<Schemas["School"], "id" | "name" | "district" | "npsn" | "npsnStatus">;
 
 export const lineLimit = 160;
 export const faintest = 0.04;
@@ -96,8 +96,9 @@ export function useBranding(school: School) {
   return { branding, save };
 }
 
+/** An unchecked NPSN is left out, so nobody prints a paper that looks like it comes from another school. */
 export const letterheadLines = (school: School, { lines }: Branding) =>
-  ["", school.district ?? "", school.name, school.npsn ? `NPSN ${school.npsn}` : ""].map((usual, index) => lines[index] ?? usual);
+  ["", school.district ?? "", school.name, school.npsnStatus === "verified" ? `NPSN ${school.npsn}` : ""].map((usual, index) => lines[index] ?? usual);
 
 /** The picture behind the text, or null while the letterhead or the watermark is off. */
 export const watermarkOf = (b: Branding) => (b.letterhead && b.watermarkOn ? (b.watermark ?? (b.watermarkFromLogo ? b.rightLogo : null)) : null);

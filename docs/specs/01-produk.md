@@ -41,7 +41,7 @@ Guru menyiapkan perangkat ajar dan menjalankan kelas dengan lebih sedikit pekerj
 - **REQ-SUB-02** Paket aktif hanya setelah pembayaran terverifikasi. Mode simulasi ditandai dan tidak dihitung sebagai pendapatan.
 - **REQ-SUB-03** H-7 pengingat; hari H email perpanjangan dan AI berhenti; admin punya tujuh hari untuk mengunduh arsip; H+7 akses ditutup dan email terakhir dikirim. Tidak ada penghapusan otomatis. Pengingat tidak dikirim dua kali atau setelah perpanjangan.
 - **REQ-SUB-04** Hak paket diperiksa Go pada API, URL langsung, file, dan ekspor.
-- **REQ-SCH-01** NPSN yang sudah terdaftar tidak dapat didaftarkan atau diklaim ulang lewat pembayaran.
+- **REQ-SCH-01** Admin sekolah membuktikan NPSN dengan mengirim berkas yang diperiksa Super Admin. NPSN terverifikasi hanya milik satu sekolah dan tampil di kop serta laporan. NPSN yang belum terverifikasi tidak menghalangi sekolah lain. Super Admin dapat mencabut verifikasi saat ada sengketa.
 - **REQ-SCH-02** Undangan terikat email, sekolah, dan peran; berlaku tujuh hari, sekali klaim, dapat dicabut atau dikirim ulang. Undangan terbuka ikut dicabut saat pengirimnya keluar atau perannya tidak lagi boleh memberi undangan itu. Semua admin menerima email saat ada admin baru. Mengundang atau mengangkat admin meminta kata sandi. Penerima melihat nama sekolah, peran, dan kebijakan data sebelum menyetujui.
 - **REQ-SCH-03** Klaim memeriksa email, status sekolah, undangan, dan kursi dalam satu transaksi. Dua klaim bersamaan menghasilkan satu keanggotaan.
 - **REQ-SCH-04** Default 20 kursi staf, termasuk admin pertama, operator, guru, dan undangan aktif. Menurunkan batas tidak mengeluarkan anggota.

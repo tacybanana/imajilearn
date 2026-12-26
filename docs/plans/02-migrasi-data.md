@@ -30,7 +30,7 @@ Sumber pemetaan ini adalah skema lokal produk lama. Skema produksi belum diperik
 
 | Lama | Baru | Perlakuan |
 |---|---|---|
-| `School`, `PlatformSchoolLimit` | `schools` | Digabung. `operatorCanViewTeacherKpi` menjadi `operator_sees_teachers` |
+| `School`, `PlatformSchoolLimit` | `schools` | Digabung. NPSN masuk sebagai belum terverifikasi. `operatorCanViewTeacherKpi` menjadi `operator_sees_teachers` |
 | `SchoolMembership` aktif dan berakhir | `memberships` | Disalin. Status menunggu persetujuan tidak punya padanan dan masuk daftar pengecualian |
 | `SchoolInvitation` | - | Ditinggalkan. Format token berbeda, jadi undangan yang masih terbuka dikirim ulang |
 | `SchoolOfficialClass`, `SchoolOfficialStudent` | `official_classes`, `official_students` | Disalin. Kode kartu ikut disalin, sehingga kartu cetak tetap bisa dipindai |

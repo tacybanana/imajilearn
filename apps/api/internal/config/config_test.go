@@ -35,6 +35,16 @@ func TestLoadAI(t *testing.T) {
 	}
 }
 
+func TestOnlyOneSuperAdmin(t *testing.T) {
+	const one, two = "00000000-0000-4000-8000-000000000001", "00000000-0000-4000-8000-000000000002"
+	if c, err := Load(env(map[string]string{"DATABASE_URL": "postgres://x", "PLATFORM_ADMIN_IDS": one})); err != nil || len(c.PlatformAdmins) != 1 {
+		t.Fatalf("%v, %v", c.PlatformAdmins, err)
+	}
+	if _, err := Load(env(map[string]string{"DATABASE_URL": "postgres://x", "PLATFORM_ADMIN_IDS": one + "," + two})); err == nil || !strings.Contains(err.Error(), "PLATFORM_ADMIN_IDS") {
+		t.Fatalf("two Super Admins were accepted: %v", err)
+	}
+}
+
 func TestLoadProductionRejectsUnsafeOrigins(t *testing.T) {
 	_, err := Load(env(map[string]string{
 		"APP_ENV": "production", "SITE_ORIGIN": "http://a.id", "GURU_ORIGIN": "https://b.id/path", "SCHOOL_ORIGIN": "https://c.id", "PLATFORM_ADMIN_IDS": "bukan-id",

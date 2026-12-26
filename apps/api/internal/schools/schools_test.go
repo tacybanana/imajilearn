@@ -33,7 +33,10 @@ func TestSchoolNeedsAPaidPlanAndAFreeNPSN(t *testing.T) {
 	admin.Post("/school/invitations", map[string]any{"email": "guru@example.test", "role": "TEACHER", "sendEmail": false}).Fails(403, "SCHOOL_PLAN_REQUIRED")
 
 	rival := app.SignUp("Pesaing", "rival@example.test")
-	rival.Post("/schools", apitest.SchoolBody("SD Palsu", "12345678")).Fails(422, "VALIDATION_FAILED").Is("error.fields.npsn", "NPSN ini sudah terdaftar. Minta undangan ke admin sekolah.")
+	// A typed number keeps nobody out. Only a checked one does.
+	app.Exec(`update schools set npsn_verified_at = now()`)
+	rival.Post("/schools", apitest.SchoolBody("SD Palsu", "12345678")).Fails(422, "VALIDATION_FAILED").Is("error.fields.npsn", "NPSN ini sudah terverifikasi untuk sekolah lain. Minta undangan ke admin sekolah itu.")
+	app.Exec(`update schools set npsn_verified_at = null`)
 
 	invoice := admin.Post("/school/plan/invoices", nil).OK().Is("simulated", true).Str("id")
 	admin.Post("/school/plan/invoices", nil).OK().Is("id", invoice)

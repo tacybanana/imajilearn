@@ -40,7 +40,14 @@ export default function OverviewPage() {
           </div>
           <div>
             <dt>NPSN</dt>
-            <dd className="mono">{school.npsn || "Belum diisi"}</dd>
+            <dd className="mono">
+              {school.npsn || "Belum diisi"}{" "}
+              {school.npsn && (
+                <span className={school.npsnStatus === "verified" ? "badge badge-success" : "badge"}>
+                  {school.npsnStatus === "verified" ? "Terverifikasi" : "Belum terverifikasi"}
+                </span>
+              )}
+            </dd>
           </div>
           <div>
             <dt>Kabupaten/kota</dt>
