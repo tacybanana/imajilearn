@@ -23,6 +23,7 @@
 | ADR-17 | Paket Guru yang berakhir hanya menutup perubahan. Membaca, mencetak, dan mengunduh kelas pribadi tetap terbuka | Data kelas milik guru, sehingga guru harus bisa mengambilnya |
 | ADR-18 | Nilai yang belum disimpan dihitung server lewat endpoint preview | Satu rumus untuk layar, Excel, dan cetakan. Pecahan eksak tidak perlu ditulis dua kali |
 | ADR-19 | Media Studio dibuat worker di server. Baris media sekaligus baris antrean | Produk lama membuat media lewat permintaan browser yang berulang, sehingga berhenti saat halaman ditutup |
+| ADR-32 | Kunci jawaban "setelah pengumpulan ditutup" menunggu tenggat, atau guru menutup tugas bila kiriman terlambat diterima | Keputusan pemilik produk. Siswa yang sudah selesai tidak bisa membagikan kunci kepada yang belum |
 | ADR-31 | Super Admin hanya satu akun, yaitu pemilik platform | Keputusan pemilik produk. `PLATFORM_ADMIN_IDS` dengan lebih dari satu ID menghentikan server saat menyala |
 | ADR-30 | NPSN diperiksa manusia lewat berkas bukti, dan hanya NPSN terverifikasi yang unik | Keputusan pemilik produk. Mengetik nomor tidak membuktikan apa pun, dan tidak ada layanan resmi yang dapat dipakai untuk memeriksanya otomatis |
 | ADR-29 | Item pustaka sekolah tetap terbit setelah pembuatnya keluar | Keputusan pemilik produk. Guru lain tetap dapat memakainya, dan admin dapat mencabutnya kapan saja |
@@ -108,4 +109,4 @@
 
 ### Akun
 
-T-01 sampai T-14 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Pekerjaan berikutnya menunggu keputusan di tracker. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.
+T-01 sampai T-15 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Pekerjaan berikutnya menunggu keputusan di tracker. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.

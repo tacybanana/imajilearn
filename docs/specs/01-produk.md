@@ -65,7 +65,7 @@ Guru menyiapkan perangkat ajar dan menjalankan kelas dengan lebih sedikit pekerj
 
 - **REQ-CLR-01** Guru mengelola roster, nilai, presensi manual, jurnal, dan jadwal pribadi.
 - **REQ-CLR-02** Siswa masuk dengan kode ruang, nama, dan PIN. Lima salah menunda 15 menit; sepuluh salah mengunci sampai guru membuka kunci atau mengganti PIN. PIN salah juga dibatasi 60 per koneksi dan 300 per kelas dalam 15 menit.
-- **REQ-CLR-03** Guru membagikan bacaan, LKPD, atau ujian. Jawaban objektif dinilai otomatis, uraian menunggu guru, dan nilai masuk buku nilai setelah disetujui.
+- **REQ-CLR-03** Guru membagikan bacaan, LKPD, atau ujian. Jawaban objektif dinilai otomatis, uraian menunggu guru, dan nilai masuk buku nilai setelah disetujui. Kunci jawaban yang dijanjikan setelah pengumpulan ditutup baru tampil saat tidak ada lagi kiriman yang diterima. Tugas yang kuncinya sudah tampil tidak dapat dibuka lagi.
 - **REQ-STD-01** Modul Ajar memuat capaian, tujuan, kegiatan, dan asesmen. Media Ajar terdiri atas bacaan berilustrasi, slide, lagu, dan visual interaktif.
 - **REQ-STD-02** LKPD dan ujian dibuat, diedit, dicetak, dan dapat dibagikan ke ruang kelas.
 

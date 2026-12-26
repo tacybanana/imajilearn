@@ -39,6 +39,7 @@ const (
 var (
 	errAssignment      = httpx.Fail(http.StatusNotFound, "ASSIGNMENT_NOT_FOUND", "Tugas tidak ditemukan.")
 	errAssignmentLimit = httpx.Fail(http.StatusConflict, "ASSIGNMENT_LIMIT", "Maksimal 120 tugas aktif per kelas. Arsipkan tugas lama.")
+	errAnswersOut      = httpx.Fail(http.StatusConflict, "ANSWERS_SHOWN", "Kunci jawaban sudah tampil untuk siswa, jadi tugas ini tidak bisa dibuka lagi. Bagikan tugas baru.")
 	errArchived        = httpx.Fail(http.StatusConflict, "ASSIGNMENT_ARCHIVED", "Tugas yang diarsipkan tidak bisa dibuka lagi.")
 	errAnswered        = httpx.Fail(http.StatusConflict, "ASSIGNMENT_HAS_SUBMISSIONS", "Tugas sudah punya jawaban siswa. Arsipkan saja.")
 	errSource          = httpx.Fail(http.StatusNotFound, "SOURCE_NOT_FOUND", "Isi yang ingin dibagikan tidak ditemukan.")
@@ -420,6 +421,17 @@ func (s *Service) registerAssignments() {
 			return s.changeAssignment(ctx, in.AssignmentPath, func(tx pgx.Tx, a Assignment) error {
 				if a.Status == "ARCHIVED" && in.Body.Status != a.Status {
 					return errArchived
+				}
+				if a.Status == "CLOSED" && in.Body.Status == "PUBLISHED" {
+					// Closing was what let the answers out. Opening again would hand them to whoever has not finished.
+					var out bool
+					if err := tx.QueryRow(ctx, `select t.source = 'EXAM' and t.reveal = 'SETELAH_TENGGAT' and (t.allow_late or t.due_at is null) and coalesce(t.due_at < now(), true)
+							and exists (select 1 from class_submissions where assignment_id = t.id) from class_assignments t where t.id = $1`, a.ID).Scan(&out); err != nil {
+						return err
+					}
+					if out {
+						return errAnswersOut
+					}
 				}
 				_, err := tx.Exec(ctx, `update class_assignments set status = $2 where id = $1`, a.ID, in.Body.Status)
 				return err

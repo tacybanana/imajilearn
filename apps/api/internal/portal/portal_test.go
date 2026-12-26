@@ -400,6 +400,32 @@ func TestDeadline(t *testing.T) {
 	r.submit(r.citra, lenient, 1, right).OK().Is("results.0.late", true).Is("results.0.score", "")
 }
 
+func TestAnswersWaitUntilNobodyCanHandIn(t *testing.T) {
+	r := open(t)
+	task := r.share(body{"dueAt": time.Now().Add(time.Hour), "mode": "LATIHAN", "reveal": "SETELAH_TENGGAT", "allowLate": true, "column": nil}).OK().Str("id")
+	path := "/student/assignments/" + task
+	status := func(v string) {
+		r.guru.Do("PUT", r.path+"/assignments/"+task+"/status", body{"status": v}).OK()
+	}
+	r.submit(r.budi, task, 1, right).OK().Is("results.0.score", "")
+	// Closed by mistake before the deadline: nothing is out yet, so it can open again.
+	status("CLOSED")
+	r.student(r.budi).Get(path).OK().Is("closed", true).Is("results.0.score", "")
+	status("PUBLISHED")
+	r.app.Exec(`update class_assignments set due_at = now() - interval '1 minute'`)
+	if n := r.student(r.budi).Get(path).OK().Is("closed", false).Is("results.0.score", "").Len("results.0.review"); n != 0 {
+		t.Fatalf("%d answers are out while late work is accepted", n)
+	}
+	status("CLOSED")
+	if n := r.student(r.budi).Get(path).OK().Is("closed", true).Is("results.0.score", 15).Len("results.0.review"); n == 0 {
+		t.Fatal("the answers never came")
+	}
+	r.submit(r.budi, task, 2, right).Fails(409, "ASSIGNMENT_CLOSED")
+	// Whoever handed nothing in sees nothing, as before.
+	r.student(r.citra).Get(path).Fails(404, "ASSIGNMENT_NOT_FOUND")
+	r.guru.Do("PUT", r.path+"/assignments/"+task+"/status", body{"status": "PUBLISHED"}).Fails(409, "ANSWERS_SHOWN")
+}
+
 func TestWorksheetAndMediaForStudents(t *testing.T) {
 	r := open(t)
 	document(r.app, r.guru.ID, id(901), "worksheet", `{"type":"matching","instruction":"Pasangkan","notes":"CATATAN-GURU","matching":{"pairs":[

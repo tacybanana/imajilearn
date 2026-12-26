@@ -6911,7 +6911,7 @@ components:
           format: int64
           type: integer
         closed:
-          description: Tenggat lewat dan guru tidak menerima yang terlambat
+          description: Guru menutup tugas, atau tenggat lewat dan yang terlambat tidak diterima
           type: boolean
         dueAt:
           format: date-time
@@ -6977,7 +6977,7 @@ components:
           format: int64
           type: integer
         closed:
-          description: Tenggat lewat dan guru tidak menerima yang terlambat
+          description: Guru menutup tugas, atau tenggat lewat dan yang terlambat tidak diterima
           type: boolean
         dueAt:
           format: date-time

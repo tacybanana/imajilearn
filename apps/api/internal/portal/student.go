@@ -30,7 +30,7 @@ type StudentTask struct {
 	Instructions string     `json:"instructions"`
 	Place        string     `json:"place" enum:"KELAS,RUMAH"`
 	DueAt        *time.Time `json:"dueAt"`
-	Closed       bool       `json:"closed" doc:"Tenggat lewat dan guru tidak menerima yang terlambat"`
+	Closed       bool       `json:"closed" doc:"Guru menutup tugas, atau tenggat lewat dan yang terlambat tidak diterima"`
 	MaxAttempts  int        `json:"maxAttempts"`
 	Attempts     int        `json:"attempts" doc:"Yang sudah dikirim"`
 	Status       string     `json:"status" enum:",COMPLETED,AUTO_GRADED,NEEDS_REVIEW,REVIEWED,APPROVED,REGRADE_PENDING" doc:"Pengiriman terakhir, kosong bila belum ada"`
@@ -65,10 +65,11 @@ type StudentTaskDetail struct {
 	Results   []AttemptResult   `json:"results" doc:"Urut percobaan"`
 }
 
-const taskSQL = `select t.id, t.source, t.mode, t.title, t.instructions, t.place, t.due_at, coalesce(t.due_at < now(), false) and not t.allow_late, t.max_attempts,
+// taskSQL also keeps a closed task for students who handed it in, when the teacher promised them the answers after closing.
+const taskSQL = `select t.id, t.source, t.mode, t.title, t.instructions, t.place, t.due_at, t.status = 'CLOSED' or coalesce(t.due_at < now(), false) and not t.allow_late, t.max_attempts,
 		coalesce(x.attempt, 0), coalesce(x.status, '')
 	from class_assignments t left join lateral (select attempt, status from class_submissions where assignment_id = t.id and student_id = $2 order by attempt desc limit 1) x on true
-	where t.classroom_id = $1 and t.status = 'PUBLISHED' `
+	where t.classroom_id = $1 and (t.status = 'PUBLISHED' or t.status = 'CLOSED' and t.reveal = 'SETELAH_TENGGAT' and x.attempt is not null) `
 
 func (p pupil) task(ctx context.Context, q db.Q, id, lock string) (StudentTask, error) {
 	rows, err := q.Query(ctx, taskSQL+`and t.id = $3 `+lock, p.classroomID, p.id, id)
@@ -115,7 +116,9 @@ func (p pupil) results(ctx context.Context, q db.Q, t StudentTask, s shared, que
 		if t.Mode == modeGraded && x.Status == approved {
 			v.FinalScore = x.FinalScore
 		}
-		if t.Source == sourceExam && (s.reveal == "SETELAH_KIRIM" || s.reveal == "SETELAH_TENGGAT" && t.DueAt != nil && time.Now().After(*t.DueAt) || s.reveal == "SETELAH_APPROVE" && x.Status == approved) {
+		// While work is still accepted, the answers would reach students who have not handed in yet. A task closed before its
+		// deadline may open again, so its answers wait for the deadline as well.
+		if t.Source == sourceExam && (s.reveal == "SETELAH_KIRIM" || s.reveal == "SETELAH_TENGGAT" && t.Closed && (t.DueAt == nil || time.Now().After(*t.DueAt)) || s.reveal == "SETELAH_APPROVE" && x.Status == approved) {
 			v.Score, v.MaxScore, v.Review = x.Score, x.MaxScore, review(questions, x.Marks, seedOf(t.ID, p.id, x.Attempt))
 		}
 		out = append(out, v)

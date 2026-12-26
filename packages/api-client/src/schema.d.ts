@@ -5410,7 +5410,7 @@ export interface components {
              * @description Yang sudah dikirim
              */
             attempts: number;
-            /** @description Tenggat lewat dan guru tidak menerima yang terlambat */
+            /** @description Guru menutup tugas, atau tenggat lewat dan yang terlambat tidak diterima */
             closed: boolean;
             /** Format: date-time */
             dueAt: string | null;
@@ -5438,7 +5438,7 @@ export interface components {
              * @description Yang sudah dikirim
              */
             attempts: number;
-            /** @description Tenggat lewat dan guru tidak menerima yang terlambat */
+            /** @description Guru menutup tugas, atau tenggat lewat dan yang terlambat tidak diterima */
             closed: boolean;
             /** Format: date-time */
             dueAt: string | null;
