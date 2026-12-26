@@ -1,0 +1,91 @@
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+  margin: 24px 0;
+}
+
+.week-days button {
+  min-height: 48px;
+  border: 1px solid #d5dacf;
+  border-radius: 12px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.week-days button[aria-pressed="true"] {
+  border-color: var(--rust);
+  background: var(--rust);
+  color: #fff;
+}
+
+.agenda-links + * {
+  margin-top: 16px;
+}
+
+.mobile-lessons {
+  display: grid;
+  gap: 16px;
+}
+
+.mobile-lessons article {
+  display: flex;
+  gap: 14px;
+}
+
+.mobile-lesson-time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 66px;
+  padding-top: 14px;
+}
+
+.mobile-lesson {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: start;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  column-gap: 8px;
+}
+
+.mobile-lesson > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.mobile-lesson > :is(h3, .text-link) {
+  grid-column: 1;
+}
+
+.mobile-lesson h3 {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.mobile-lesson > .text-link {
+  justify-self: start;
+  font-size: 1rem;
+}
+
+.mobile-lesson .lesson-log {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+}
+
+.mobile-lesson-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+  grid-area: 1 / 2 / 4;
+}

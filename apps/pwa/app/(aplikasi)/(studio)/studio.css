@@ -1,0 +1,19 @@
+/* The studios come from the Guru app, where they open in a tab of their own. Here the frame around them is enough. */
+.mobile-studio .media-studio {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+.mobile-studio .media-studio-header {
+  display: none;
+}
+
+.mobile-studio .material-panel {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}

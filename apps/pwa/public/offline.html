@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#fdfaf3" />
+    <title>Koneksi terputus · ImajiLearn</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        display: grid;
+        min-height: 100dvh;
+        margin: 0;
+        padding: 32px;
+        place-content: center;
+        background: #fdfaf3;
+        color: #243e43;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 340px;
+      }
+      h1 {
+        font-size: 28px;
+        line-height: 1.2;
+      }
+      a {
+        display: inline-block;
+        padding: 12px 22px;
+        border-radius: 12px;
+        background: #b64f38;
+        color: #fff;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      a:focus-visible {
+        outline: 3px solid #243e43;
+        outline-offset: 4px;
+      }
+      html[lang="id"] [lang="en"],
+      html[lang="en"] [lang="id"] {
+        display: none;
+      }
+    </style>
+    <script>
+      try {
+        if (localStorage.getItem("imajilearn_lang") === "en") {
+          document.documentElement.lang = "en";
+          document.title = "You’re offline · ImajiLearn";
+        }
+      } catch {
+        // Without storage the page stays in Indonesian.
+      }
+    </script>
+  </head>
+  <body>
+    <main>
+      <section lang="id">
+        <h1>Koneksi terputus</h1>
+        <p>Sambungkan internet untuk membuka materi dan menyimpan perubahan.</p>
+        <a href="/app/beranda">Coba lagi</a>
+      </section>
+      <section lang="en">
+        <h1>You’re offline</h1>
+        <p>Reconnect to open learning materials and save changes.</p>
+        <a href="/app/beranda">Try again</a>
+      </section>
+    </main>
+  </body>
+</html>
