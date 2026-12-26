@@ -73,14 +73,20 @@ func (j *mediaJob) generate(ctx context.Context) error {
 
 // figuresOf finds the pictures of a PDF. Another file, or one that is gone, has none.
 func (s *Service) figuresOf(ctx context.Context, materialID string, pages []int) ([]pdf.Figure, error) {
+	var owner string
 	var body []byte
-	err := s.pool.QueryRow(ctx, `select f.body from material_files f join materials m on m.id = f.material_id where m.id = $1 and m.pages > 0`, materialID).Scan(&body)
+	err := s.pool.QueryRow(ctx, `select m.account_id, f.body from material_files f join materials m on m.id = f.material_id where m.id = $1 and m.pages > 0`, materialID).Scan(&owner, &body)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, err
 	}
+	done, err := s.pdfs.take(ctx, owner)
+	if err != nil {
+		return nil, err
+	}
+	defer done()
 	figures, err := pdf.Figures(ctx, body, pages)
 	if errors.Is(err, pdf.ErrUnreadable) {
 		// The text was readable, so the lesson goes on with drawings only.

@@ -71,7 +71,7 @@ export function Account() {
       )}
       {open === "google" && (
         <Dialog title={t("pwa.googleAccount")} onClose={close}>
-          <GoogleLink surface="pwa" basePath="/app" />
+          <GoogleLink surface="pwa" />
         </Dialog>
       )}
       {open === "logout" && (

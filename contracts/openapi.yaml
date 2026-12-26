@@ -1236,6 +1236,36 @@ components:
       required:
         - password
       type: object
+    ConnectInputBody:
+      additionalProperties: false
+      properties:
+        currentPassword:
+          maxLength: 128
+          minLength: 1
+          type: string
+        returnTo:
+          maxLength: 500
+          type: string
+        surface:
+          enum:
+            - guru
+            - school
+            - pwa
+          type: string
+      required:
+        - currentPassword
+        - surface
+        - returnTo
+      type: object
+    ConnectOutputBody:
+      additionalProperties: false
+      properties:
+        location:
+          description: Halaman persetujuan Google
+          type: string
+      required:
+        - location
+      type: object
     ConsentInputBody:
       additionalProperties: false
       properties:
@@ -7600,24 +7630,13 @@ components:
         - academicYear
         - semester
       type: object
-    VerifyBody:
-      additionalProperties: false
-      properties:
-        email:
-          type: string
-        returnTo:
-          type: string
-        signedIn:
-          description: Benar bila tautan dibuka di browser yang mendaftar
-          type: boolean
-      required:
-        - signedIn
-        - email
-        - returnTo
-      type: object
     VerifyInputBody:
       additionalProperties: false
       properties:
+        password:
+          description: "Wajib bila tautan dibuka di browser lain: kata sandi yang dibuat saat mendaftar"
+          maxLength: 128
+          type: string
         token:
           maxLength: 100
           minLength: 20
@@ -8079,21 +8098,6 @@ paths:
           schema:
             maxLength: 500
             type: string
-        - description: Hubungkan ke akun yang sedang masuk
-          explode: false
-          in: query
-          name: connect
-          schema:
-            description: Hubungkan ke akun yang sedang masuk
-            type: boolean
-        - in: cookie
-          name: __Host-session
-          schema:
-            type: string
-        - in: cookie
-          name: session
-          schema:
-            type: string
       responses:
         "200":
           description: OK
@@ -8268,7 +8272,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/VerifyBody"
+                $ref: "#/components/schemas/SignedIn"
           description: OK
           headers:
             Set-Cookie:
@@ -10689,6 +10693,32 @@ paths:
                 $ref: "#/components/schemas/Error"
           description: Error
       summary: Lepas akun Google
+    post:
+      operationId: connectGoogle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConnectInputBody"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConnectOutputBody"
+          description: OK
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+          description: Error
+      summary: Mulai menghubungkan Google setelah kata sandi benar
   /api/v1/me/password:
     post:
       operationId: changePassword

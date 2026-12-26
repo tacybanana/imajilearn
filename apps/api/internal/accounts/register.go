@@ -33,7 +33,7 @@ func (s *Service) register(ctx context.Context, in registration) (string, error)
 	if err := httpx.Limit(ctx, s.pool, "register-email", email, 4, time.Hour); err != nil {
 		return "", err
 	}
-	hash, err := hashPassword(in.password)
+	hash, err := hashPassword(ctx, in.password)
 	if err != nil {
 		return "", err
 	}
@@ -97,18 +97,37 @@ func (s *Service) resend(ctx context.Context, browser string) error {
 	return s.sendVerification(ctx, email, name, surface, token)
 }
 
-type verified struct {
-	accountID, email, returnTo string
-	sameBrowser                bool
-}
+var errRegistrant = httpx.Fail(http.StatusConflict, "REGISTRATION_PASSWORD_REQUIRED", "Masukkan kata sandi yang kamu buat saat mendaftar.")
 
-func (s *Service) verify(ctx context.Context, token, browser string) (v verified, err error) {
+// verify activates an account. The link proves the mailbox, but anyone can type someone else's email with a password of their own.
+// So the link has to be opened in the browser that registered, or together with the password chosen there.
+func (s *Service) verify(ctx context.Context, token, browser, password string) (accountID, returnTo string, err error) {
+	var chosen string
+	var sameBrowser bool
+	err = s.pool.QueryRow(ctx, `select password_hash, secret_hash = $2 from registrations where token_hash = $1 and expires_at > now()`,
+		secret.Hash(token), secret.Hash(browser)).Scan(&chosen, &sameBrowser)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", "", errLinkInvalid
+	}
+	if err != nil {
+		return "", "", err
+	}
+	if !sameBrowser {
+		if password == "" {
+			return "", "", errRegistrant
+		}
+		if err := httpx.Limit(ctx, s.pool, "verify", token, 10, time.Hour); err != nil {
+			return "", "", err
+		}
+		if !verifyPassword(ctx, password, chosen) {
+			return "", "", httpx.FailField("password", "Kata sandi berbeda dari yang dibuat saat mendaftar.")
+		}
+	}
 	err = pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		var name, hash string
+		var email, name, hash string
 		err := tx.QueryRow(ctx, `
 			delete from registrations where token_hash = $1 and expires_at > now()
-			returning email, name, password_hash, return_to, secret_hash = $2`,
-			secret.Hash(token), secret.Hash(browser)).Scan(&v.email, &name, &hash, &v.returnTo, &v.sameBrowser)
+			returning email, name, password_hash, return_to`, secret.Hash(token)).Scan(&email, &name, &hash, &returnTo)
 		if errors.Is(err, pgx.ErrNoRows) {
 			return errLinkInvalid
 		}
@@ -116,17 +135,17 @@ func (s *Service) verify(ctx context.Context, token, browser string) (v verified
 			return err
 		}
 		err = tx.QueryRow(ctx, `insert into accounts (email, name, password_hash) values ($1, $2, $3) returning id`,
-			v.email, name, hash).Scan(&v.accountID)
+			email, name, hash).Scan(&accountID)
 		if db.IsUnique(err, "accounts_email_key") {
 			return errEmailTaken
 		}
 		if err != nil {
 			return err
 		}
-		_, err = tx.Exec(ctx, `delete from registrations where email = $1`, v.email)
+		_, err = tx.Exec(ctx, `delete from registrations where email = $1`, email)
 		return err
 	})
-	return v, err
+	return accountID, returnTo, err
 }
 
 // login returns the account ID for a correct email and password.
@@ -155,7 +174,7 @@ func (s *Service) login(ctx context.Context, email, password string) (string, er
 		}
 		return "", errCredentials
 	}
-	if !verifyPassword(password, *hash) {
+	if !verifyPassword(ctx, password, *hash) {
 		return "", errCredentials
 	}
 	return id, httpx.ClearLimit(ctx, s.pool, "login", email+"|"+ip)
@@ -172,7 +191,7 @@ func (s *Service) pendingMatches(ctx context.Context, email, password string) (b
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return false, err
 	}
-	return verifyPassword(password, hash), nil
+	return verifyPassword(ctx, password, hash), nil
 }
 
 func (s *Service) forgotPassword(ctx context.Context, email, surface string) error {
@@ -189,13 +208,22 @@ func (s *Service) forgotPassword(ctx context.Context, email, surface string) err
 	}
 	return s.deliver(ctx, mail.Compose(email, "reset/"+token[:16], "Atur ulang kata sandi ImajiLearn",
 		[]string{"Buka tautan ini untuk membuat kata sandi baru. Tautan berlaku satu jam dan hanya dapat dipakai sekali.",
+			"Akun Google yang terhubung ikut dilepas dan dapat dihubungkan lagi setelah masuk.",
 			"Abaikan email ini bila kamu tidak memintanya. Kata sandi lama tetap berlaku."},
 		"Buat kata sandi baru", s.origin(surface)+"/atur-ulang#token="+token))
 }
 
 // resetPassword proves mailbox ownership, so it also ends every session and every other reset link.
 func (s *Service) resetPassword(ctx context.Context, token, password string) (id string, err error) {
-	hash, err := hashPassword(password)
+	// Hashing is expensive, so a made-up token is turned away first.
+	var live bool
+	if err := s.pool.QueryRow(ctx, `select exists (select 1 from password_resets where token_hash = $1 and expires_at > now())`, secret.Hash(token)).Scan(&live); err != nil {
+		return "", err
+	}
+	if !live {
+		return "", errLinkInvalid
+	}
+	hash, err := hashPassword(ctx, password)
 	if err != nil {
 		return "", err
 	}
@@ -207,6 +235,10 @@ func (s *Service) resetPassword(ctx context.Context, token, password string) (id
 		if err != nil {
 			return err
 		}
+		// Whoever knew the old password may have connected a Google account of their own. Without a password, Google is the owner's way in.
+		if _, err := tx.Exec(ctx, `delete from google_identities g using accounts a where a.id = g.account_id and a.id = $1 and a.password_hash is not null`, id); err != nil {
+			return err
+		}
 		return replacePassword(ctx, tx, id, hash)
 	})
 	return id, err
@@ -216,6 +248,7 @@ func replacePassword(ctx context.Context, tx pgx.Tx, id, hash string) error {
 	for _, sql := range []string{
 		`delete from password_resets where account_id = $1`,
 		`delete from google_links where account_id = $1`,
+		`delete from oauth_states where account_id = $1`,
 		`delete from sessions where account_id = $1`,
 	} {
 		if _, err := tx.Exec(ctx, sql, id); err != nil {
@@ -226,7 +259,8 @@ func replacePassword(ctx context.Context, tx pgx.Tx, id, hash string) error {
 	return err
 }
 
-func (s *Service) changePassword(ctx context.Context, id, current, next string) error {
+// provePassword asks the signed-in owner for the password again before a change to how the account is opened.
+func (s *Service) provePassword(ctx context.Context, id, current string) error {
 	if err := httpx.Limit(ctx, s.pool, "password", id, 10, time.Hour); err != nil {
 		return err
 	}
@@ -237,10 +271,17 @@ func (s *Service) changePassword(ctx context.Context, id, current, next string) 
 	if old == nil {
 		return httpx.Fail(http.StatusConflict, "NO_PASSWORD", "Akun ini masuk lewat Google. Buat kata sandi lewat tautan yang dikirim ke email.")
 	}
-	if !verifyPassword(current, *old) {
+	if !verifyPassword(ctx, current, *old) {
 		return httpx.FailField("currentPassword", "Kata sandi saat ini salah.")
 	}
-	hash, err := hashPassword(next)
+	return nil
+}
+
+func (s *Service) changePassword(ctx context.Context, id, current, next string) error {
+	if err := s.provePassword(ctx, id, current); err != nil {
+		return err
+	}
+	hash, err := hashPassword(ctx, next)
 	if err != nil {
 		return err
 	}

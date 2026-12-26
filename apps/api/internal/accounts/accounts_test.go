@@ -30,20 +30,35 @@ func TestRegistrationNeedsVerifiedEmail(t *testing.T) {
 		t.Fatalf("link opens %s", link)
 	}
 	token := body{"token": apitest.Token(link)}
-	c.Post("/auth/verification", token).OK().Is("signedIn", true).Is("returnTo", invite)
+	c.Post("/auth/verification", token).OK().Is("returnTo", invite)
 	c.Get("/me").OK().Is("email", "sari@example.test").Is("name", "Bu Sari").Is("hasPassword", true)
 	c.Post("/auth/verification", token).Fails(410, "LINK_EXPIRED")
 }
 
-func TestVerificationInAnotherBrowserDoesNotSignIn(t *testing.T) {
+func TestVerificationInAnotherBrowserNeedsThePassword(t *testing.T) {
 	t.Parallel()
 	app := apitest.New(t)
 	app.Guru().Post("/auth/register", body{"name": "Sari", "email": "a@example.test", "password": apitest.Password, "returnTo": invite}).OK()
 	phone := app.Guru()
-	phone.Post("/auth/verification", body{"token": apitest.Token(app.Link("a@example.test"))}).OK().
-		Is("signedIn", false).Is("email", "a@example.test").Is("returnTo", invite)
-	phone.Get("/me").Fails(401, "UNAUTHENTICATED")
-	phone.Post("/auth/login", body{"email": "a@example.test", "password": apitest.Password, "returnTo": invite}).OK().Is("returnTo", invite)
+	token := apitest.Token(app.Link("a@example.test"))
+	phone.Post("/auth/verification", body{"token": token}).Fails(409, "REGISTRATION_PASSWORD_REQUIRED")
+	phone.Post("/auth/verification", body{"token": token, "password": "bukan-ini"}).Fails(422, "VALIDATION_FAILED")
+	if n := app.Count(`select count(*) from accounts`); n != 0 {
+		t.Fatal("the link alone activated an account")
+	}
+	phone.Post("/auth/verification", body{"token": token, "password": apitest.Password}).OK().Is("returnTo", invite)
+	phone.Get("/me").OK().Is("email", "a@example.test")
+}
+
+func TestVerificationPasswordCannotBeGuessed(t *testing.T) {
+	t.Parallel()
+	app := apitest.New(t)
+	app.Guru().Post("/auth/register", body{"name": "Sari", "email": "a@example.test", "password": apitest.Password}).OK()
+	token := apitest.Token(app.Link("a@example.test"))
+	for range 10 {
+		app.Guru().Post("/auth/verification", body{"token": token, "password": "bukan-ini"}).Fails(422, "VALIDATION_FAILED")
+	}
+	app.Guru().Post("/auth/verification", body{"token": token, "password": apitest.Password}).Fails(429, "RATE_LIMITED")
 }
 
 func TestSomeoneElseCannotPreclaimAnEmail(t *testing.T) {
@@ -141,6 +156,16 @@ func TestPasswordResetEndsEverySession(t *testing.T) {
 	old.Get("/me").Fails(401, "UNAUTHENTICATED")
 	c.Post("/auth/password/reset", body{"token": token, "password": "kata-sandi-lagi"}).Fails(410, "LINK_EXPIRED")
 	c.Post("/auth/login", body{"email": "a@example.test", "password": apitest.Password}).Fails(401, "INVALID_CREDENTIALS")
+}
+
+func TestPasswordResetIsLimited(t *testing.T) {
+	t.Parallel()
+	app := apitest.New(t)
+	made := body{"token": strings.Repeat("x", 43), "password": "kata-sandi-baru"}
+	for range 40 {
+		app.Guru().Post("/auth/password/reset", made).Fails(410, "LINK_EXPIRED")
+	}
+	app.Guru().Post("/auth/password/reset", made).Fails(429, "RATE_LIMITED")
 }
 
 func TestSessionLifecycle(t *testing.T) {

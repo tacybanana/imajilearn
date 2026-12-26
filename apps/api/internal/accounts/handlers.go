@@ -159,35 +159,17 @@ func (s *Service) registerCredentials() {
 	type verifyInput struct {
 		BrowserCookie
 		Body struct {
-			Token string `json:"token" minLength:"20" maxLength:"100"`
+			Token    string `json:"token" minLength:"20" maxLength:"100"`
+			Password string `json:"password,omitempty" maxLength:"128" doc:"Wajib bila tautan dibuka di browser lain: kata sandi yang dibuat saat mendaftar"`
 		}
 	}
-	type verifyBody struct {
-		SignedIn bool   `json:"signedIn" doc:"Benar bila tautan dibuka di browser yang mendaftar"`
-		Email    string `json:"email"`
-		ReturnTo string `json:"returnTo"`
-	}
-	type verifyOutput struct {
-		SetCookie []http.Cookie `header:"Set-Cookie"`
-		Body      verifyBody
-	}
 	huma.Register(s.api, httpx.Op("verifyEmail", http.MethodPost, "/auth/verification", "Aktifkan akun dari tautan email", httpx.Public),
-		func(ctx context.Context, in *verifyInput) (*verifyOutput, error) {
-			v, err := s.verify(ctx, in.Body.Token, s.pick(in.Host, in.Browser))
+		func(ctx context.Context, in *verifyInput) (*signedInOutput, error) {
+			id, returnTo, err := s.verify(ctx, in.Body.Token, s.pick(in.Host, in.Browser), in.Body.Password)
 			if err != nil {
 				return nil, err
 			}
-			out := &verifyOutput{Body: verifyBody{SignedIn: v.sameBrowser, Email: v.email, ReturnTo: v.returnTo}}
-			if !v.sameBrowser {
-				// Someone else may have typed this email with their own password, so another browser has to sign in itself.
-				return out, nil
-			}
-			signed, err := s.signIn(ctx, v.accountID, v.returnTo, "registration")
-			if err != nil {
-				return nil, err
-			}
-			out.SetCookie = signed.SetCookie
-			return out, nil
+			return s.signIn(ctx, id, returnTo, "registration")
 		})
 
 	type loginInput struct {
@@ -230,6 +212,9 @@ func (s *Service) registerCredentials() {
 	}
 	huma.Register(s.api, httpx.Op("resetPassword", http.MethodPost, "/auth/password/reset", "Buat kata sandi baru dari tautan email", httpx.Public),
 		func(ctx context.Context, in *resetInput) (*signedInOutput, error) {
+			if err := httpx.Limit(ctx, s.pool, "reset-ip", httpx.ClientFrom(ctx).IP, 40, time.Hour); err != nil {
+				return nil, err
+			}
 			id, err := s.resetPassword(ctx, in.Body.Token, in.Body.Password)
 			if err != nil {
 				return nil, err
@@ -250,23 +235,13 @@ func (s *Service) registerGoogle() {
 	type startInput struct {
 		Surface  string `query:"surface" enum:"guru,school,pwa" default:"guru"`
 		ReturnTo string `query:"returnTo" maxLength:"500"`
-		Connect  bool   `query:"connect" doc:"Hubungkan ke akun yang sedang masuk"`
-		SessionCookie
 	}
 	huma.Register(s.api, httpx.Op("startGoogle", http.MethodGet, "/auth/google/start", "Mulai masuk dengan Google", httpx.Public),
 		func(ctx context.Context, in *startInput) (*redirect, error) {
 			if err := httpx.Limit(ctx, s.pool, "google-ip", httpx.ClientFrom(ctx).IP, 60, 15*time.Minute); err != nil {
 				return to(s.googleFailure(ctx, in.Surface, "terlalu-sering", nil)), nil
 			}
-			var accountID *string
-			if in.Connect {
-				a, err := s.authenticate(ctx, s.pick(in.SessionCookie.Host, in.SessionCookie.Plain))
-				if err != nil {
-					return to(s.googleFailure(ctx, in.Surface, "google", err)), nil
-				}
-				accountID = &a.ID
-			}
-			location, state, err := s.googleStart(ctx, in.Surface, safeReturn(in.ReturnTo, home), accountID)
+			location, state, err := s.googleStart(ctx, in.Surface, safeReturn(in.ReturnTo, home), nil)
 			if err != nil {
 				return to(s.googleFailure(ctx, in.Surface, "google", err)), nil
 			}
@@ -387,6 +362,36 @@ func (s *Service) registerProfile() {
 				return nil, err
 			}
 			return s.signIn(ctx, From(ctx).ID, home)
+		})
+
+	type connectInput struct {
+		Body struct {
+			CurrentPassword string `json:"currentPassword" minLength:"1" maxLength:"128"`
+			Surface         string `json:"surface" enum:"guru,school,pwa"`
+			ReturnTo        string `json:"returnTo" maxLength:"500"`
+		}
+	}
+	type connectOutput struct {
+		SetCookie []http.Cookie `header:"Set-Cookie"`
+		Body      struct {
+			Location string `json:"location" doc:"Halaman persetujuan Google"`
+		}
+	}
+	huma.Register(s.api, httpx.Op("connectGoogle", http.MethodPost, "/me/google", "Mulai menghubungkan Google setelah kata sandi benar", s.Require),
+		func(ctx context.Context, in *connectInput) (*connectOutput, error) {
+			id := From(ctx).ID
+			// A connected Google account opens this one from then on, so an open session alone is not enough.
+			if err := s.provePassword(ctx, id, in.Body.CurrentPassword); err != nil {
+				return nil, err
+			}
+			location, state, err := s.googleStart(ctx, in.Body.Surface, safeReturn(in.Body.ReturnTo, home), &id)
+			if err != nil {
+				slog.Warn("google connect failed", "requestId", httpx.RequestID(ctx), "error", err)
+				return nil, httpx.Fail(http.StatusBadGateway, "GOOGLE_UNAVAILABLE", "Google belum dapat dihubungi. Coba lagi nanti.")
+			}
+			out := &connectOutput{SetCookie: []http.Cookie{s.cookie("oauth", state, oauthLifetime)}}
+			out.Body.Location = location
+			return out, nil
 		})
 
 	huma.Register(s.api, httpx.Op("unlinkGoogle", http.MethodDelete, "/me/google", "Lepas akun Google", s.Require),

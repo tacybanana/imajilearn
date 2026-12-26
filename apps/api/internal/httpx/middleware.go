@@ -103,17 +103,28 @@ func Wrap(next http.Handler, origins []string, trustProxy bool) (http.Handler, e
 
 func clientIP(r *http.Request, trustProxy bool) string {
 	if trustProxy {
-		// The nearest proxy appends the address it saw, so only the last entry is trustworthy.
-		parts := strings.Split(r.Header.Get("X-Forwarded-For"), ",")
+		// The nearest proxy appends the address it saw, sometimes as a header line of its own, so only the very last entry is trustworthy.
+		parts := strings.Split(strings.Join(r.Header.Values("X-Forwarded-For"), ","), ",")
 		if ip := net.ParseIP(strings.TrimSpace(parts[len(parts)-1])); ip != nil {
-			return ip.String()
+			return network(ip)
 		}
 	}
 	host, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		return r.RemoteAddr
 	}
+	if ip := net.ParseIP(host); ip != nil {
+		return network(ip)
+	}
 	return host
+}
+
+// network names what one connection controls. An IPv6 customer can pick any address in a /64, so limits count the whole block.
+func network(ip net.IP) string {
+	if v4 := ip.To4(); v4 != nil {
+		return v4.String()
+	}
+	return ip.Mask(net.CIDRMask(64, 128)).String()
 }
 
 func writeRaw(w http.ResponseWriter, status int, code, message string) {

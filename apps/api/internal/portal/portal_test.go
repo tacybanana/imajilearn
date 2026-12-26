@@ -188,6 +188,30 @@ func TestWrongPINsLock(t *testing.T) {
 	}
 }
 
+func TestWrongPINsFromOneConnectionLeaveTheClassOpen(t *testing.T) {
+	r := open(t)
+	browser := r.app.Guru()
+	wrong := func(pin string) string {
+		if pin == "0000" {
+			return "1111"
+		}
+		return "0000"
+	}
+	// Requests that check no PIN use nothing up.
+	for range 130 {
+		r.signIn(browser, id(1), "0000").Fails(401, "PIN_INVALID")
+	}
+	for range 30 {
+		r.app.Exec(`update student_pins set wrong = 0, blocked = false, locked_until = null`)
+		r.signIn(browser, r.budi, wrong(r.pins[r.budi])).Fails(401, "PIN_INVALID")
+	}
+	r.signIn(browser, r.citra, r.pins[r.citra]).Fails(429, "RATE_LIMITED")
+
+	// The rest of the class sits behind another connection.
+	r.app.Exec(`delete from rate_limits where key like 'room-pin-ip:%'`)
+	r.signIn(browser, r.citra, r.pins[r.citra]).OK()
+}
+
 func TestExamFromSharingToGradebook(t *testing.T) {
 	r := open(t)
 	r.share(body{"column": nil}).Fails(422, "VALIDATION_FAILED")

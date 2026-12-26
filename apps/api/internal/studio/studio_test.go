@@ -286,6 +286,39 @@ func TestAStoppedWorkerIsReplaced(t *testing.T) {
 	guru.Get(path).OK().Is("status", "failed").Is("problem.code", "MEDIA_INTERRUPTED")
 }
 
+func TestPaidRefundsAreLimited(t *testing.T) {
+	t.Parallel()
+	app := apitest.New(t)
+	guru := app.PaidGuru("Bu Rani", "rani@example.test")
+	app.Exec(`update platform_settings set ai_teacher_limit = 5`)
+	spent := func() int { return app.Count(`select count(*) from ai_units where not released`) }
+	fail := func(n int, paid bool) {
+		upload(guru, n, "Materi", "Air mengalir ke tempat rendah.").OK()
+		guru.Post("/media/"+draft(guru, id(n)).OK().Str("id")+"/generation", nil).OK()
+		if paid {
+			app.Exec(`insert into ai_calls (unit_id, provider, model, failed) select unit_id, 'uji', 'uji', false from media where status = 'queued'`)
+		}
+		app.Exec(`update materials set archived = true`)
+		app.Work()
+	}
+	for n := range ai.PaidRefunds {
+		fail(1+n, true)
+	}
+	if spent() != 0 {
+		t.Fatalf("%d units spent on the first failures", spent())
+	}
+	fail(10, true)
+	if spent() != 1 {
+		t.Fatalf("%d units spent, want 1", spent())
+	}
+	// An outage costs nothing, however often it happens.
+	fail(11, false)
+	fail(12, false)
+	if spent() != 1 {
+		t.Fatalf("%d units spent after an outage, want 1", spent())
+	}
+}
+
 func TestDailyLimits(t *testing.T) {
 	t.Parallel()
 	app := apitest.New(t)

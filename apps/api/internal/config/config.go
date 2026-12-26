@@ -77,6 +77,10 @@ func Load(get func(string) string) (Config, error) {
 		TrustProxy:  r.oneOf("TRUST_PROXY", "false", "true", "false") == "true",
 		DatabaseURL: r.required("DATABASE_URL"),
 	}
+	if c.Production && r.or("TRUST_PROXY", "") == "" {
+		// Behind a proxy, false would make every visitor share one address and one set of limits.
+		r.fail("TRUST_PROXY", "isi true bila ada reverse proxy yang menulis X-Forwarded-For, atau false bila tidak ada")
+	}
 	c.SiteOrigin = r.origin("SITE_ORIGIN", "http://localhost:3100", c.Production)
 	c.GuruOrigin = r.origin("GURU_ORIGIN", "http://localhost:3101", c.Production)
 	c.SchoolOrigin = r.origin("SCHOOL_ORIGIN", "http://localhost:3102", c.Production)

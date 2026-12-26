@@ -211,7 +211,7 @@ func (s *Service) registerInvitations() {
 						return errSeats
 					}
 				}
-				if _, err := tx.Exec(ctx, `update invitations set token_hash = $2, expires_at = now() + $3::interval where id = $1`, inv.ID, secret.Hash(token), invitationLifetime); err != nil {
+				if _, err := tx.Exec(ctx, `update invitations set token_hash = $2, expires_at = now() + $3::interval, created_by = $4 where id = $1`, inv.ID, secret.Hash(token), invitationLifetime, m.Account.ID); err != nil {
 					return err
 				}
 				if err := Log(ctx, tx, m, "invitation.renewed", &inv.ID); err != nil {

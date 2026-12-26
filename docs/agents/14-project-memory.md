@@ -23,6 +23,7 @@
 | ADR-17 | Paket Guru yang berakhir hanya menutup perubahan. Membaca, mencetak, dan mengunduh kelas pribadi tetap terbuka | Data kelas milik guru, sehingga guru harus bisa mengambilnya |
 | ADR-18 | Nilai yang belum disimpan dihitung server lewat endpoint preview | Satu rumus untuk layar, Excel, dan cetakan. Pecahan eksak tidak perlu ditulis dua kali |
 | ADR-19 | Media Studio dibuat worker di server. Baris media sekaligus baris antrean | Produk lama membuat media lewat permintaan browser yang berulang, sehingga berhenti saat halaman ditutup |
+| ADR-28 | Tautan email saja tidak mengaktifkan akun, dan sesi saja tidak menambah cara masuk | Siapa pun bisa mengetik email orang lain, dan sesi terbuka bisa dipakai orang lain. Kata sandi membuktikan orangnya sama |
 | ADR-27 | PWA mengimpor komponen dari `apps/guru` dengan alias, bukan paket bersama | Hanya dua app yang memakainya dan produk lama juga begitu. Memindahkan ratusan berkas ke `packages/` tidak memberi manfaat sekarang |
 | ADR-26 | Pengingat langganan adalah perintah sekali jalan, bukan tugas di dalam server | Beberapa proses API tidak saling berebut, dan email sungguhan baru keluar setelah pemilik produk memasang penjadwal |
 | ADR-25 | Pengajuan dan pustaka memakai satu tabel salinan beku. Kesiapan guru hanya menghitung yang diajukan | Sekolah hanya boleh membaca yang sengaja dibagikan guru, termasuk jumlahnya. Produk lama menghitung semua perangkat pribadi |
@@ -45,6 +46,13 @@
 - PDFium butuh sekitar lima detik untuk dikompilasi. Server memanaskannya saat mulai supaya unggahan pertama tidak menunggu.
 
 ## Handoff
+
+### Perbaikan audit keamanan (T-11, 26 Desember 2026)
+
+- Memperbaiki temuan tinggi dan sedang dari audit kode. Laporan lengkap tidak disimpan di repo karena repo publik.
+- Berkas PDF tidak dipercaya: bookmark bisa berputar, satu gambar bisa ditempel ribuan kali, dan satu halaman bisa digambar tanpa selesai. Contohnya ada di `internal/pdf/hostile_test.go`.
+- `httpx.Exhausted` memeriksa batas tanpa menghitung. Pakai bila hanya kegagalan yang dihitung.
+- Temuan rendah belum dikerjakan. Daftarnya ada pada pemilik produk.
 
 ### PWA dan rencana migrasi (T-10, 26 Desember 2026)
 
@@ -95,4 +103,4 @@
 
 ### Akun
 
-T-01 sampai T-10 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Pekerjaan berikutnya menunggu keputusan di tracker. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.
+T-01 sampai T-11 menunggu review. Branch bertumpuk mengikuti urutan WBS. Uji browser memakai `tests/browser/stack.mjs`, yang menyalakan API, database baru, dan app hasil build. Pekerjaan berikutnya menunggu keputusan di tracker. Landing Sekolah menyebut fitur T-05 dan T-08, jadi rilis bersama keduanya.

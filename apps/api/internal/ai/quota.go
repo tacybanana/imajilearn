@@ -77,9 +77,17 @@ func Reserve(ctx context.Context, tx pgx.Tx, accountID, feature string) (id stri
 	return id, err
 }
 
+// PaidRefunds is how many failed generations a day are given back to one account although a provider was already paid.
+// Teachers can cause such failures, for example by archiving the material, so without a limit the allowance means nothing.
+const PaidRefunds = 3
+
 // Release gives a generation back when nothing came out of it.
 func Release(ctx context.Context, q db.Q, unitID string) error {
-	_, err := q.Exec(ctx, `update ai_units set released = true where id = $1`, unitID)
+	const paid = `exists (select 1 from ai_calls c where c.unit_id = u.id and (not c.failed or c.task is not null or c.tokens > 0))`
+	_, err := q.Exec(ctx, `
+		update ai_units set released = true where id = $1 and (
+			not (select `+paid+` from ai_units u where u.id = $1)
+			or (select count(*) from ai_units u where u.account_id = ai_units.account_id and u.day = ai_units.day and u.released and `+paid+`) < $2)`, unitID, PaidRefunds)
 	return err
 }
 

@@ -184,6 +184,42 @@ func TestTwoSchoolsStayApart(t *testing.T) {
 	guru.Post("/invitations/claim", claim(link)).Fails(409, "SCHOOL_MEMBERSHIP_EXISTS")
 }
 
+func TestInvitationsEndWithTheRoleThatSentThem(t *testing.T) {
+	t.Parallel()
+	app := apitest.New(t)
+	admin := app.PaidSchool("SD Uji", "admin@example.test")
+	id := func(c *apitest.Client) string { return c.Get("/school").OK().Str("membershipId") }
+	send := func(by *apitest.Client, email, role string) *apitest.Response {
+		return by.Post("/school/invitations", map[string]any{"email": email, "role": role, "sendEmail": false}).OK()
+	}
+	status := func(email string) (v string) {
+		if err := app.Pool.QueryRow(t.Context(), `select case when revoked_at is null then 'open' else 'revoked' end from invitations where email = $1`, email).Scan(&v); err != nil {
+			t.Fatal(err)
+		}
+		return v
+	}
+	second := app.Join(admin, "Admin Dua", "dua@example.test", "ADMIN")
+	back := app.SignUp("Admin Dua", "cadangan@example.test")
+	way := token(t, send(second, "cadangan@example.test", "ADMIN").Str("link"))
+	send(second, "guru-a@example.test", "TEACHER")
+	kept := send(second, "guru-b@example.test", "TEACHER").Str("invitation.id")
+	send(admin, "guru-c@example.test", "TEACHER")
+
+	// An operator may still invite teachers, but not admins.
+	admin.Do("PATCH", "/school/members/"+id(second), map[string]any{"role": "OPERATOR", "version": 1}).OK()
+	if status("cadangan@example.test") != "revoked" || status("guru-a@example.test") != "open" {
+		t.Fatal("the new role does not match the open invitations")
+	}
+	back.Post("/invitations/claim", claim(way)).Fails(410, "INVITATION_REVOKED")
+
+	// Whoever renews an invitation answers for it from then on.
+	admin.Post("/school/invitations/"+kept+"/renewal", map[string]any{"sendEmail": false}).OK()
+	admin.Do("DELETE", "/school/members/"+id(second), nil).OK()
+	if status("guru-a@example.test") != "revoked" || status("guru-b@example.test") != "open" || status("guru-c@example.test") != "open" {
+		t.Fatal("removal touched the wrong invitations")
+	}
+}
+
 func TestRolesAndLastAdmin(t *testing.T) {
 	t.Parallel()
 	app := apitest.New(t)

@@ -29,11 +29,11 @@ Guru menyiapkan perangkat ajar dan menjalankan kelas dengan lebih sedikit pekerj
 ### Akun
 
 - **REQ-ACC-01** Satu identitas dewasa untuk Guru, Sekolah, dan PWA. Login lewat email dan kata sandi atau Google.
-- **REQ-ACC-02** Pendaftaran manual aktif setelah email diverifikasi. Tautan berlaku satu jam, sekali pakai, dapat dikirim ulang, dan tidak menghapus tujuan undangan.
-- **REQ-ACC-03** Google menyimpan `sub` sebagai kunci. Email yang sudah punya akun kata sandi masuk ke alur penautan yang meminta bukti kepemilikan.
+- **REQ-ACC-02** Pendaftaran manual aktif setelah email diverifikasi. Tautan berlaku satu jam, sekali pakai, dapat dikirim ulang, dan tidak menghapus tujuan undangan. Bila tautan dibuka di browser lain, kata sandi yang dibuat saat mendaftar juga diminta.
+- **REQ-ACC-03** Google menyimpan `sub` sebagai kunci. Email yang sudah punya akun kata sandi masuk ke alur penautan yang meminta bukti kepemilikan. Menghubungkan Google dari pengaturan akun meminta kata sandi saat ini.
 - **REQ-ACC-04** Setelah login atau verifikasi, pengguna kembali ke tujuan awal yang diizinkan.
 - **REQ-ACC-05** Sesi siswa memakai cookie, tabel, dan guard sendiri. Sesi dewasa tidak membuka portal siswa, begitu pula sebaliknya.
-- **REQ-ACC-06** Pemulihan kata sandi memakai tautan sekali pakai dan mengakhiri semua sesi lama.
+- **REQ-ACC-06** Pemulihan kata sandi memakai tautan sekali pakai dan mengakhiri semua sesi lama. Akun Google yang terhubung ikut dilepas, kecuali akun itu belum punya kata sandi.
 
 ### Langganan dan keanggotaan
 
@@ -42,7 +42,7 @@ Guru menyiapkan perangkat ajar dan menjalankan kelas dengan lebih sedikit pekerj
 - **REQ-SUB-03** H-7 pengingat; hari H email perpanjangan dan AI berhenti; admin punya tujuh hari untuk mengunduh arsip; H+7 akses ditutup dan email terakhir dikirim. Tidak ada penghapusan otomatis. Pengingat tidak dikirim dua kali atau setelah perpanjangan.
 - **REQ-SUB-04** Hak paket diperiksa Go pada API, URL langsung, file, dan ekspor.
 - **REQ-SCH-01** NPSN yang sudah terdaftar tidak dapat didaftarkan atau diklaim ulang lewat pembayaran.
-- **REQ-SCH-02** Undangan terikat email, sekolah, dan peran; berlaku tujuh hari, sekali klaim, dapat dicabut atau dikirim ulang. Penerima melihat nama sekolah, peran, dan kebijakan data sebelum menyetujui.
+- **REQ-SCH-02** Undangan terikat email, sekolah, dan peran; berlaku tujuh hari, sekali klaim, dapat dicabut atau dikirim ulang. Undangan terbuka ikut dicabut saat pengirimnya keluar atau perannya tidak lagi boleh memberi undangan itu. Penerima melihat nama sekolah, peran, dan kebijakan data sebelum menyetujui.
 - **REQ-SCH-03** Klaim memeriksa email, status sekolah, undangan, dan kursi dalam satu transaksi. Dua klaim bersamaan menghasilkan satu keanggotaan.
 - **REQ-SCH-04** Default 20 kursi staf, termasuk admin pertama, operator, guru, dan undangan aktif. Menurunkan batas tidak mengeluarkan anggota.
 - **REQ-SCH-05** Admin terakhir tidak dapat keluar atau diturunkan.
@@ -64,7 +64,7 @@ Guru menyiapkan perangkat ajar dan menjalankan kelas dengan lebih sedikit pekerj
 ### Kelas pribadi, portal siswa, dan Studio
 
 - **REQ-CLR-01** Guru mengelola roster, nilai, presensi manual, jurnal, dan jadwal pribadi.
-- **REQ-CLR-02** Siswa masuk dengan kode ruang, nama, dan PIN. Lima salah menunda 15 menit; sepuluh salah mengunci sampai guru membuka kunci atau mengganti PIN.
+- **REQ-CLR-02** Siswa masuk dengan kode ruang, nama, dan PIN. Lima salah menunda 15 menit; sepuluh salah mengunci sampai guru membuka kunci atau mengganti PIN. PIN salah juga dibatasi 30 per koneksi dan 120 per kelas dalam 15 menit.
 - **REQ-CLR-03** Guru membagikan bacaan, LKPD, atau ujian. Jawaban objektif dinilai otomatis, uraian menunggu guru, dan nilai masuk buku nilai setelah disetujui.
 - **REQ-STD-01** Modul Ajar memuat capaian, tujuan, kegiatan, dan asesmen. Media Ajar terdiri atas bacaan berilustrasi, slide, lagu, dan visual interaktif.
 - **REQ-STD-02** LKPD dan ujian dibuat, diedit, dicetak, dan dapat dibagikan ke ruang kelas.

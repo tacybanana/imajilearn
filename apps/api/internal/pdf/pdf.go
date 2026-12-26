@@ -24,6 +24,8 @@ import (
 	"github.com/klippa-app/go-pdfium/responses"
 	"github.com/klippa-app/go-pdfium/webassembly"
 	"github.com/tetratelabs/wazero"
+	"github.com/tetratelabs/wazero/api"
+	"github.com/tetratelabs/wazero/experimental"
 )
 
 const (
@@ -43,7 +45,9 @@ var (
 
 // Compiling the module takes several seconds, so it happens once and stays.
 var pool = sync.OnceValues(func() (pdfium.Pool, error) {
-	return webassembly.Init(webassembly.Config{MinIdle: 0, MaxIdle: 1, MaxTotal: 2, FSConfig: wazero.NewFSConfig()})
+	// Exception handling is what the library sets by itself. Closing on a finished context is what lets a deadline stop PDFium.
+	run := wazero.NewRuntimeConfig().WithCoreFeatures(api.CoreFeaturesV2 | experimental.CoreFeaturesExceptionHandling).WithCloseOnContextDone(true)
+	return webassembly.Init(webassembly.Config{MinIdle: 0, MaxIdle: 1, MaxTotal: 2, FSConfig: wazero.NewFSConfig(), RuntimeConfig: run})
 })
 
 // Warm compiles the module ahead of the first file. A failure shows up again when a file is read.
@@ -55,7 +59,14 @@ type doc struct {
 	pages int
 }
 
-func with(body []byte, fn func(d *doc) error) error {
+// How long one file may keep an instance. Files come from strangers, and everyone shares the two instances.
+const (
+	readTime    = time.Minute
+	previewTime = 15 * time.Second
+	figureTime  = 2 * time.Minute
+)
+
+func with(body []byte, limit time.Duration, fn func(d *doc) error) error {
 	p, err := pool()
 	if err != nil {
 		return err
@@ -65,6 +76,8 @@ func with(body []byte, fn func(d *doc) error) error {
 		return err
 	}
 	defer in.Close()
+	overdue := time.AfterFunc(limit, func() { _ = in.Kill() })
+	defer overdue.Stop()
 	opened, err := in.OpenDocument(&requests.OpenDocument{File: &body})
 	if err != nil {
 		return ErrUnreadable
@@ -142,7 +155,7 @@ type Document struct {
 // Read extracts the text of every page and finds the chapters.
 func Read(body []byte) (Document, error) {
 	var out Document
-	err := with(body, func(d *doc) error {
+	err := with(body, readTime, func(d *doc) error {
 		headings := d.outline()
 		found := map[int]string{}
 		for number := 1; number <= d.pages; number++ {
@@ -175,30 +188,43 @@ func clean(text string) string {
 	return strings.TrimSpace(spaces.ReplaceAllString(text, " "))
 }
 
-// outline maps the first page of each bookmark to its title.
+const bookmarkLimit = 200
+
+// outline maps the first page of each bookmark to its title. PDFium does not detect bookmarks that point back at each other,
+// so the walk is done here and ends after a fixed number of them.
 func (d *doc) outline() map[int]string {
 	out := map[int]string{}
-	marks, err := d.GetBookmarks(&requests.GetBookmarks{Document: d.ref})
-	if err != nil {
-		return out
-	}
-	queue := marks.Bookmarks
-	// A single bookmark on top usually names the whole module.
-	if len(queue) == 1 && len(queue[0].Children) > 0 {
-		queue = queue[0].Children
-	}
-	for i := 0; i < len(queue) && i < 200; i++ {
-		mark := queue[i]
-		queue = append(queue, mark.Children...)
-		dest := mark.DestInfo
-		if dest == nil && mark.ActionInfo != nil {
-			dest = mark.ActionInfo.DestInfo
+	left := bookmarkLimit
+	children := func(parent *references.FPDF_BOOKMARK) (list []references.FPDF_BOOKMARK) {
+		first, err := d.FPDFBookmark_GetFirstChild(&requests.FPDFBookmark_GetFirstChild{Document: d.ref, Bookmark: parent})
+		if err != nil {
+			return nil
 		}
-		title := short(mark.Title, 120)
-		if dest == nil || title == "" {
+		for at := first.Bookmark; at != nil && left > 0; left-- {
+			list = append(list, *at)
+			next, err := d.FPDFBookmark_GetNextSibling(&requests.FPDFBookmark_GetNextSibling{Document: d.ref, Bookmark: *at})
+			if err != nil {
+				break
+			}
+			at = next.Bookmark
+		}
+		return list
+	}
+	queue := children(nil)
+	// A single bookmark on top usually names the whole module.
+	if len(queue) == 1 {
+		if inner := children(&queue[0]); len(inner) > 0 {
+			queue = inner
+		}
+	}
+	for i := 0; i < len(queue); i++ {
+		queue = append(queue, children(&queue[i])...)
+		mark, err := d.FPDFBookmark_GetTitle(&requests.FPDFBookmark_GetTitle{Bookmark: queue[i]})
+		if err != nil {
 			continue
 		}
-		if number := dest.PageIndex + 1; number >= 1 && number <= d.pages && out[number] == "" {
+		title, number := short(mark.Title, 120), d.target(queue[i])
+		if title != "" && number >= 1 && number <= d.pages && out[number] == "" {
 			out[number] = title
 		}
 	}
@@ -301,6 +327,30 @@ func sections(headings map[int]string, pages []string) []Section {
 	return fitting
 }
 
+// target is the page a bookmark opens, or 0.
+func (d *doc) target(mark references.FPDF_BOOKMARK) int {
+	var dest *references.FPDF_DEST
+	if at, err := d.FPDFBookmark_GetDest(&requests.FPDFBookmark_GetDest{Document: d.ref, Bookmark: mark}); err == nil {
+		dest = at.Dest
+	}
+	if dest == nil {
+		act, err := d.FPDFBookmark_GetAction(&requests.FPDFBookmark_GetAction{Bookmark: mark})
+		if err != nil || act.Action == nil {
+			return 0
+		}
+		at, err := d.FPDFAction_GetDest(&requests.FPDFAction_GetDest{Document: d.ref, Action: *act.Action})
+		if err != nil || at.Dest == nil {
+			return 0
+		}
+		dest = at.Dest
+	}
+	page, err := d.FPDFDest_GetDestPageIndex(&requests.FPDFDest_GetDestPageIndex{Document: d.ref, Dest: *dest})
+	if err != nil {
+		return 0
+	}
+	return page.Index + 1
+}
+
 func (d *doc) render(number, size int, use func(img image.Image) error) error {
 	shot, err := d.RenderPageInPixels(&requests.RenderPageInPixels{Page: d.page(number), Width: size, Height: size})
 	if err != nil {
@@ -318,7 +368,7 @@ func encode(img image.Image) ([]byte, error) {
 
 // Preview draws one page as a JPEG.
 func Preview(body []byte, number int) (out []byte, err error) {
-	err = with(body, func(d *doc) error {
+	err = with(body, previewTime, func(d *doc) error {
 		if number < 1 || number > d.pages {
 			return ErrNoPage
 		}
@@ -329,6 +379,12 @@ func Preview(body []byte, number int) (out []byte, err error) {
 	})
 	return out, err
 }
+
+// A small file can place one picture thousands of times, so the cut-outs held in memory are counted.
+const (
+	figuresPerPage = 10
+	figuresPerFile = 60
+)
 
 // Figure is a picture with a caption, cut out of its page.
 type Figure struct {
@@ -345,8 +401,8 @@ var (
 // Figures finds the pictures that carry a caption. A picture without one is usually decoration, and poor evidence for a lesson.
 func Figures(ctx context.Context, body []byte, pages []int) ([]Figure, error) {
 	var out []Figure
-	err := with(body, func(d *doc) error {
-		for number := 1; number <= d.pages; number++ {
+	err := with(body, figureTime, func(d *doc) error {
+		for number := 1; number <= d.pages && len(out) < figuresPerFile; number++ {
 			if err := ctx.Err(); err != nil {
 				return err
 			}
@@ -366,7 +422,11 @@ func Figures(ctx context.Context, body []byte, pages []int) ([]Figure, error) {
 			}
 			if err := d.render(number, figureSize, func(img image.Image) error {
 				scale := float64(img.Bounds().Dx()) / width
+				full := min(len(out)+figuresPerPage, figuresPerFile)
 				for _, box := range boxes {
+					if len(out) == full {
+						break
+					}
 					caption, area, ok := captioned(rows, box, width, height)
 					if !ok {
 						continue
@@ -399,6 +459,7 @@ func (d *doc) pictures(number int, width, height float64) (out []box) {
 	if err != nil {
 		return nil
 	}
+	seen := map[box]bool{}
 	for i := range min(count.Count, 5000) {
 		obj, err := d.FPDFPage_GetObject(&requests.FPDFPage_GetObject{Page: d.page(number), Index: i})
 		if err != nil {
@@ -413,7 +474,8 @@ func (d *doc) pictures(number int, width, height float64) (out []box) {
 			continue
 		}
 		b := box{left: max(0, float64(at.Left)), right: min(width, float64(at.Right)), top: max(0, height-float64(at.Top)), bottom: min(height, height-float64(at.Bottom))}
-		if b.right-b.left >= width*.16 && b.bottom-b.top >= height*.08 && b.bottom-b.top <= height*.75 {
+		if b.right-b.left >= width*.16 && b.bottom-b.top >= height*.08 && b.bottom-b.top <= height*.75 && !seen[b] {
+			seen[b] = true
 			out = append(out, b)
 		}
 	}

@@ -26,11 +26,12 @@ type Service struct {
 	wake chan struct{}
 	// generators fill documents, by kind.
 	generators map[string]func(context.Context, *job) error
+	pdfs       turns
 }
 
 // New takes a nil kit while AI is switched off. Material and finished media still work then.
 func New(pool *pgxpool.Pool, api huma.API, acc *accounts.Service, bill *billing.Service, kit *ai.Kit) *Service {
-	return &Service{pool: pool, api: api, acc: acc, bill: bill, kit: kit, wake: make(chan struct{}, 1), generators: map[string]func(context.Context, *job) error{}}
+	return &Service{pool: pool, api: api, acc: acc, bill: bill, kit: kit, wake: make(chan struct{}, 1), generators: map[string]func(context.Context, *job) error{}, pdfs: turns{held: map[string]chan struct{}{}}}
 }
 
 func (s *Service) Register() {

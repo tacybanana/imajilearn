@@ -32,6 +32,16 @@ func Limit(ctx context.Context, q db.Q, scope, subject string, max int, window t
 	return nil
 }
 
+// Exhausted returns ErrTooMany when a window is full, without counting an attempt. It suits limits that only count failures.
+func Exhausted(ctx context.Context, q db.Q, scope, subject string, max int) error {
+	var full bool
+	err := q.QueryRow(ctx, `select exists (select 1 from rate_limits where key = $1 and window_ends > now() and count >= $2)`, limitKey(scope, subject), max).Scan(&full)
+	if err == nil && full {
+		err = ErrTooMany
+	}
+	return err
+}
+
 func ClearLimit(ctx context.Context, q db.Q, scope, subject string) error {
 	_, err := q.Exec(ctx, `delete from rate_limits where key = $1`, limitKey(scope, subject))
 	return err

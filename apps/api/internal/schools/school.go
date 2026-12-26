@@ -276,6 +276,9 @@ func (s *Service) registerMembers() {
 				if _, err := tx.Exec(ctx, `update memberships set role = $2, version = version + 1 where id = $1`, target.ID, in.Body.Role); err != nil {
 					return err
 				}
+				if err := revokeBeyond(ctx, tx, target.ID, in.Body.Role); err != nil {
+					return err
+				}
 				if err := Log(ctx, tx, m, "member.role_changed", &target.ID); err != nil {
 					return err
 				}
@@ -338,11 +341,23 @@ func keepAdmin(ctx context.Context, tx pgx.Tx, schoolID string, target MemberVie
 	return err
 }
 
+// revokeBeyond withdraws the open invitations a member may no longer give out. Otherwise they could come back through one of their own.
+func revokeBeyond(ctx context.Context, tx pgx.Tx, membershipID, role string) error {
+	_, err := tx.Exec(ctx, `
+		update invitations i set revoked_at = now() from memberships m
+		where m.id = $1 and i.school_id = m.school_id and i.created_by = m.account_id and i.claimed_at is null and i.revoked_at is null
+			and $2 <> 'ADMIN' and not ($2 = 'OPERATOR' and i.role = 'TEACHER')`, membershipID, role)
+	return err
+}
+
 func end(ctx context.Context, tx pgx.Tx, m Member, target MemberView, action string) error {
 	if err := keepAdmin(ctx, tx, m.SchoolID, target); err != nil {
 		return err
 	}
 	if _, err := tx.Exec(ctx, `update memberships set ended_at = now(), version = version + 1 where id = $1`, target.ID); err != nil {
+		return err
+	}
+	if err := revokeBeyond(ctx, tx, target.ID, ""); err != nil {
 		return err
 	}
 	// What a teacher handed in goes with them. Notes, reports and official classes stay with the school.

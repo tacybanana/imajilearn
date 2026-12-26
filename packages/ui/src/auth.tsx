@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { useAccount } from "./account";
-import { Confirm, Form, PasswordField, SelectField, TextField, text } from "./controls";
+import { Confirm, Dialog, Dismiss, Form, PasswordField, SelectField, TextField, text } from "./controls";
 import { useAction, useLoad } from "./hooks";
 import { useI18n } from "./i18n";
 import { loginPath, safeReturn } from "./return-path";
@@ -40,18 +40,25 @@ const schoolText = {
 };
 
 /** Artwork and wording follow https://developers.google.com/identity/branding-guidelines */
-function GoogleButton({ surface, basePath = "", returnTo, connect }: AuthProps & { returnTo: string; connect?: boolean }) {
-  const { t } = useI18n();
-  const query = new URLSearchParams({ surface, returnTo, ...(connect && { connect: "true" }) });
+function GoogleLabel({ children }: { children: ReactNode }) {
   return (
-    <a className="google-action" href={`${basePath}/api/v1/auth/google/start?${query}`}>
+    <>
       <svg viewBox="0 0 48 48" width="20" height="20" aria-hidden focusable="false">
         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
         <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
         <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
         <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
       </svg>
-      <span>{connect ? t("account.linkGoogle") : surface === "school" ? schoolText.google : t("googleContinue")}</span>
+      <span>{children}</span>
+    </>
+  );
+}
+
+function GoogleButton({ surface, basePath = "", returnTo }: AuthProps & { returnTo: string }) {
+  const { t } = useI18n();
+  return (
+    <a className="google-action" href={`${basePath}/api/v1/auth/google/start?${new URLSearchParams({ surface, returnTo })}`}>
+      <GoogleLabel>{surface === "school" ? schoolText.google : t("googleContinue")}</GoogleLabel>
     </a>
   );
 }
@@ -285,12 +292,32 @@ function Activation({ token }: { token: string | undefined }) {
   const router = useRouter();
   const { run, busy, error } = useAction();
   const expired = token === "" || error?.code === "LINK_EXPIRED";
-  const verify = () =>
-    run(async () => {
-      const result = await call(api.POST("/api/v1/auth/verification", { body: { token: token ?? "" } }));
-      const returnTo = safeReturn(result.returnTo);
-      router.replace(result.signedIn ? returnTo : `${loginPath(returnTo)}&email=${encodeURIComponent(result.email)}`);
-    });
+  const activate = async (password?: string) => {
+    const result = await call(api.POST("/api/v1/auth/verification", { body: { token: token ?? "", password } }));
+    router.replace(safeReturn(result.returnTo));
+  };
+  // Another browser cannot tell who registered, so the person has to know the password chosen back then.
+  if (error?.code === "REGISTRATION_PASSWORD_REQUIRED") {
+    return (
+      <>
+        <h1>Verifikasi email</h1>
+        <p>Masukkan kata sandi yang kamu buat saat mendaftar. Bila bukan kamu yang mendaftar, tutup halaman ini.</p>
+        <Form onSubmit={(data) => activate(String(data.get("password")))}>
+          {({ busy, field }) => (
+            <>
+              <PasswordField label="Kata sandi" name="password" autoComplete="current-password" required error={field("password")} />
+              <div className="actions">
+                <button className="btn btn-primary" disabled={busy}>
+                  {busy ? "Memproses…" : "Konfirmasi email"}
+                </button>
+                <Link href="/daftar">Daftar ulang</Link>
+              </div>
+            </>
+          )}
+        </Form>
+      </>
+    );
+  }
   return (
     <>
       <h1>Verifikasi email</h1>
@@ -302,7 +329,7 @@ function Activation({ token }: { token: string | undefined }) {
           </Link>
         ) : (
           error?.code !== "ACCOUNT_EXISTS" && (
-            <button type="button" className="btn btn-primary" disabled={busy || token === undefined} onClick={verify}>
+            <button type="button" className="btn btn-primary" disabled={busy || token === undefined} onClick={() => run(() => activate())}>
               {busy ? "Memproses…" : "Konfirmasi email"}
             </button>
           )
@@ -536,11 +563,39 @@ function SetPassword({ email }: { email: string }) {
   );
 }
 
-export function GoogleLink(props: AuthProps) {
+/** A connected Google account opens this account from then on, so the owner proves the password first. */
+function ConnectGoogle({ surface, onClose }: { surface: Surface; onClose: () => void }) {
+  const { t } = useI18n();
+  const returnTo = usePathname();
+  return (
+    <Dialog title={t("account.linkGoogle")} onClose={onClose}>
+      <Form
+        onSubmit={async (data) => {
+          const { location } = await call(api.POST("/api/v1/me/google", { body: { currentPassword: String(data.get("current")), surface, returnTo } }));
+          window.location.assign(location);
+        }}
+      >
+        {({ busy, field }) => (
+          <>
+            <PasswordField label={t("account.currentPassword")} name="current" autoComplete="current-password" required error={field("currentPassword")} />
+            <footer>
+              <Dismiss disabled={busy} />
+              <button className="btn btn-primary" disabled={busy}>
+                {t(busy ? "processing" : "googleContinue")}
+              </button>
+            </footer>
+          </>
+        )}
+      </Form>
+    </Dialog>
+  );
+}
+
+export function GoogleLink({ surface }: { surface: Surface }) {
   const { t } = useI18n();
   const { me, reload } = useAccount();
-  const pathname = usePathname();
   const [unlinking, setUnlinking] = useState(false);
+  const [connecting, setConnecting] = useState(false);
   return (
     <section className="account-google">
       <h2>{t(me.googleLinked ? "account.googleLinked" : "account.linkGoogle")}</h2>
@@ -550,8 +605,11 @@ export function GoogleLink(props: AuthProps) {
           {t("account.unlinkGoogle")}
         </button>
       ) : (
-        <GoogleButton {...props} returnTo={pathname} connect />
+        <button type="button" className="google-action" onClick={() => setConnecting(true)}>
+          <GoogleLabel>{t("account.linkGoogle")}</GoogleLabel>
+        </button>
       )}
+      {connecting && <ConnectGoogle surface={surface} onClose={() => setConnecting(false)} />}
       {unlinking && (
         <Confirm
           title={t("account.unlinkGoogle")}

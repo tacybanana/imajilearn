@@ -189,7 +189,11 @@ func (s *Service) registerMaterials() {
 		}
 		up := uploaded{sections: []pdf.Section{}}
 		if form.File.IsSet {
-			var err error
+			done, err := s.pdfs.take(ctx, me)
+			if err != nil {
+				return nil, err
+			}
+			defer done()
 			if up, err = readUpload(form.File.Filename, form.File.File, form.File.Size); err != nil {
 				return nil, err
 			}
@@ -326,13 +330,23 @@ func (s *Service) registerMaterials() {
 	}
 	huma.Register(s.api, s.reading("previewMaterialPage", "/materials/{id}/pages/{page}", "Gambar satu halaman PDF"),
 		func(ctx context.Context, in *pageInput) (*Picture, error) {
-			m, err := ownMaterial(ctx, s.pool, accounts.From(ctx).ID, in.ID)
+			me := accounts.From(ctx).ID
+			if err := httpx.Limit(ctx, s.pool, "preview", me, 600, 15*time.Minute); err != nil {
+				return nil, err
+			}
+			m, err := ownMaterial(ctx, s.pool, me, in.ID)
 			if err != nil {
 				return nil, err
 			}
 			if in.Page > m.Pages {
 				return nil, errPage
 			}
+			// Waiting comes before loading, so requests in the queue hold no file in memory.
+			done, err := s.pdfs.take(ctx, me)
+			if err != nil {
+				return nil, err
+			}
+			defer done()
 			body, err := fileOf(ctx, s.pool, m)
 			if err != nil {
 				return nil, err

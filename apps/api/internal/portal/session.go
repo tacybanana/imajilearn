@@ -25,7 +25,10 @@ const (
 	pinBlock        = 10
 	pinPause        = 15 * time.Minute
 	attemptIn       = 15 * time.Minute
-	liveSession     = `x.expires_at > now() and x.last_seen_at > now() - interval '7 days'`
+	// Wrong PINs in one class: from one connection, which a whole school may share, and from everywhere.
+	wrongPerIP    = 30
+	wrongPerClass = 120
+	liveSession   = `x.expires_at > now() and x.last_seen_at > now() - interval '7 days'`
 )
 
 var (
@@ -189,7 +192,11 @@ func (s *Service) registerSignIn() {
 			if err != nil {
 				return nil, err
 			}
-			if err := httpx.Limit(ctx, s.pool, "room-pin", id, 120, attemptIn); err != nil {
+			ip := id + "|" + httpx.ClientFrom(ctx).IP
+			if err := httpx.Exhausted(ctx, s.pool, "room-pin-ip", ip, wrongPerIP); err != nil {
+				return nil, err
+			}
+			if err := httpx.Exhausted(ctx, s.pool, "room-pin", id, wrongPerClass); err != nil {
 				return nil, err
 			}
 			token := secret.New()
@@ -263,6 +270,13 @@ func (s *Service) signIn(ctx context.Context, tx pgx.Tx, classroomID, studentID,
 	if hmac.Equal(hash, s.pinHash(studentID, pin)) {
 		_, err = tx.Exec(ctx, `update student_pins set wrong = 0, locked_until = null where student_id = $1`, studentID)
 		return v, nil, err
+	}
+	// Only wrong tries count, so nobody can use up the class's sign-ins with requests that check no PIN.
+	// The order is fixed, because two students locking the same counters the other way round would block each other.
+	for _, count := range [][2]string{{"room-pin", classroomID}, {"room-pin-ip", classroomID + "|" + httpx.ClientFrom(ctx).IP}} {
+		if err := httpx.Limit(ctx, tx, count[0], count[1], wrongPerClass, attemptIn); err != nil && !errors.Is(err, httpx.ErrTooMany) {
+			return v, nil, err
+		}
 	}
 	wrong++
 	pause := wrong%pinTries == 0

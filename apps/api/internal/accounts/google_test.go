@@ -76,10 +76,15 @@ func (g *fakeGoogle) signIn(t *testing.T, c *apitest.Client, surface, returnTo s
 
 func (g *fakeGoogle) follow(t *testing.T, c *apitest.Client, query string) string {
 	t.Helper()
-	start := c.Get("/auth/google/start?" + query)
-	u, err := url.Parse(start.Header.Get("Location"))
+	return g.answer(t, c, c.Get("/auth/google/start?"+query).Header.Get("Location"))
+}
+
+// answer plays Google's consent page and returns where the callback leads.
+func (g *fakeGoogle) answer(t *testing.T, c *apitest.Client, consent string) string {
+	t.Helper()
+	u, err := url.Parse(consent)
 	if err != nil || !strings.HasPrefix(u.String(), g.URL+"/auth") {
-		t.Fatalf("start redirected to %q", start.Header.Get("Location"))
+		t.Fatalf("start redirected to %q", consent)
 	}
 	g.nonce = u.Query().Get("nonce")
 	redirect, _ := url.Parse(u.Query().Get("redirect_uri"))
@@ -133,20 +138,50 @@ func TestConnectingGoogleStaysOnTheSignedInAccount(t *testing.T) {
 	app := apitest.New(t, g.configure)
 	c := app.SignUp("Sari", "sari@example.test")
 	g.profile = map[string]any{"sub": "g-9", "email": "alamat-lain@example.test", "email_verified": true}
-	const connect = "surface=guru&connect=true&returnTo=/akun"
-	if got := g.follow(t, c, connect); got != app.Config.GuruOrigin+"/akun" {
+	connect := body{"currentPassword": apitest.Password, "surface": "guru", "returnTo": "/akun"}
+	c.Post("/me/google", body{"currentPassword": "salah", "surface": "guru", "returnTo": "/akun"}).Fails(422, "VALIDATION_FAILED")
+	// The old way in only needed an open session. Now it is an ordinary sign-in.
+	c.Get("/auth/google/start?surface=guru&connect=true&returnTo=/akun")
+	if n := app.Count(`select count(*) from oauth_states where account_id is not null`); n != 0 {
+		t.Fatal("a session alone started a connection")
+	}
+	if got := g.answer(t, c, c.Post("/me/google", connect).OK().Str("location")); got != app.Config.GuruOrigin+"/akun" {
 		t.Fatalf("returned to %q", got)
 	}
 	c.Get("/me").OK().Is("id", c.ID).Is("googleLinked", true)
 
 	other := app.SignUp("Lain", "lain@example.test")
-	if got := g.follow(t, other, connect); got != app.Config.GuruOrigin+"/akun?galat=google-dipakai" {
+	if got := g.answer(t, other, other.Post("/me/google", connect).OK().Str("location")); got != app.Config.GuruOrigin+"/akun?galat=google-dipakai" {
 		t.Fatalf("a used Google account returned to %q", got)
 	}
 	other.Get("/me").OK().Is("googleLinked", false)
-	if got := app.Guru().Get("/auth/google/start?" + connect).Header.Get("Location"); got != app.Config.GuruOrigin+"/masuk?galat=google" {
-		t.Fatalf("a visitor started a connection: %q", got)
+	app.Guru().Post("/me/google", connect).Fails(401, "UNAUTHENTICATED")
+}
+
+func TestPasswordResetDisconnectsGoogle(t *testing.T) {
+	t.Parallel()
+	g := newFakeGoogle(t)
+	app := apitest.New(t, g.configure)
+	reset := func(email string) *apitest.Client {
+		c := app.Guru()
+		c.Post("/auth/password/forgot", body{"email": email}).OK()
+		c.Post("/auth/password/reset", body{"token": apitest.Token(app.Link(email)), "password": "kata-sandi-baru"}).OK()
+		return c
 	}
+	c := app.SignUp("Sari", "sari@example.test")
+	g.profile = map[string]any{"sub": "g-9", "email": "penyusup@example.test", "email_verified": true}
+	connect := body{"currentPassword": apitest.Password, "surface": "guru", "returnTo": "/akun"}
+	g.answer(t, c, c.Post("/me/google", connect).OK().Str("location"))
+	pending := c.Post("/me/google", connect).OK().Str("location")
+	reset("sari@example.test").Get("/me").OK().Is("googleLinked", false)
+	if got := g.answer(t, c, pending); got != app.Config.GuruOrigin+"/masuk?galat=google" {
+		t.Fatalf("a connection started before the reset led to %q", got)
+	}
+
+	// Someone who only has Google keeps it when they add a password.
+	g.profile = map[string]any{"sub": "g-10", "email": "guru@example.test", "email_verified": true, "name": "Guru"}
+	g.signIn(t, app.Guru(), "guru", "")
+	reset("guru@example.test").Get("/me").OK().Is("googleLinked", true).Is("hasPassword", true)
 }
 
 func TestGoogleRejectsBadResponses(t *testing.T) {

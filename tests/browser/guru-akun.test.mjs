@@ -72,6 +72,46 @@ test("a protected page survives sign-up and email verification in a new tab", as
   await page.context().close();
 });
 
+test("a link opened on another device asks for the password, and connecting Google does too", async () => {
+  const browser = await stack.browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const registered = await browser.request.fetch(`${guru}/api/v1/auth/register`, {
+    method: "POST",
+    data: { name: "Bu Dewi Uji", email: "dewi@example.test", password: "kata-sandi-uji" },
+    headers: { Origin: guru },
+  });
+  assert.ok(registered.ok());
+  const link = stack.mailLink("dewi@example.test");
+  await browser.close();
+
+  const context = await stack.browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  await page.goto(link);
+  await page.getByRole("button", { name: "Konfirmasi email" }).click();
+  await page.getByText("Masukkan kata sandi yang kamu buat saat mendaftar.").waitFor();
+  await inspect(page, "guru-verifikasi-perangkat-lain");
+  await page.getByLabel("Kata sandi", { exact: true }).fill("bukan-ini");
+  await page.getByRole("button", { name: "Konfirmasi email" }).click();
+  await page.getByText("Kata sandi berbeda dari yang dibuat saat mendaftar.").waitFor();
+  await page.getByLabel("Kata sandi", { exact: true }).fill("kata-sandi-uji");
+  await page.getByRole("button", { name: "Konfirmasi email" }).click();
+  await page.waitForURL("**/beranda");
+
+  // Google leads back here when somebody cancels, which opens the right section.
+  await page.goto(`${guru}/akun?galat=dibatalkan`);
+  await page.getByRole("button", { name: "Hubungkan Google" }).click();
+  const dialog = page.getByRole("dialog");
+  await inspect(page, "guru-hubungkan-google");
+  await dialog.getByLabel("Kata sandi saat ini").fill("salah-sekali");
+  await dialog.getByRole("button", { name: "Lanjutkan dengan Google" }).click();
+  await dialog.getByText("Kata sandi saat ini salah.").waitFor();
+  // This stack has no Google credentials, so the right password gets as far as Google.
+  await dialog.getByLabel("Kata sandi saat ini").fill("kata-sandi-uji");
+  await dialog.getByRole("button", { name: "Lanjutkan dengan Google" }).click();
+  await dialog.getByText("Google belum dapat dihubungi.").waitFor();
+  await context.close();
+});
+
 test("phone: wrong password, reset link and menu", async () => {
   const page = await open(viewports.mobile);
   await page.goto(`${guru}/masuk`);

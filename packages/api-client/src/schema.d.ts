@@ -1120,7 +1120,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post?: never;
+        /** Mulai menghubungkan Google setelah kata sandi benar */
+        post: operations["connectGoogle"];
         /** Lepas akun Google */
         delete: operations["unlinkGoogle"];
         options?: never;
@@ -3004,6 +3005,16 @@ export interface components {
         };
         ConfirmInputBody: {
             password: string;
+        };
+        ConnectInputBody: {
+            currentPassword: string;
+            returnTo: string;
+            /** @enum {string} */
+            surface: "guru" | "school" | "pwa";
+        };
+        ConnectOutputBody: {
+            /** @description Halaman persetujuan Google */
+            location: string;
         };
         ConsentInputBody: {
             consentVersion: string;
@@ -5597,13 +5608,9 @@ export interface components {
             /** Format: int64 */
             version: number;
         };
-        VerifyBody: {
-            email: string;
-            returnTo: string;
-            /** @description Benar bila tautan dibuka di browser yang mendaftar */
-            signedIn: boolean;
-        };
         VerifyInputBody: {
+            /** @description Wajib bila tautan dibuka di browser lain: kata sandi yang dibuat saat mendaftar */
+            password?: string;
             token: string;
         };
         Visual: {
@@ -5905,15 +5912,10 @@ export interface operations {
             query?: {
                 surface?: "guru" | "school" | "pwa";
                 returnTo?: string;
-                /** @description Hubungkan ke akun yang sedang masuk */
-                connect?: boolean;
             };
             header?: never;
             path?: never;
-            cookie?: {
-                "__Host-session"?: string;
-                session?: string;
-            };
+            cookie?: never;
         };
         requestBody?: never;
         responses: {
@@ -6128,7 +6130,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VerifyBody"];
+                    "application/json": components["schemas"]["SignedIn"];
                 };
             };
             /** @description Error */
@@ -8652,6 +8654,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Message"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    connectGoogle: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectInputBody"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Set-Cookie"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectOutputBody"];
                 };
             };
             /** @description Error */
